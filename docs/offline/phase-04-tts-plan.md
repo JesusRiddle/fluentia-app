@@ -98,4 +98,4 @@ CI push 50368581385 y PR 50368591628 exitosas en 141925f (unidad, lint, build, a
 
 ## Cierre técnico
 
-HEAD decb6c04a704be53177914f72a2c675613c55377: push 50369490360 y PR 50369495407 exitosos. 4.01–4.09 cerradas técnicamente; Android físico y deuda focalizada F3 no certificados. Siguiente F5. No merge ni despliegue.
+HEAD decb6c04a704be53177914f72a2c675613c55377: push 50369490360 y PR 50369495407 exitosos. 4.01–4.09 cerradas técnicamente; Android físico y deuda focalizada F3 no certificados. Siguiente [F5](phase-05-hands-free-plan.md). No merge ni despliegue.
