@@ -15,7 +15,15 @@ export default function HandsFreeMode({ cards, targetLang, onBack, onStudy }) {
             if (mounted) setState(next);
         });
         session.current = controller;
+        const onVisibility = () => {
+            if (document.hidden) controller.pause();
+        };
+        const onPageHide = () => controller.pause();
+        document.addEventListener('visibilitychange', onVisibility);
+        window.addEventListener('pagehide', onPageHide);
         return () => {
+            document.removeEventListener('visibilitychange', onVisibility);
+            window.removeEventListener('pagehide', onPageHide);
             mounted = false;
             controller.stop();
             session.current = null;
@@ -32,7 +40,7 @@ export default function HandsFreeMode({ cards, targetLang, onBack, onStudy }) {
             <button type="button" className="pill-btn" onClick={onBack}>Volver</button>
             <button type="button" className="pill-btn" onClick={onStudy}>Ir a Flashcards</button>
             <h2>Manos libres</h2>
-            <p>Escucha y recuerda la traducción durante las pausas. Mantén la pantalla encendida.</p>
+            <p>Escucha y recuerda la traducción durante las pausas. Mantén la pantalla encendida. Si sales de la vista, la sesión se pausa y debes continuar manualmente.</p>
             <fieldset disabled={active}>
                 <legend>Configurar sesión</legend>
                 <label>Duración máxima (minutos)
