@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 const dataDirectory = new URL("../public/data/", import.meta.url);
 const counts = {};
 
-for (const file of readdirSync(dataDirectory)) {
+for (const file of readdirSync(dataDirectory).sort()) {
     if (!file.endsWith(".json")) continue;
 
     const data = JSON.parse(

@@ -1,6 +1,6 @@
 # Fase 3 — Descarga y aprendizaje sin conexión
 
-Estado: plan preparado; implementación pendiente. Siguiente etapa: 3.01. El usuario autorizó avanzar sin ejecutar todavía 2.10 (Android físico). El cierre definitivo de F2 y la integración/publicación siguen bloqueados por esa evidencia. Ver [seguimiento](README.md).
+Estado: 3.01 ejecutada (1/9, 11.1%); siguiente etapa 3.02 tras CI verde del HEAD. El usuario autorizó avanzar sin ejecutar todavía 2.10 (Android físico). El cierre definitivo de F2 y la integración/publicación siguen bloqueados por esa evidencia. Ver [seguimiento](README.md).
 
 ## Objetivo y alcance
 
@@ -8,12 +8,12 @@ Descargar explícitamente en una sola operación todo el contenido educativo dis
 
 Base verificada: ab7ba634dcaa60fb1dc16b687527ed35d4f1c821, [CI PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50249902592) y [CI push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50249892851) aprobadas. 112 mazos únicos y cinco índices (~12.49 MB decimales, referencia F1; recalcular). 9 suites Chromium y shell <1 MiB. Mantener presupuesto y las pruebas de F2, adaptando únicamente aserciones explícitamente reemplazadas por F3.
 
-## Diseño propuesto (confirmar en 3.01 contra el build)
+## Diseño acordado en 3.01
 
 - Fuente de verdad: módulos disponibles de src/data/modules.js, archivos de public/data, índices generados por scripts/generate-card-search.mjs y rutas efectivas de dist. Los índices llevan hash de Vite y los mazos no; no inferir nombres a partir de idioma ni descargar archivos huérfanos. Inventariar image_url y demás recursos; distinguir locales requeridos, opcionales y externos. No eliminar metadatos ni hacer solicitudes externas de descarga automática; si falta imagen opcional, la tarjeta textual sigue usable.
-- Manifiesto de contenido generado en build, determinista, con versión de esquema, identificador derivado de rutas/digests, rutas relativas al scope, tamaños UTF-8 reales, SHA-256 e inventario de tipos/idiomas. Vincular a la versión del shell mediante descriptor inmutable verificable (resolver integración Vite/Workbox y evitar dependencia circular en 3.01); no confiar en un manifiesto mutable de la red. Validar esquema, rutas únicas de mismo origen dentro del scope, catálogo/índices/IDs y respuestas reales de dist; comprobar reproducibilidad y exclusión de los payloads educativos del precache.
+- Manifiesto de contenido generado en build, determinista, con versión de esquema, identificador derivado de rutas/digests, rutas relativas al scope, tamaños UTF-8 reales, SHA-256 e inventario de tipos/idiomas. Vincular a la versión del shell mediante descriptor inmutable verificable (ver contrato 3.01, descriptor precacheado con integridad); no confiar en un manifiesto mutable de la red. Validar esquema, rutas únicas de mismo origen dentro del scope, catálogo/índices/IDs y respuestas reales de dist; comprobar reproducibilidad y exclusión de los payloads educativos del precache.
 - Cobertura: contar tarjetas y traducciones por idioma, distinguir módulos no disponibles de traducción parcial. Hoy App y generador de índice usan primera tarjeta como indicador; auditar todas las tarjetas y documentar discrepancias sin completar traducciones automáticamente. Detectar referencias de índices a mazo/tarjeta inexistentes y diferencias de ejemplos; no cambiar identidad de module/level/card.id ni claves de repaso.
-- Cache Storage para payloads, almacén transaccional de metadatos (evaluar IndexedDB) para versión publicada, estado y coordinación. Separar shell-v1 de cachés de contenido propias; validar status, tamaño e integridad antes de guardar. Bajar con concurrencia acotada, progreso por bytes/elementos, cancelación y reintento. Nunca usar HTTP cache, respuesta opaca, HTML de fallback ni error como prueba de disponibilidad.
+- Cache Storage para payloads, IndexedDB para metadatos para versión publicada, estado y coordinación. Separar shell-v1 de cachés de contenido propias; validar status, tamaño e integridad antes de guardar. Bajar con concurrencia acotada, progreso por bytes/elementos, cancelación y reintento. Nunca usar HTTP cache, respuesta opaca, HTML de fallback ni error como prueba de disponibilidad.
 - Publicación lógica atómica: preparar versión aislada y verificar todos los recursos antes de cambiar el puntero mediante una transacción; Cache Storage no tiene transacciones multi-recurso. Nunca anunciar lista una descarga parcial; fallo/cancelación/cuota/interrupción preservan versión completa anterior. Reconciliar huérfanos, metadatos corruptos y expulsión tras reinicio. Evitar carreras entre pestañas, descarga, borrado y actualización; fijar versión por cliente/operación. Eliminar solo cachés propias exactas y solo cuando ninguna sesión compatible las necesite; limpieza recuperable, sin tocar preferencias ni shell.
 - Coherencia: servir desde el paquete comprometido compatible para mazos e índices aun online. No mezclar mazos sin hash de un despliegue nuevo con índices de uno anterior. En ausencia de paquete compatible mantener acceso online como F2 (sin etiqueta de descarga); detectar incompatibilidad verificable cuando sea posible y recuperar con actualización/reintento, no usar otra versión offline silenciosamente. Revisar rutas actuales de App.jsx y CardSearch.jsx y test de dos builds. Activación natural de SW, sin skipWaiting ni recarga forzada, no interrumpir estudio ni temporizador.
 - Cuota: navigator.storage.estimate() orienta, no garantiza; calcular tamaño de descarga y espacio adicional temporal conservando versión previa, manejar QuotaExceededError y recuperar. Solicitar persistencia solo por acción explícita si procede; no garantizarla ni borrar datos de otros proyectos del origen.
@@ -21,9 +21,11 @@ Base verificada: ab7ba634dcaa60fb1dc16b687527ed35d4f1c821, [CI PR](https://githu
 
 ## Etapas y aceptación
 
+Resultado y decisiones de 3.01: [inventario y contrato](phase-03-content-contract.md). El avance se mide por etapas, no por criterios ni esfuerzo.
+
 | Etapa | Entregable | Criterio de salida |
 |---|---|---|
-| 3.01 | Inventario y contrato | Recontar build real, tamaños/digests, cobertura idiomas, imágenes, rutas e IDs; documentar hallazgos y diseño de versionado/almacenamiento; baseline CI aprobada y sin cambio de contenido |
+| 3.01 (ejecutada) | Inventario y contrato | Recontar build real, tamaños/digests, cobertura idiomas, imágenes, rutas e IDs; documentar hallazgos y diseño de versionado/almacenamiento; baseline CI aprobada y sin cambio de contenido |
 | 3.02 | Manifiesto y verificadores | Generación determinista acoplada al shell; catálogo/índices/mazos exactos, integridad comprobada, casos inválidos rechazados, sin precache educativo |
 | 3.03 | Motor de descarga | Caché staging, progreso, cancelación/reintento, publicación atómica, recuperación tras interrupción y errores; ningún parcial figura listo |
 | 3.04 | Lectura y aprendizaje offline | Catálogo, flashcards, repaso, práctica textual y buscador de cinco idiomas desde paquete compatible; apertura exacta y retorno; ausencia de audio no bloquea |
@@ -33,10 +35,10 @@ Base verificada: ab7ba634dcaa60fb1dc16b687527ed35d4f1c821, [CI PR](https://githu
 | 3.08 | Automatización y auditoría | CI permanente con nuevas pruebas y regresiones F2, rendimiento/memoria, seguridad y accesibilidad; evidencia por criterio |
 | 3.09 | Cierre automatizado y protocolo físico | Matriz de salida y guía Android acumulativa, PR borrador y CI del HEAD; validación física explícitamente pendiente si no ejecutada |
 
-## Matriz inicial (ningún criterio F3 aprobado todavía)
+## Matriz de aceptación
 
-- [ ] Inventario de todos los mazos disponibles y cinco índices, versión/digests reproducibles, tamaño y recursos locales/externos clasificados.
-- [ ] Cobertura por tarjeta/idioma y correspondencia índice–mazo–ID reportadas; sin alteración editorial.
+- [x] Inventario de todos los mazos disponibles y cinco índices, versión/digests de auditoría reproducibles, tamaño y recursos locales/externos clasificados (3.01; manifiesto operativo en 3.02).
+- [x] Cobertura por tarjeta/idioma y correspondencia índice–mazo–ID reportadas; sin alteración editorial (3.01).
 - [ ] Primera visita sin descarga conserva shell F2; descarga completa por gesto, progreso y tamaño coherentes; no descargar voces.
 - [ ] Interrupción de red, HTTP 503, bytes corruptos, cancelación y cierre a mitad de descarga no publican parcial; reintento funciona.
 - [ ] Descarga completa verificada; modo offline, recarga y reinicio Chromium persistente; mazos nunca abiertos funcionan.

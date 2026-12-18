@@ -6,8 +6,8 @@ Estado: completada y reauditable; actualización al cierre automatizado de 2.09 
 
 - Base main 5a8092730e009feb386ea3bd61c75cc221080144; comparación al cierre 2.09: 0 commits detrás, sin cambios de mazos, catálogo ni deploy.yml.
 - React 19.3.0, Vite 8.4.4, Node 22 >=22.13; producción react/react-dom. GitHub Pages /fluentia-app/.
-- 153 entradas de catálogo: 112 módulos disponibles únicos, 41 pendientes. A1 60, A2 45, B1 2, B2 5. JSON 7,368,583 bytes; cinco índices ~5.123 MB; paquete educativo de referencia ~12.49 MB decimales antes de imágenes/shell. Recontar en F3; no es inventario de descarga definitivo.
-- Idiomas en/fr/it/pt/de; todas las primeras tarjetas de mazos disponibles contienen alemán según CI 50248802943. No extrapolar a todas las tarjetas. Voz española necesaria en F4.
+- 153 entradas de catálogo: 112 módulos disponibles únicos, 41 pendientes. A1 60, A2 45, B1 2, B2 5. JSON 7,368,583 bytes; cinco índices ~5.123 MB; paquete educativo de referencia ~12.49 MB decimales antes de imágenes/shell. Recuento real en [3.01](phase-03-content-contract.md): 8,335 tarjetas y 12,491,554 bytes de mazos/índices; consultar el contrato para cobertura e imágenes.
+- Idiomas en/fr/it/pt/de; todas las primeras tarjetas de mazos disponibles contienen alemán según CI 50248802943. La auditoría 3.01 verifica las 8,335 tarjetas en cada idioma. Voz española necesaria en F4.
 - Shell CI final 50249198486: 9 entradas, 486742 bytes (475.33 KiB), 46.4% del presupuesto de 1 MiB. No equivale a cuota final.
 
 ## Hallazgos y tratamiento
