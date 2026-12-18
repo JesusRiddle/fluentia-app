@@ -1,6 +1,6 @@
 # Fase 1 — Auditoría técnica
 
-Estado: auditoría estática completada y revisada con evidencia de CI; remediación de seguridad pendiente en 2.01. No equivale a certificación offline.
+Estado: auditoría estática completada y revisada con evidencia de CI; remediación de seguridad completada en 2.01. No equivale a certificación offline.
 
 ## Inventario observado en main
 - React 19, Vite 8, JavaScript, GitHub Pages bajo /fluentia-app/.
@@ -44,3 +44,6 @@ Arquitectura favorable: no reescribir. Los datos y lógica de estudio son locale
 - Inventario de referencias de imagen y otros recursos externos sigue pendiente; automatizar en build, no declarar contenido completo hasta verificar.
 - En F4 incluir voz española además de cinco idiomas objetivo para traducciones y ejemplos; localService es indicio, no prueba de audio offline. F5 validar tempranamente bloqueo, interrupciones Bluetooth, llamadas y retorno de audio; alternativa inicial pantalla encendida con ahorro y controles simples si no funciona bloqueada.
 - Seguridad: CI 50238725038 confirma Vite 8.3.4 y plugin PWA 2.0.0/Workbox 7.4.1 instalables; baseline 7 alertas (4 moderadas, 1 alta, 2 críticas); candidato 10 (7 moderadas, 1 alta, 2 críticas). No inferir identidad de alertas baseline solo por recuento. Requiere auditoría comparativa y remediación antes de cerrar 2.01. Ver logs y seguimiento.
+
+## Cierre de seguridad 2.01
+Baseline corregido y aplicado en b4527501218bb81aca0a23859bc71f3565c2075d; Vite 8.4.4. CI 50240323997 validó npm ci, lint, build y auditoría sin alertas. Candidato PWA conserva cuatro alertas moderadas de build documentadas en el seguimiento; ninguna alta/crítica ni de producción. Revalidar en 2.03.
