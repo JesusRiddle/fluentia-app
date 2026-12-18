@@ -1,6 +1,6 @@
 # Fase 4 — Motor TTS y voces locales
 
-Estado: 4.01 cerrada por revisión estática; 4.02–4.04 implementadas, validación acumulativa pendiente; 4.05 siguiente. Pruebas acumulativas diferidas al cierre. Baseline F3 d8686de6ff0fe86c3a6cff7b7fc43ee8f249c338, CI push 50358958936 y PR 50358967745 exitosas. F2/F3 Android físico diferido; no merge ni publicación.
+Estado: 4.01 cerrada por revisión estática; 4.02–4.05 implementadas, validación acumulativa pendiente; 4.06 siguiente. Pruebas acumulativas diferidas al cierre. Baseline F3 d8686de6ff0fe86c3a6cff7b7fc43ee8f249c338, CI push 50358958936 y PR 50358967745 exitosas. F2/F3 Android físico diferido; no merge ni publicación.
 
 ## Etapas y aceptación
 
@@ -63,3 +63,7 @@ Preferencias en `src/utils/ttsEngine.js` (26ad25f): clave independiente `fluenti
 ## Auditoría intermedia 4.01–4.04
 
 Revisión estática del HEAD eff3f9d y correcciones c7c5b35. 4.01: contrato congruente con separación shell/contenido/audio y conservación de preferencias F1–F3. 4.02: comprobar métodos esenciales del adaptador y evitar propagación de excepción al cancelar; no iniciar otra solicitud si falla cancelación. 4.03: tolerar locales inválidos y entradas nulas; usar locale real de voz seleccionada para variantes regionales. 4.04: normalizar locale en identificador persistido y tolerar objetos de voz inválidos. No hay migración necesaria de preferencias de producción: motor aún no integrado. En 4.05 completar timeout, excepciones de pausa/reanudación, estados y cancelación; en 4.06 adaptar mocks existentes a voces explícitas y preservar pregunta escrita, autoplay, marcas y temporizador. No se ejecutaron suites en esta auditoría estática; validación acumulativa pendiente. No se certifica Android. Siguiente 4.05.
+
+## Resultado 4.05
+
+Motor (cac2eac): invalidación de generación y limpieza de timeout antes de cancelación nativa, rechazo de control de otro propietario, timeout de inicio de 10 s y reproducción ajustada a longitud/velocidad (15–300 s), suspendido durante pausa y reiniciado al reanudar. Excepciones nativas recuperables, cancelación/interrupción normal sin error visible, gesto requerido distinguible y eventos tardíos descartados. Sin avance pedagógico desde callbacks. Límites provisionales sujetos a validación acumulativa; si cancelación nativa falla, no iniciar otra solicitud. Siguiente 4.06: integrar modos y reemplazar llamadas directas, conservar alternativa textual y adaptar mocks. Pruebas diferidas.
