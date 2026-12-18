@@ -79,3 +79,7 @@ VoiceControl (d1893aa) integrado en App (02682b2): sección independiente de pro
 ## Validación 4.08 en curso
 
 Prueba unitaria del motor 3403d37, mock Chromium con voces explícitas e1d880d y CI acumulativa 16f3426. Pendiente comprobar resultados push/PR, corregir fallos y ampliar cobertura de timeout, diagnóstico visual y riesgos residuales F3 antes de cerrar 4.08. No avanzar 4.09 sin evidencia.
+
+## Auditoría intermedia 4.01–4.07 durante 4.08
+
+HEAD revisado 9b68037. CI anterior 50367200772: unidad TTS aprobada, lint falló por refs durante render; propietarios corregidos con estado estable (5642323, 9b68037). Revisión estática del motor y modos: retención de utterance nativa, guardia de inicio cancelado y prioridad de API ausente (6334b0f); restablecimiento de preferencia sin voces y simplificación de diagnóstico (e325242). Contrato F1–F3 preservado por alcance de cambios; no implica regresiones aprobadas. Pendiente CI del nuevo HEAD, cobertura timeout y diagnóstico visual, riesgos residuales F3. No avanzar 4.09 hasta validar.
