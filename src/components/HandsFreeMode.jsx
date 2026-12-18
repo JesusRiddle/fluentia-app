@@ -36,9 +36,11 @@ export default function HandsFreeMode({ cards, targetLang, onBack, onStudy }) {
     }), minutes);
 
     return (
-        <main className="view">
-            <button type="button" className="pill-btn" onClick={onBack}>Volver</button>
-            <button type="button" className="pill-btn" onClick={onStudy}>Ir a Flashcards</button>
+        <main className="view hands-free-view">
+            <div className="hands-free-actions">
+                <button type="button" className="pill-btn" onClick={onBack}>Volver</button>
+                <button type="button" className="pill-btn" onClick={onStudy}>Ir a Flashcards</button>
+            </div>
             <h2>Manos libres</h2>
             <p>Escucha y recuerda la traducción durante las pausas. Mantén la pantalla encendida. Al ocultar la aplicación, la sesión se pausa; al cambiar de modo o idioma, se detiene.</p>
             <fieldset disabled={active}>
@@ -64,10 +66,12 @@ export default function HandsFreeMode({ cards, targetLang, onBack, onStudy }) {
                 {state.total > 0 && <p>Segmentos completados: {state.index} de {state.total}</p>}
                 {state.status === 'error' && <p>Comprueba las voces locales o vuelve al estudio textual.</p>}
             </div>
-            {!active && <button type="button" onClick={start}>Iniciar</button>}
-            {state.status === 'playing' && <button type="button" onClick={() => session.current?.pause()}>Pausar</button>}
-            {state.status === 'paused' && <button type="button" onClick={() => session.current?.resume()}>Continuar</button>}
-            {active && <button type="button" onClick={() => session.current?.stop()}>Detener</button>}
+            <div className="hands-free-actions">
+                {!active && <button type="button" className="pill-btn" onClick={start}>Iniciar</button>}
+                {state.status === 'playing' && <button type="button" className="pill-btn" onClick={() => session.current?.pause()}>Pausar</button>}
+                {state.status === 'paused' && <button type="button" className="pill-btn" onClick={() => session.current?.resume()}>Continuar</button>}
+                {active && <button type="button" className="pill-btn" onClick={() => session.current?.stop()}>Detener</button>}
+            </div>
         </main>
     );
 }

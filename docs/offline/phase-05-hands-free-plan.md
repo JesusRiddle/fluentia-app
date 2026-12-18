@@ -2,7 +2,7 @@
 
 Estado: 6/6 etapas aprobadas técnicamente en cc0205f ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50380564362) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50380572147)). CI de referencia antes de auditoría: 8ea47ac, push 50378573191 y PR 50378576709 exitosos. Baseline técnica F4 decb6c0, CI push 50369490360 y PR 50369495407 aprobadas. Android físico y deuda focalizada F3 pendientes.
 
-## Etapas cerradas técnicamente
+## Etapas cerradas técnicamente (6/6)
 
 | Etapa | Entregable |
 |---|---|
@@ -44,4 +44,8 @@ Aceptación: inicio explícito, secuencia ordenada, pausas configurables, fin se
 
 5.06: corregida carrera entre publicación idle y finalización natural (invalidar generación antes de programar el siguiente segmento); interrupción por otro propietario durante la pausa; entradas numéricas vacías y explicación del ciclo de vida. Añadido verificador de secuencia/sesión y ampliada regresión Chromium de aprendizaje: reproducción completa, pausa/reanudación, pagehide, voces ausentes, retorno textual, persistencia de repaso y Práctica. Suite acumulativa F1–F5 aprobada en cc0205f ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50380564362) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50380572147)). Ambos jobs completaron todos los pasos: unidad TTS/manos libres, lint, build, integridad de shell/contenido, buscador, npm audit (umbral alto), identidad y trece suites Chromium. Web Speech simulado, no evidencia de audio físico. No se modifican mazos, catálogo, despliegue ni dependencias.
 
-Cierre técnico completo. F6 pendiente de autorización. Verificar CI del commit exclusivamente documental de cierre al retomar; no repetir auditoría F5 salvo fallo confirmado. Protocolo físico Android diferido, incluido bloqueo, llamadas y Bluetooth; riesgos focalizados F3 permanecen abiertos.
+Cierre técnico completo. CI documental 4ef8866 aprobada (push 50392456241 y PR 50392468912). Auditoría transversal F1–F5 registrada en el seguimiento; F6 no iniciada. Protocolo físico Android diferido, incluido bloqueo, llamadas y Bluetooth; riesgos focalizados F3 permanecen abiertos.
+
+## Validación física diferida
+
+Usar origen de prueba aislado y SHA aprobado según [protocolo Android F3](phase-03-android-validation.md); confirmar voces audibles de español y del idioma objetivo sin red con Wi-Fi y USB desconectados. Casos: sesión con pausas y ejemplos activados/desactivados; detener/reanudar a mitad de frase o espera; cambiar idioma y modo; pasar otra app a primer plano; bloquear/desbloquear; recibir llamada; desconectar/reconectar Bluetooth; comprobar plazo real, estado y ausencia de avance indebido. Si el audio se interrumpe, registrar pausa/error y recuperación manual; si no se detecta la interrupción, registrar fallo o limitación sin prometer continuidad. Comprobar retorno textual, preferencias y repasos. Registrar SHA, Android, Chrome, motor de voz, salida de audio y resultado por caso (aprobado/fallido/no ejecutado). No inducir llamadas o desconexiones durante actividad que requiere atención; probar primero en reposo. No ejecutar desde producción.

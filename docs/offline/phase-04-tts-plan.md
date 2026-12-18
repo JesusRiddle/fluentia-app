@@ -20,13 +20,17 @@ Estado: cierre técnico aprobado en CI del HEAD decb6c0; Android físico diferid
 
 No descargar voces desde Fluentia, no añadir servicios remotos ni dependencias sin justificación. No prometer audio offline por localService ni por emulación. F5 conserva manos libres, bloqueo, suspensión, llamadas, Bluetooth y alternativa pantalla encendida; F6 conserva pedagogía y progreso. No modificar mazos, catálogo, despliegue ni main.
 
-## Deuda técnica F3
+## Deuda técnica F3 (origen histórico)
 
-Revisar con pruebas focalizadas la cancelación mientras se espera el lock de lectores y la apertura de otra ventana durante limpieza de versiones anteriores. Son riesgos potenciales, no defectos confirmados; no bloquean inicio F4 según decisión del usuario. Si se confirma una regresión, corregir antes del cierre F4.
+Revisar con pruebas focalizadas la cancelación mientras se espera el lock de lectores y la apertura de otra ventana durante limpieza de versiones anteriores. Son riesgos potenciales, no defectos confirmados; no bloquean inicio F4 según decisión del usuario. La auditoría transversal F1–F5 aplica correcciones focalizadas y conserva los límites residuales en el seguimiento.
 
 ## Ejecución
 
 Continuar por la primera etapa pendiente, mantener cambios pequeños y guías sincronizadas; revisar cambios por etapa sin ejecutar suites; ejecutar pruebas acumulativas al cierre, o durante auditorías solicitadas. No marcar Android físico aprobado sin evidencia. Mantener PR #56 en borrador.
+
+## Registro histórico de implementación
+
+Los siguientes resultados conservan su contexto de ejecución; los pasos indicados como pendientes en cada etapa se completaron en las etapas siguientes salvo validación física y deuda explícita.
 
 ## Resultado 4.01 — Inventario y contrato
 
@@ -92,10 +96,10 @@ CI push 50368581385 y PR 50368591628 exitosas en 141925f (unidad, lint, build, a
 
 1. Registrar modelo, Android, navegador, versión instalada y motor de voz. Descargar contenido y voces desde ajustes del sistema con conexión.
 2. Activar modo avión, desactivar Wi-Fi y reabrir PWA. Confirmar shell y contenido disponibles por separado.
-3. Para en-US, fr-FR, it-IT, pt-BR y de-DE: elegir voz local, reproducir palabra y ejemplo, repetir en práctica; comprobar sonido audible, pausa, reanudación, cancelación y navegación. Para es-MX comprobar voz del sistema offline y detección/selección en Fluentia; no existe todavía reproducción educativa española en UI.
+3. Para en-US, fr-FR, it-IT, pt-BR y de-DE: elegir voz local, reproducir palabra y ejemplo, repetir en práctica; comprobar sonido audible, pausa, reanudación, cancelación y navegación. Para es-MX comprobar voz del sistema offline y detección/selección en Fluentia; desde F5 reproducir también español en Manos libres.
 4. Retirar una voz o elegir idioma sin voz local; comprobar diagnóstico y alternativa escrita, sin fallback remoto. Restaurar voz y reintentar por gesto.
 5. Registrar aprobado/fallido/no probado por idioma, modo y dispositivo. No inferir audio físico de localService o Chromium. Bloqueo de pantalla, llamadas y Bluetooth pertenecen a F5.
 
 ## Cierre técnico
 
-HEAD decb6c04a704be53177914f72a2c675613c55377: push 50369490360 y PR 50369495407 exitosos. 4.01–4.09 cerradas técnicamente; Android físico y deuda focalizada F3 no certificados. Siguiente [F5](phase-05-hands-free-plan.md). No merge ni despliegue.
+HEAD decb6c04a704be53177914f72a2c675613c55377: push 50369490360 y PR 50369495407 exitosos. 4.01–4.09 cerradas técnicamente; Android físico y deuda focalizada F3 no certificados. [F5](phase-05-hands-free-plan.md) también cerrada técnicamente; F6 pendiente de autorización. No merge ni despliegue.

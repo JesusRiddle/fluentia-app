@@ -45,9 +45,18 @@ try {
     await card.press('Space')
     await page.locator('.flashcard-inner.is-flipped').waitFor({ state: 'detached' })
   }
+  // Both tabs start from the same review snapshot; subsequent marks must merge.
+  const another = await context.newPage()
+  await another.goto(base)
+  await another.getByLabel('Buscar tema').fill('saludos')
+  await another.getByRole('button', { name: /^Flashcards:/ }).first().click()
+  await another.locator('.flashcard-container').waitFor()
+  await another.getByRole('button', { name: /Siguiente/ }).click()
+  await another.getByRole('button', { name: 'Marcar para repasar', exact: true }).click()
+  await another.close()
   await page.getByRole('button', { name: 'Marcar para repasar', exact: true }).click()
   await page.getByRole('checkbox', { name: 'Solo para repasar' }).check()
-  assert.match(await page.locator('.progress-count').textContent(), /1\s*\/\s*1/)
+  assert.match(await page.locator('.progress-count').textContent(), /1\s*\/\s*2/)
   await page.getByRole('checkbox', { name: 'Solo para repasar' }).uncheck()
   await page.getByRole('button', { name: /Siguiente/ }).click()
   assert.match(await page.locator('.progress-count').textContent(), /2\s*\//)
@@ -82,6 +91,11 @@ try {
   await page.getByLabel('Buscar tema').fill('saludos')
   await page.getByRole('button', { name: /^Manos libres:/ }).first().click()
   await page.getByRole('heading', { name: 'Manos libres' }).waitFor()
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 844 })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Hands-free horizontal overflow at ' + width)
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.getByLabel('Pausa para recordar (segundos)').fill('0')
   await page.getByLabel('Pausa entre tarjetas (segundos)').fill('0')
   const beforeHandsFree = await page.evaluate(() => window.spoken.length)

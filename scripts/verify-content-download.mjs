@@ -123,9 +123,36 @@ try {
   }))
   assert.equal((await status(page)).state, 'busy')
   await page.evaluate(() => window.releaseContentLock())
+  // Cancelling while queued behind a shared reader must finish before that reader releases.
+  await page.evaluate(() => new Promise(resolve => {
+    void navigator.locks.request('fluentia-app-content-v1:readers', { mode: 'shared' }, () => new Promise(release => {
+      window.releaseReadLease = release
+      resolve()
+    }))
+  }))
+  await start(page)
+  try {
+    await page.waitForFunction(async () => (await navigator.locks.query()).pending.some(lock =>
+      lock.name === 'fluentia-app-content-v1:readers' && lock.mode === 'exclusive'))
+    assert.equal((await page.evaluate(() => window.operation.cancel())).state, 'cancelling')
+    await page.waitForFunction(async () => !(await navigator.locks.query()).pending.some(lock =>
+      lock.name === 'fluentia-app-content-v1:readers' && lock.mode === 'exclusive'))
+    assert.equal((await result(page)).state, 'cancelled')
+  } finally { await page.evaluate(() => window.releaseReadLease()) }
+  await assertNoPartial(page)
   const originalRead = await taggedRead(page, target)
   assert.equal(originalRead.version, descriptor.contentId)
   assert.equal(originalRead.body, readFileSync(join(dist, target), 'utf8'))
+  await page.evaluate(() => new Promise(resolve => {
+    void navigator.locks.request('fluentia-app-content-v1:readers', () => new Promise(release => {
+      window.releaseReadLease = release
+      resolve()
+    }))
+  }))
+  try {
+    const readWhileBusy = await taggedRead(page, target)
+    assert.deepEqual(readWhileBusy, originalRead, 'Reader lock blocked verified online study')
+  } finally { await page.evaluate(() => window.releaseReadLease()) }
   assert.equal((await status(page)).state, 'not-downloaded', 'Network reading must not publish content')
   mode = 'spoof-version'
   const legacy = await taggedRead(page, target, 'assets/another-build.js')

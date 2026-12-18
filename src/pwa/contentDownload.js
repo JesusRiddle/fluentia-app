@@ -89,7 +89,8 @@ export async function startContentDownload(root, identity, getDescriptor, notify
       let db, staging
       try {
         db = await openContentDB()
-        await navigator.locks.request(CONTENT_READ_LOCK, () => finishContentDeletion(db, descriptor.contentId))
+        await navigator.locks.request(CONTENT_READ_LOCK, { signal }, () => finishContentDeletion(db, descriptor.contentId))
+        signal.throwIfAborted()
         await discardStaging(db)
         signal.throwIfAborted()
         const previous = await publication(db, root, descriptor, signal)
@@ -147,8 +148,11 @@ export async function deleteContent(root, identity, getDescriptor, canCleanPrevi
           // Keep older publications until the current one is verified and the user explicitly cleans them.
           if ((await publication(db, root, descriptor)).state !== 'ready') return { state: 'error', error: 'integrity' }
           if (!await canCleanPrevious()) return { state: 'error', error: 'other-clients' }
-          await navigator.locks.request(CONTENT_READ_LOCK, () => removePreviousVersions(db, descriptor.contentId))
-          return { state: 'ready' }
+          return await navigator.locks.request(CONTENT_READ_LOCK, async () => {
+            if (!await canCleanPrevious()) return { state: 'error', error: 'other-clients' }
+            await removePreviousVersions(db, descriptor.contentId)
+            return { state: 'ready' }
+          })
         }
         await navigator.locks.request(CONTENT_READ_LOCK, () => removeContent(db, descriptor.contentId))
         return { state: 'not-downloaded' }

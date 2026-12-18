@@ -153,6 +153,24 @@ try {
   await ready(fresh)
   assert.ok(await has(fresh, previous.cacheName))
   await secondTab.close()
+  // A second window appearing while cleanup waits for readers must also block deletion.
+  await fresh.evaluate(() => new Promise(resolve => {
+    void navigator.locks.request('fluentia-app-content-v1:readers', { mode: 'shared' }, () => new Promise(release => {
+      window.releaseReadLease = release
+      resolve()
+    }))
+  }))
+  let lateTab
+  try {
+    await clean()
+    await fresh.waitForFunction(async () => (await navigator.locks.query()).pending.some(lock =>
+      lock.name === 'fluentia-app-content-v1:readers' && lock.mode === 'exclusive'))
+    lateTab = await open()
+  } finally { await fresh.evaluate(() => window.releaseReadLease()) }
+  await state(fresh, 'Cierra las otras pestañas o ventanas de Fluentia e inténtalo de nuevo.')
+  await ready(fresh)
+  assert.ok(await has(fresh, previous.cacheName))
+  await lateTab.close()
   await clean()
   await state(fresh, 'Versiones anteriores eliminadas. Se conserva el contenido actual.')
   await ready(fresh)

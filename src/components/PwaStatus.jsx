@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import UpdateNotice from './UpdateNotice.jsx'
 import { getRegistrationState, subscribeRegistration } from '../pwa/register.js'
 
@@ -24,24 +24,28 @@ export default function PwaStatus() {
   const [shell, setShell] = useState('checking')
   const [repairing, setRepairing] = useState(false)
   const [repairError, setRepairError] = useState(false)
+  const generation = useRef(0)
   async function repairShell() {
     setRepairing(true)
     setRepairError(false)
-    const ready = await checkShell(navigator.serviceWorker?.controller, true)
-    setShell(ready ? 'ready' : 'missing')
-    setRepairError(!ready)
+    const controller = navigator.serviceWorker?.controller
+    const id = ++generation.current
+    const ready = await checkShell(controller, true)
+    if (id === generation.current && controller === navigator.serviceWorker?.controller) {
+      setShell(ready ? 'ready' : 'missing')
+      setRepairError(!ready)
+    }
     setRepairing(false)
   }
   useEffect(() => {
-    let generation = 0
     let alive = true
     const worker = navigator.serviceWorker
     const refresh = async () => {
-      const id = ++generation
+      const id = ++generation.current
       setOnline(navigator.onLine)
       const controller = worker?.controller
       const ready = await checkShell(controller)
-      if (alive && id === generation) setShell(ready ? 'ready' : controller ? 'missing' : 'pending')
+      if (alive && id === generation.current && controller === worker?.controller) setShell(ready ? 'ready' : controller ? 'missing' : 'pending')
     }
     void refresh()
     const visible = () => { if (!document.hidden) void refresh() }
@@ -52,6 +56,7 @@ export default function PwaStatus() {
     worker?.addEventListener('controllerchange', refresh)
     return () => {
       alive = false
+      generation.current++
       window.removeEventListener('online', refresh)
       window.removeEventListener('offline', refresh)
       window.removeEventListener('focus', refresh)

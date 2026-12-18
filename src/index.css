@@ -1180,3 +1180,21 @@ html, body {
 @media (max-width: 850px) { .content-control { margin-inline: 16px; } }
 
 @media (prefers-reduced-motion: reduce) { .content-actions .pill-btn { transition: none; } }
+
+/* Hands-free controls reuse the application palette and touch targets. */
+.hands-free-view { display: grid; gap: 14px; }
+.hands-free-view h2, .hands-free-view p { margin: 0; }
+.hands-free-view fieldset {
+    display: grid; gap: 12px; min-width: 0; padding: 16px;
+    border: 1px solid var(--card-border); border-radius: var(--radius);
+    background: var(--card-bg);
+}
+.hands-free-view label, .hands-free-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.hands-free-view label { justify-content: space-between; }
+.hands-free-view input[type="number"] {
+    width: 5rem; min-height: 44px; padding: 6px;
+    border: 1px solid var(--card-border); border-radius: var(--radius-sm);
+    background: var(--bg); color: var(--text); font: inherit;
+}
+.hands-free-view .pill-btn { min-height: 44px; }
+.hands-free-view :is(input, button):focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }

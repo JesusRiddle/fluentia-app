@@ -23,7 +23,12 @@ async function readPublished(root, descriptor, entry, signal) {
 // Network recovery does not mutate or advertise a package as complete.
 export async function readContent(root, descriptor, entry, signal) {
   try {
-    const bytes = navigator.locks ? await navigator.locks.request(CONTENT_READ_LOCK, { mode: 'shared', signal }, () => readPublished(root, descriptor, entry, signal)) : null
+    let bytes = null
+    try {
+      if (navigator.locks) bytes = await navigator.locks.request(CONTENT_READ_LOCK, { mode: 'shared', ifAvailable: true }, lock =>
+        lock ? readPublished(root, descriptor, entry, signal) : null)
+    } catch { signal.throwIfAborted() }
+    signal.throwIfAborted()
     const response = bytes ? new Response(bytes) : await fetchContentPayload(root, entry, signal)
     return new Response(response.body, { headers: {
       'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store',

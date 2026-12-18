@@ -73,6 +73,17 @@ async function inspectContentManifest(bundlePath, clientURL) {
   const result = await anchoredContentManifest()
   return result?.descriptor.bundlePath === bundlePath ? result : null
 }
+// Online-only access never certifies a publication or trusts version headers from the network.
+async function onlineContent(request) {
+  try {
+    const response = await fetch(request, { cache: 'no-store' })
+    if (!response.headers.has(VERSION_HEADER) && !response.headers.has(ERROR_HEADER)) return response
+    const headers = new Headers(response.headers)
+    headers.delete(VERSION_HEADER)
+    headers.delete(ERROR_HEADER)
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
+  } catch { return contentReadError('network', 503) }
+}
 // Only app-tagged, same-origin educational GETs are candidates; never intercept navigation or other assets.
 registerRoute(({ url, request }) => url.origin === root.origin && url.pathname.startsWith(root.pathname)
   && !url.search && request.headers.has(BUNDLE_HEADER)
@@ -81,18 +92,10 @@ async ({ url, request, event }) => {
   const client = await self.clients.get(event.clientId)
   if (!scopedClient(client?.url)) return contentReadError('incompatible')
   const result = await anchoredContentManifest()
-  if (!result) return contentReadError('incompatible')
+  if (!result) return onlineContent(request)
   const { descriptor } = result
   // A different bundle gets online-only legacy access, never this worker's stored package.
-  if (request.headers.get(BUNDLE_HEADER) !== descriptor.bundlePath) {
-    const response = await fetch(request, { cache: 'no-store' })
-    // Legacy online access cannot claim a verified identity from arbitrary network headers.
-    if (!response.headers.has(VERSION_HEADER) && !response.headers.has(ERROR_HEADER)) return response
-    const headers = new Headers(response.headers)
-    headers.delete(VERSION_HEADER)
-    headers.delete(ERROR_HEADER)
-    return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
-  }
+  if (request.headers.get(BUNDLE_HEADER) !== descriptor.bundlePath) return onlineContent(request)
   const entry = descriptor.resources.find(resource => resource.path === url.pathname.slice(root.pathname.length))
   if (!entry) return contentReadError('incompatible')
   return readContent(root, descriptor, entry, request.signal)

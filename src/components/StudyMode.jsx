@@ -7,12 +7,12 @@ import { filterCardsByNumberRange, isNumbersModule } from '../utils/numberRanges
 const missingImages = new Set(optionalMissingImages);
 const STORAGE_KEY = 'fluentia:review-cards:v1';
 
-function loadReviews() {
+function readReviews() {
     try {
         const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+        return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
     } catch {
-        return {};
+        return null;
     }
 }
 
@@ -22,7 +22,8 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
     const [speechRate, setSpeechRate] = useState(1.0);
     const [range, setRange] = useState('all');
     const [reviewOnly, setReviewOnly] = useState(false);
-    const [reviews, setReviews] = useState(loadReviews);
+    const [reviews, setReviews] = useState(() => readReviews() ?? {});
+    const localReviewsOnly = useRef(false);
     const originalIndexRef = useRef(initialIndex);
     const audioTimeoutRef = useRef(null);
     const [owner] = useState(() => Symbol('study'));
@@ -40,14 +41,6 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
         window.clearTimeout(audioTimeoutRef.current);
         ttsEngine.cancel(owner);
     }, [owner]);
-
-    useEffect(() => {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews));
-        } catch {
-            // Private browsing or a full storage quota should not break study mode.
-        }
-    }, [reviews]);
 
     if (!moduleData || !moduleData.cards) return null;
 
@@ -111,10 +104,14 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
         event.stopPropagation();
         if (!currentCard) return;
         const id = String(currentCard.id);
-        const nextMarked = isMarked
-            ? markedIds.filter(existingId => String(existingId) !== id)
-            : [...markedIds, id];
-        setReviews(previous => ({ ...previous, [moduleKey]: nextMarked }));
+        // Merge the latest persisted marks only on explicit changes; mounting never writes.
+        const previous = (localReviewsOnly.current ? null : readReviews()) ?? reviews;
+        const latest = Array.isArray(previous[moduleKey]) ? previous[moduleKey].map(String) : [];
+        const nextMarked = isMarked ? latest.filter(existingId => existingId !== id) : [...new Set([...latest, id])];
+        const next = { ...previous, [moduleKey]: nextMarked };
+        setReviews(next);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); }
+        catch { localReviewsOnly.current = true; }
 
         if (reviewOnly && isMarked) {
             cancelAudio();

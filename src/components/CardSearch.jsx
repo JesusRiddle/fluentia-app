@@ -95,6 +95,7 @@ export default function CardSearch({ targetLang, query, page, onQuery, onPage, o
         } catch (error) {
             if (!controller.signal.aborted) {
                 setOpenError(loadErrorMessage("la tarjeta", error));
+                if (error?.contentError === "incompatible") setAttempt(value => value + 1);
             }
         } finally {
             if (pendingCard.current === controller) {

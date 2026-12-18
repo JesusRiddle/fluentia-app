@@ -1,6 +1,6 @@
 # Fase 1 — Auditoría técnica
 
-Estado: completada y reauditable; revisión transversal al cierre aprobado de 3.01. [Plan F3](phase-03-content-plan.md) y [contrato](phase-03-content-contract.md) precisan el trabajo pendiente. La prueba física 2.10 se difiere por decisión del usuario; sigue siendo requisito de cierre definitivo e integración. Estado operativo y evidencias en [seguimiento](README.md). No certifica todo el producto offline.
+Estado: completada y reauditable; baseline histórica de 3.01 y revisión transversal F1–F5 registrada en el [seguimiento](README.md). [Plan F3](phase-03-content-plan.md) y [contrato](phase-03-content-contract.md) precisan el trabajo pendiente. La prueba física 2.10 se difiere por decisión del usuario; sigue siendo requisito de cierre definitivo e integración. Estado operativo y evidencias en [seguimiento](README.md). No certifica todo el producto offline.
 
 ## Inventario de referencia
 
@@ -30,6 +30,6 @@ Estado: completada y reauditable; revisión transversal al cierre aprobado de 3.
 
 - No reescribir. Separar shell, contenido, voz y preferencias. Conservar claves de localStorage/sessionStorage y cachés de otros proyectos. No prometer permanencia ante expulsión.
 - Activación natural al cerrar clientes; sin skipWaiting ni recarga programática. SHA-256 permite reparar solo bytes de la versión activa. La prueba de dos builds no reproduce suspensión real ni toda carrera entre clientes. Timeout de instalación y recuperación bajo Android quedan para 2.10; no extrapolar desde CI.
-- F3: 3.01 cerró inventario, imágenes y cobertura; 3.02 debe anclar descriptor al shell sin precachear payloads; 3.03–3.07 deben verificar respuestas, publicar generación atómicamente mediante IDB, preservar versión anterior, no mezclar versiones y medir coexistencia/cuota. El contrato y las regresiones de transición en el plan F2 son la referencia; no duplicar implementación.
+- F3: 3.01 cerró inventario, imágenes y cobertura; 3.02 ancló descriptor al shell sin precachear payloads; 3.03–3.07 verifican respuestas, publican generación atómicamente mediante IDB, preservan versión anterior, evitan mezclar versiones verificadas y miden coexistencia/cuota. El contrato y las regresiones de transición en el plan F2 son la referencia; no duplicar implementación.
 - F4: localService es indicio, comprobar síntesis offline real de español y cinco idiomas objetivo. F5: bloqueo, suspensión, llamadas, Bluetooth, retorno y alternativa pantalla encendida. F6: progreso pedagógico, no confundir marcas con repetición espaciada.
 - F2 no certifica audio ni mazos offline. CI 2.09 valida comportamiento automatizado; instalación, standalone y pronunciación física requieren usuario/dispositivo en 2.10. Evidencias y punto de reanudación en [seguimiento](README.md).

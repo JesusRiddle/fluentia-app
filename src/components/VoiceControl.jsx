@@ -27,7 +27,7 @@ export default function VoiceControl({ targetLang }) {
                 <summary>Voces y pronunciación</summary>
                 <label>Idioma de voz{' '}
                     <select value={language || targetLang} onChange={event => setLanguage(event.target.value)}>
-                        <option value="es">Español (voz para futuras funciones)</option>
+                        <option value="es">Español (manos libres)</option>
                         <option value="en">Inglés</option>
                         <option value="fr">Francés</option>
                         <option value="it">Italiano</option>

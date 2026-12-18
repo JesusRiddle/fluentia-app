@@ -1,6 +1,6 @@
 # Fase 3 — Validación física acumulativa Android
 
-**Pendiente de ejecución.** La etapa 3.09 prepara este protocolo y el cierre automatizado; no certifica Android, instalación nativa, voces offline ni pantalla bloqueada. 2.10 continúa diferida por decisión del usuario. Conservar el [protocolo F2](phase-02-android-validation.md) (P01–P10). Este documento añade las comprobaciones propias del contenido descargado; no redefine las de F2.
+**Pendiente de ejecución.** La etapa 3.09 prepara este protocolo y el cierre automatizado; no certifica Android, instalación nativa, voces offline ni pantalla bloqueada. 2.10 continúa diferida por decisión del usuario. Conservar el [protocolo F2](phase-02-android-validation.md) (P01–P10). Complementar con [voz local F4](phase-04-tts-plan.md#protocolo-android-físico-diferido) y [manos libres F5](phase-05-hands-free-plan.md#validación-física-diferida); no dar por aprobadas las pruebas físicas por CI. Este documento añade las comprobaciones propias del contenido descargado; no redefine las de F2.
 
 ## Entorno y preparación
 

@@ -1,6 +1,6 @@
 # Guía editorial de Fluentia
 
-Versión 1.0 · 23 de noviembre de 2026
+Versión 1.1 · 18 de diciembre de 2026 (alineación técnica F1–F5; sin cambios en mazos)
 
 ## 1. Propósito y alcance
 
@@ -169,7 +169,7 @@ El Marco Común Europeo de Referencia (MCER) orienta la complejidad comunicativa
 - [ ] Coincidencias y ambigüedades del modo práctica revisadas según PRA-01 a PRA-04.
 - [ ] En revisiones integrales con soporte de ejemplos, cobertura de todas las tarjetas elegibles e idiomas habilitados, sin ejemplos de relleno ni excepciones sin justificar.
 
-**Criterio de cierre:** no publicar un módulo con errores conocidos sin resolver. Las dudas lingüísticas pendientes deben documentarse y verificarse; no dar por realizada una revisión que no se efectuó. La revisión es manual/editorial: esta versión no introduce pruebas automatizadas ni cambios en el pipeline.
+**Criterio de cierre:** no publicar un módulo con errores conocidos sin resolver. Las dudas lingüísticas pendientes deben documentarse y verificarse; no dar por realizada una revisión que no se efectuó. La revisión lingüística y pedagógica es manual/editorial. CI comprueba integridad estructural, cobertura, correspondencia de índices, identificadores y compatibilidad de build/lectura; no acredita equivalencia lingüística, calidad de ejemplos ni ausencia de ambigüedades.
 
 ## 13. Capitalización y puntuación
 
@@ -242,13 +242,13 @@ Ejemplo: `En realidad` → `Actually`. Nota en inglés: `Falso amigo: No signifi
 
 ## 22. Incorporación de idiomas
 
-Esta sección documenta la estrategia existente de Fluentia; no requiere cambios funcionales ni pruebas automatizadas.
+Esta sección documenta la estrategia existente de Fluentia. La incorporación de un idioma requiere validar también los consumidores, índices generados y descriptor de contenido offline.
 
 - **IDI-06 (O).** Mantener un único JSON multilingüe por módulo. Incorporar el idioma mediante su clave en `translations` y, cuando corresponda, en `notes`, sin crear archivos independientes por idioma.
 - **IDI-07 (O).** Definir antes de incorporar un idioma su clave, variante regional, sistema de escritura y convenciones lingüísticas pertinentes. Documentar las reglas particulares cuando se decida incorporar ese idioma.
 - **IDI-08 (O).** Incorporar nuevos idiomas progresivamente, módulo por módulo, como se hace actualmente con alemán. Traducir y revisar todas las tarjetas del módulo antes de publicar el idioma en él. No publicar traducciones parciales ni añadir una traducción provisional a la primera tarjeta. Al añadir una tarjeta a un módulo existente, completar todos los idiomas ya disponibles en ese módulo, incluido alemán cuando corresponda, antes de publicar. Para un idioma todavía no disponible, omitir su clave de traducción de todas las tarjetas publicadas hasta completar la migración; no dejar un módulo parcialmente traducido.
 - **IDI-09 (O).** Preservar los identificadores, el orden semántico, las traducciones y notas de los demás idiomas y los metadatos existentes. No eliminar conceptos por dificultad de traducción. Realizar las tres pasadas de auditoría antes de publicar.
-- **IDI-10 (C).** Cuando se incorpore efectivamente un idioma nuevo a la aplicación, registrar su opción en el selector de `src/App.jsx` y su configuración regional de síntesis de voz en `src/components/StudyMode.jsx` y `src/components/PracticeMode.jsx`. Esta guía no modifica dichas configuraciones actuales.
+- **IDI-10 (C).** Cuando se incorpore efectivamente un idioma nuevo a la aplicación, registrar su opción en `src/App.jsx`, locales del motor único `src/utils/ttsEngine.js`, `VoiceControl`, idiomas/índices de `src/pwa/contentManifest.js` y generadores correspondientes; comprobar Flashcards, Práctica, búsqueda y Manos libres. No duplicar configuración de voz por modo.
 
 ### Disponibilidad en la implementación actual
 
@@ -260,9 +260,9 @@ const languageAvailable = Boolean(
 );
 ```
 
-Si la primera traducción existe, la aplicación considera disponible el módulo completo; si no existe, muestra «Idioma no disponible». No comprueba individualmente todas las tarjetas. Por ello, la integridad de la traducción completa es un requisito editorial previo a publicar y no debe confundirse con una validación automática.
+Si la primera traducción existe, la aplicación considera disponible el módulo completo; si no existe, muestra «Idioma no disponible». No comprueba individualmente todas las tarjetas. Por ello, la integridad de la traducción completa es un requisito editorial previo a publicar y CI rechaza mazos parcialmente traducidos mediante `scripts/content-inventory.mjs`. La heurística de la aplicación no sustituye la validación de build.
 
-Los módulos que aún no se hayan migrado al alemán conservan su cobertura anterior. La migración se realizará por módulos completos, sin imponer un calendario ni alterar la arquitectura existente.
+En el inventario F3 aprobado, los 112 mazos disponibles (8,335 tarjetas) ya contienen los cinco idiomas completos. Los módulos futuros se incorporarán completos; las cifras son baseline, no cuotas editoriales.
 
 ## 23. Compatibilidad con el modo práctica
 
@@ -275,7 +275,7 @@ El modo práctica selecciona distractores por ID, reproduce la traducción del i
 
 ## 24. Frases de ejemplo contextualizadas
 
-Las frases complementan el vocabulario mostrando su uso natural en una situación concreta. Esta sección define el modelo editorial previsto; la visualización y reproducción de ejemplos requieren una implementación funcional independiente. La aprobación de la guía no implica que dicha funcionalidad ya esté disponible.
+Las frases complementan el vocabulario mostrando su uso natural en una situación concreta. El campo está soportado en Flashcards, búsqueda y Manos libres (opcional); la ausencia de ejemplos no impide estudiar. La validación física de audio continúa pendiente.
 
 ### Modelo de datos
 
@@ -307,14 +307,23 @@ Ejemplo ilustrativo de un fragmento del módulo de colores (no sustituye las tra
 - **EJE-06 (O).** Aplicar las reglas editoriales de ortografía, puntuación, apóstrofos, artículos, género y registro a las frases. No forzar mayúsculas dentro de la oración ni insertar barras para mostrar flexiones: seleccionar una forma gramatical coherente con el contexto.
 - **EJE-07 (C).** No añadir ejemplos a tarjetas que ya contienen oraciones completas, pues estas ya ilustran un uso comunicativo. En tarjetas de palabras aisladas, números, símbolos, fórmulas o expresiones breves, incluir un ejemplo si es posible mostrar un uso natural y pertinente. Omitirlo cuando no aporte valor pedagógico y documentar la excepción en la revisión. No crear ejemplos de relleno.
 
-### Presentación prevista
+### Presentación
 
-- **EJE-08 (O).** Mostrar exclusivamente el ejemplo del idioma seleccionado en el reverso (vista de traducción) de las tarjetas del modo estudio, debajo de la traducción y sus notas. Mostrar primero la frase objetivo destacada y después su equivalente español entre paréntesis, en cursiva y con menor énfasis visual. Guardar en JSON las frases sin paréntesis ni marcas de formato; la interfaz se encargará de la presentación.
-- **EJE-09 (O).** No mostrar ejemplos en el anverso español ni antes de responder en modo práctica. La primera implementación se limita al reverso del modo estudio; cualquier incorporación al modo práctica se decidirá por separado.
-- **EJE-10 (O).** Prever un control de pronunciación independiente para la frase, usando el idioma objetivo y su variante de voz. No modificar la pronunciación de la palabra principal ni reproducir automáticamente la traducción española. Mantener el comportamiento actual en tarjetas sin ejemplos.
+- **EJE-08 (O).** En Flashcards, mostrar exclusivamente el ejemplo del idioma seleccionado en el reverso (vista de traducción) de la tarjeta, debajo de la traducción y sus notas. Mostrar primero la frase objetivo destacada y después su equivalente español entre paréntesis, en cursiva y con menor énfasis visual. Guardar en JSON las frases sin paréntesis ni marcas de formato; la interfaz se encargará de la presentación.
+- **EJE-09 (O).** No mostrar ejemplos en el anverso español ni antes de responder en modo práctica. La búsqueda puede mostrar el par de ejemplo correspondiente al resultado. Manos libres puede reproducir el par español/objetivo si el usuario lo habilita. Cualquier incorporación al modo práctica se decidirá por separado.
+- **EJE-10 (O).** En Flashcards, mantener un control de pronunciación independiente para la frase, usando el idioma objetivo y su variante de voz; no reproducir automáticamente la traducción española en ese modo. En Manos libres, únicamente cuando se habilitan ejemplos, reproducir español, pausa de evocación y frase objetivo. Mantener el comportamiento actual en tarjetas sin ejemplos.
 - **EJE-11 (O).** Mantener compatibilidad con los módulos existentes: la ausencia de `examples` o del ejemplo de un idioma no impedirá estudiar ni practicar. No reutilizar notas como sustituto del campo ni modificar la disponibilidad del módulo en función de los ejemplos.
 
-## 25. Mantenimiento de la guía
+## 25. Compatibilidad offline y progreso
+
+- **OFF-01 (O).** Conservar mazos multilingües como fuente educativa única. Índices, conteos, inventario de imágenes y descriptor versionado se generan desde el build; no editarlos manualmente ni almacenar copias por modo.
+- **OFF-02 (O).** La lectura y los ejemplos deben funcionar sin audio ni imágenes. No modificar textos para compensar limitaciones TTS; las voces y la normalización pertenecen al motor común.
+- **OFF-03 (O).** Los identificadores permanentes de módulo/tarjeta y las claves existentes de repaso deben conservarse. El progreso personal y las preferencias no forman parte del JSON editorial ni del paquete descargable; una reparación o actualización no debe eliminarlos.
+- **OFF-04 (O).** No identificar exposición a una tarjeta, reproducción de audio o avance de posición como aprendizaje demostrado. La recuperación activa, repetición espaciada y progreso pedagógico se definirán en F6 sin cambiar los mazos ni introducir datos personales en el repositorio.
+
+Estado técnico, límites y validación física: [seguimiento offline](docs/offline/README.md).
+
+## 26. Mantenimiento de la guía
 
 Actualizar este documento cuando se acuerde una nueva regla editorial. Registrar las excepciones justificadas en el cambio correspondiente. Los ejemplos son ilustrativos, no listas exhaustivas ni esquemas alternativos. Ante una incompatibilidad técnica, resolverla explícitamente antes de cambiar el formato de los JSON.
 

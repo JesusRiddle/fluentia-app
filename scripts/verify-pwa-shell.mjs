@@ -53,6 +53,23 @@ try {
       window.dispatchEvent(new Event('focus'))
     }, { path: descriptorPath, corrupt })
     assert.equal(await getDescriptor(page), null)
+    // Missing/invalid metadata must disable offline certification, not online study.
+    const networkDeck = await page.evaluate(async ({ bundle, path }) => {
+      const response = await fetch(path, { headers: { 'X-Fluentia-Bundle': bundle } })
+      return { ok: response.ok, version: response.headers.get('X-Fluentia-Content'), cards: (await response.json()).cards.length }
+    }, { bundle: descriptor.bundlePath, path: 'data/a1_saludos_despedidas.json' })
+    assert.ok(networkDeck.ok && networkDeck.cards > 0)
+    assert.equal(networkDeck.version, null)
+    await page.getByLabel('Buscar tema').fill('saludos')
+    await page.getByRole('button', { name: /^Flashcards:/ }).first().click()
+    await page.locator('.flashcard-container').waitFor()
+    await page.getByRole('button', { name: '← Regresar', exact: true }).click()
+    await page.getByRole('button', { name: 'Palabras y frases', exact: true }).click()
+    await page.getByRole('searchbox', { name: 'Buscar palabras y frases' }).fill('hola')
+    await page.getByRole('button', { name: /^Abrir tarjeta:/ }).first().click()
+    await page.locator('.flashcard-container').waitFor()
+    await page.getByRole('button', { name: '← Regresar', exact: true }).click()
+    await page.getByRole('button', { name: 'Temas', exact: true }).click()
     await page.getByRole('button', { name: 'Reparar aplicación offline' }).click()
     await page.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor({ timeout: 35000 })
     assert.deepEqual(await getDescriptor(page), { path: descriptorPath, descriptor })

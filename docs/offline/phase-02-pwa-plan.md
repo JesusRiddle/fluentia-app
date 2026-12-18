@@ -1,6 +1,6 @@
 # Fase 2 — Plan técnico PWA
 
-Estado: 2.01–2.09 cerradas en su alcance automatizado; 2.10 con protocolo listo, PR #56 borrador y prueba física diferida por decisión del usuario. F3 autorizada sin cerrar 2.10; ver [plan F3](phase-03-content-plan.md). 3.01 aprobada con regresiones F2 verdes; ver [seguimiento](README.md).
+Estado: 2.01–2.09 cerradas en su alcance automatizado; 2.10 con protocolo listo, PR #56 borrador y prueba física diferida por decisión del usuario. F3 autorizada sin cerrar 2.10; ver [plan F3](phase-03-content-plan.md). F3–F5 tienen cierre técnico acumulativo; los casos físicos 2.10 permanecen abiertos. Ver [seguimiento](README.md).
 
 ## Objetivo y límites
 Instalación en Chrome Android, shell offline, actualizaciones controladas, conectividad y errores claros. Conservar React/Vite, GitHub Pages, UI, 112 mazos, catálogo, claves de preferencias y lógica de aprendizaje. F3 descarga completa de contenido e índices; F4 voz offline; F5 manos libres; F6 pedagogía; F7 auditoría integral. No afirmar que todo funciona offline en F2.
@@ -39,7 +39,7 @@ La Fase 2 es la baseline de comportamiento, no una prohibición de cualquier JSO
 | `verify-pwa-connectivity`, `verify-pwa-quota`, `verify-pwa-update` | Antes de crear cachés de contenido, identificar precache exacto por nombre e inventario, no elegir el primer prefijo `fluentia-app-` ni borrar todas esas cachés. En 3.06 probar corrupción/expulsión de shell y contenido independientemente, con centinelas de otro proyecto, preferencias y repasos intactos. |
 | `verify-pwa-update` | 3.02: conservar dos builds reales con cambio solo de shell (contentId igual, descriptor/shellId distintos); 3.07 añadir segundo caso con bytes de mazo/índice distintos, verificación de sesión, espera natural, dos clientes, fallo de instalación/descarga y limpieza conservadora. No mezclar dos generaciones. |
 
-Las suites siguen siendo nueve en baseline F2; añadir pruebas según cada etapa F3 sin rebajar cobertura ni cambiar despliegue. El detalle normativo de descriptor, almacenamiento y compatibilidad vive en [contrato F3](phase-03-content-contract.md). Riesgo de carrera por respuestas tardías de comprobación/reparación del shell: en 3.05 revisar respuestas asociadas al controlador/generación y no dejar que un resultado antiguo marque listo un controlador nuevo; no se da por reproducido todavía.
+Las suites siguen siendo nueve en baseline F2; añadir pruebas según cada etapa F3 sin rebajar cobertura ni cambiar despliegue. El detalle normativo de descriptor, almacenamiento y compatibilidad vive en [contrato F3](phase-03-content-contract.md). Riesgo de carrera por respuestas tardías de comprobación/reparación del shell: la auditoría transversal F1–F5 asocia ambas operaciones a la misma generación y controlador vigente.
 
 ## Etapas secuenciales
 | ID | Entregable | Criterio de salida |
@@ -115,4 +115,4 @@ Guía ejecutable y registro: [validación física Android](phase-02-android-vali
 ## Riesgos residuales
 - Cuatro moderadas de build, reevaluadas en CI 50249198486; sin altas/críticas ni producción. Mantener actualización compatible y revisar metadatos de licencias, no aplicar --force. No se ha realizado auditoría legal de licencias ni WCAG completa.
 - Casos adicionales de carrera (paginación, cambios de idioma, clientes suspendidos), timeout de instalación, almacenamiento real y suspensión Android. Pruebas de dos builds y cuota CDP no equivalen a todas las condiciones del teléfono.
-- Evidencias y prompt: [seguimiento](README.md). F3 ya inventarió contenido en 3.01 y debe versionarlo desde 3.02; F4 voz local, F5 manos libres y bloqueo, F6 pedagogía, F7 auditoría integral.
+- Evidencias y prompt: [seguimiento](README.md). F3 versionó contenido, F4 centralizó voz local, F5 añadió manos libres; F6 pedagogía y F7 auditoría integral pendientes.
