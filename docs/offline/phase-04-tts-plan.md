@@ -1,6 +1,6 @@
 # Fase 4 — Motor TTS y voces locales
 
-Estado: 4.01 cerrada por revisión estática; 4.02–4.05 implementadas, validación acumulativa pendiente; 4.06 siguiente. Pruebas acumulativas diferidas al cierre. Baseline F3 d8686de6ff0fe86c3a6cff7b7fc43ee8f249c338, CI push 50358958936 y PR 50358967745 exitosas. F2/F3 Android físico diferido; no merge ni publicación.
+Estado: 4.01 cerrada por revisión estática; 4.02–4.06 implementadas, validación acumulativa pendiente; 4.07 siguiente. Pruebas acumulativas diferidas al cierre. Baseline F3 d8686de6ff0fe86c3a6cff7b7fc43ee8f249c338, CI push 50358958936 y PR 50358967745 exitosas. F2/F3 Android físico diferido; no merge ni publicación.
 
 ## Etapas y aceptación
 
@@ -67,3 +67,7 @@ Revisión estática del HEAD eff3f9d y correcciones c7c5b35. 4.01: contrato cong
 ## Resultado 4.05
 
 Motor (cac2eac): invalidación de generación y limpieza de timeout antes de cancelación nativa, rechazo de control de otro propietario, timeout de inicio de 10 s y reproducción ajustada a longitud/velocidad (15–300 s), suspendido durante pausa y reiniciado al reanudar. Excepciones nativas recuperables, cancelación/interrupción normal sin error visible, gesto requerido distinguible y eventos tardíos descartados. Sin avance pedagógico desde callbacks. Límites provisionales sujetos a validación acumulativa; si cancelación nativa falla, no iniciar otra solicitud. Siguiente 4.06: integrar modos y reemplazar llamadas directas, conservar alternativa textual y adaptar mocks. Pruebas diferidas.
+
+## Resultado 4.06
+
+Integración StudyMode (5d0b622), PracticeMode (6a73bdc) y App (0659730): motor único, propietarios por montaje, suscripción React al estado, cancelación al navegar/desmontar, locales centralizados y alternativa escrita en práctica ante ausencia de voz o error. Sin cambios intencionales en contenido, puntuación, marcas ni temporizador de sesión. Selección visual y diagnóstico accesible en 4.07. Los mocks Chromium anteriores requieren inventario de voces locales explícito en 4.08; no se ejecutaron suites. Siguiente 4.07.
