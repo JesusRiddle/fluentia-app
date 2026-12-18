@@ -1,14 +1,14 @@
 # Fase 2 — Plan técnico PWA
 
-Estado: 2.01–2.03 completadas; 2.04 implementación y validación en curso. Leer [auditoría](phase-01-audit.md) y [seguimiento](README.md).
+Estado: 2.01–2.04 completadas; siguiente etapa 2.05. Leer [auditoría](phase-01-audit.md) y [seguimiento](README.md).
 
 ## Objetivo y límites
 Instalación en Chrome Android, shell offline, actualizaciones controladas, conectividad y errores claros. Conservar React/Vite, GitHub Pages, UI, 112 mazos, catálogo, claves de preferencias y lógica de aprendizaje. F3 descarga completa de contenido e índices; F4 voz offline; F5 manos libres; F6 pedagogía; F7 auditoría integral. No afirmar que todo funciona offline en F2.
 
 ## Arquitectura
-Preferir vite-plugin-pwa + Workbox injectManifest (control futuro de descargas; evitar lista manual de hashes). Antes de instalar, verificar peerDependencies reales con Vite 8, Node 22 y lockfile; usar versiones compatibles y explícitas, sin --force ni --legacy-peer-deps. Si no hay combinación mantenida, evaluar SW manual con inventario generado en build y documentar decisión; no degradar Vite sin autorización. Workbox importado directamente debe declararse como dependencia explícita adecuada. Revisar licencias y vulnerabilidades.
+Implementado: vite-plugin-pwa 2.0.0 + Workbox 7.4.1 con injectManifest, manifest:false e injectRegister:false; Vite 8.4.4, Node 22 y lockfile verificados. Workbox core/precaching/routing declarados directamente. No --force ni --legacy-peer-deps; revisar licencias y vulnerabilidades al cambiar dependencias.
 - Manifiesto estático (fuente única): name/short_name Fluentia, id/start_url/scope /fluentia-app/, display standalone, orientation any, lang es, colores de identidad actual.
-- PNG 192, 512, maskable 512 con zona segura; Apple touch icon, favicon SVG existente. No rediseñar marca.
+- PNG 192, 512, maskable 512 con zona segura; Apple touch icon, favicon SVG propio de Fluentia. No rediseñar marca.
 - SW emitido dentro de /fluentia-app/ y registro con BASE_URL; no scope raíz. No capturar otros proyectos ni solicitudes externas.
 - Shell precache revisionado: HTML, JS, CSS, manifest/iconos esenciales; navegación offline solo dentro del scope. Excluir rutas de mazos y los cinco índices generados incluso si aparecen bajo assets/; comprobar inventario real de dist. No convertir respuestas JSON fallidas en HTML ni cachear errores.
 - F2: mazos e índices por red, sin promesa de disponibilidad; en memoria pueden seguir utilizándose si ya están cargados. F3 tendrá caché separada versionada, inventario y verificación. No cachear imágenes externas automáticamente.
@@ -41,23 +41,23 @@ vite.config.js, package.json y lockfile, index.html, eslint.config.js (override 
 | 2.09 | Auditoría | seguridad, rendimiento, accesibilidad, regresiones, código compacto |
 | 2.10 | Cierre | docs, PR sin merge y validación Android real |
 
-## Matriz de aceptación (todos pendientes)
+## Matriz de aceptación (actualizada al cierre de 2.04)
 Automatizar lo reproducible con Playwright como devDependency; separar comprobaciones manuales. Usar producción compilada, origen limpio y subruta /fluentia-app/; simulación offline más reapertura real. No declarar instalación física por emulación.
 
 ### Instalación (5)
-- [ ] Manifiesto válido y accesible.
-- [ ] Iconos correctos y sin recortes.
+- [x] Manifiesto válido y accesible en build (CI 2.02).
+- [x] Iconos correctos y zona segura maskable verificada (CI 2.02; apariencia física pendiente).
 - [ ] Instalación desde Chrome Android (manual).
 - [ ] Apertura standalone (manual).
 - [ ] Detección de aplicación instalada.
 
 ### Offline (6)
-- [ ] Primera visita online y shell listo.
-- [ ] Cierre completo y reapertura offline.
-- [ ] Recarga offline.
+- [x] Primera visita online y shell controlado con inventario de caché (CI 2.04; indicador UX pendiente).
+- [ ] Cierre completo y reapertura offline (reapertura de página en mismo contexto aprobada; reinicio del navegador pendiente).
+- [x] Recarga offline (Chromium, CI 2.04).
 - [ ] Navegación del catálogo.
 - [ ] Mensaje al abrir mazo/índice no descargado.
-- [ ] Recuperación al reconectar.
+- [ ] Recuperación al reconectar (petición HTTP aprobada; recuperación de la UI pendiente).
 
 ### Actualizaciones (7)
 - [ ] Detectar segunda compilación.
@@ -79,7 +79,7 @@ Automatizar lo reproducible con Playwright como devDependency; separar comprobac
 - [ ] Móvil/escritorio.
 
 ### Seguridad y almacenamiento (5)
-- [ ] Aislamiento de otros proyectos del mismo origen.
+- [x] Aislamiento inicial de otros proyectos del mismo origen (scope e inventario, caché ajena conservada, CI 2.04; actualizar prueba en 2.07).
 - [ ] Limpieza exclusiva de cachés propias.
 - [ ] Cuota insuficiente / fallo de escritura.
 - [ ] Recuperación de caché eliminada.
@@ -96,8 +96,5 @@ npm ci, lint, build y pruebas deben pasar; CI ampliada. Verificar artefacto real
 - 2.08: pruebas de preferencias corruptas/denegadas, API TTS ausente, solicitudes concurrentes, búsqueda ya abierta sin red, indicador de conectividad falso positivo, primera visita offline (fallo esperado), y shell expulsado (recuperación online). Añadir checks a los 31 originales como subcasos, no duplicar criterios.
 - 2.10: planificar pronto un entorno de prueba HTTPS con origen o scope distinto de producción; localhost es útil para automatización pero no sustituye prueba física real.
 
-## Resultado de preparación 2.01
-Compatibilidad y seguridad verificadas; baseline corregido aplicado a la rama en b4527501218bb81aca0a23859bc71f3565c2075d, CI 50240323997 exitoso. Vite 8.4.4. Riesgo moderado residual de Workbox documentado en README; reevaluar al instalar en 2.03. No instalar dependencias PWA durante 2.02.
-
-## Cierre 2.03 y alcance 2.04
-Integración aprobada, dependencias permanentes en 552d38e; CI 50241889916. 2.04 usa Workbox precaching y registro explícito sin activación forzada; fallback solo raíz/index.html dentro del scope. Prueba Chromium en CI y prueba física posterior. No se adelanta UX, descarga de contenido ni coordinación de actualizaciones.
+## Evidencia y próximas acciones
+Consultar [seguimiento](README.md) para commits y ejecuciones de 2.01–2.04. CI 2.04 aprobada: 9 entradas, 466.15 KiB, Chromium real. No confundir reapertura de página con reinicio del navegador. En 2.05 capturar beforeinstallprompt temprano antes de React, conservarlo hasta gesto del usuario, invalidarlo tras consumo, manejar appinstalled y display-mode; no prometer instalación cuando el evento no existe. En 2.08 fijar Playwright y reforzar comprobaciones de navegación real, reinicio persistente y fetch desde página; en 2.10 Android físico aislado.

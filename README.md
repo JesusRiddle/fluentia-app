@@ -24,6 +24,10 @@ npm run dev
 
 Abre la URL que indique Vite. Antes de abrir un PR, ejecuta `npm run lint` y `npm run build`. Puedes probar la compilación con `npm run preview`.
 
+## Evolución offline (rama feature/offline-learning)
+
+Consulta el [seguimiento técnico y prompt de reanudación](docs/offline/README.md), la [auditoría](docs/offline/phase-01-audit.md) y el [plan PWA](docs/offline/phase-02-pwa-plan.md). Esta rama es experimental: no representa la versión publicada. Para comprobar el Service Worker, usa `npm run build` y `npm run preview` en un origen local; `npm run dev` no lo registra. Ejecuta `node scripts/verify-pwa-build.mjs` tras compilar. Las pruebas de navegador se ejecutan en CI; Playwright se fijará en 2.08. No se certifica todavía el contenido educativo ni el audio offline.
+
 ## Editar contenido
 
 - Los mazos están en [`public/data/`](public/data/). Sigue la [guía editorial](GUIA_EDITORIAL.md) para revisar traducciones, ejemplos e identificadores.

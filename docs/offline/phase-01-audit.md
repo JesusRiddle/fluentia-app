@@ -1,49 +1,33 @@
 # Fase 1 — Auditoría técnica
 
-Estado: auditoría estática completada y revisada con evidencia de CI; remediación de seguridad completada en 2.01. No equivale a certificación offline.
+Estado: completada y reauditable. Esta revisión separa inventario original, cambios confirmados y riesgos abiertos; no certifica todo el producto offline.
 
-## Inventario observado en main
-- React 19, Vite 8, JavaScript, GitHub Pages bajo /fluentia-app/.
-- Node 22 (README: >=22.13; verificar requisitos efectivos de Vite y dependencias).
-- Dependencias de producción: react y react-dom.
-- 112 módulos disponibles únicos (153 entradas de catálogo con file/available; 41 no disponibles), 112 JSON en public/data: A1 60, A2 45, B1 2, B2 5; 7,368,583 bytes (7.37 MB decimales), sin incluir índices, aplicación ni imágenes.
-- Cinco idiomas objetivo: en, fr, it, pt, de; alemán aún parcial.
-- CI: npm ci, lint, build. Despliegue desde main a gh-pages.
+## Inventario de referencia
+- main: 5a8092730e009feb386ea3bd61c75cc221080144. Comparación con rama al cierre de 2.04: 0 commits detrás; sin cambios a mazos ni catálogo.
+- React 19.3.0, Vite 8.4.4 en rama (original 8.3.4), JavaScript, Node 22 >=22.13, GitHub Pages bajo /fluentia-app/. Dependencias de producción: react y react-dom.
+- 153 entradas de catálogo con file/available: 112 módulos disponibles únicos, 41 pendientes. JSON: A1 60, A2 45, B1 2, B2 5. Mazos 7,368,583 bytes; cinco índices generados ~5.123 MB; paquete educativo de referencia ~12.49 MB decimales, sin imágenes ni shell.
+- Idiomas objetivo en/fr/it/pt/de; alemán parcial. Voz española también necesaria.
+- Shell compilado de 2.04: 9 entradas, 466.15 KiB (no equivale a cuota final). Inventario actualizado en [seguimiento](README.md).
 
-## Hallazgos y evidencia
-| Archivo | Hallazgo | Acción |
+## Hallazgos y tratamiento
+| Área | Estado actual | Siguiente acción |
 |---|---|---|
-| vite.config.js | base /fluentia-app/, sin plugin PWA | F2: respetar scope y base |
-| public/, src/main.jsx | No manifiesto ni registro SW | F2: instalación y shell |
-| src/App.jsx | fetch de mazos por BASE_URL; errores normales solo en consola | F2: error visible y reintento; F3: contenido |
-| src/components/CardSearch.jsx | índices por idioma vía import.meta.glob y fetch | F3: inventariar assets generados y cachearlos |
-| scripts/generate-card-search.mjs | genera cinco índices en prebuild/predev | F3: incluirlos en paquete versionado |
-| src/components/StudyMode.jsx | localStorage fluentia:review-cards:v1; TTS por lang; onerror comparte fin; imágenes opcionales | F4: voces locales, errores y motor compartido |
-| src/components/PracticeMode.jsx | TTS duplicado, reproducción automática con temporizador | F4: centralizar |
-| src/App.jsx, Home.jsx | preferencias e idioma en localStorage, navegación en sessionStorage | conservar claves y tolerar almacenamiento no disponible |
-| StudyTimer.jsx, utils/studyTimer.js | plazo absoluto, visibilitychange, Web Audio y vibración | conservar; probar suspensión y alarmas |
-| eslint.config.js | globals.browser | F2: override SW |
-| .github/workflows/ci.yml, deploy.yml | validación y publicación existentes | ampliar pruebas sin alterar innecesariamente despliegue |
+| Identidad y base | Manifiesto, iconos y metadatos validados; scope propio | 2.05 UX instalación |
+| Vite/Workbox | injectManifest y dependencias fijadas, CI aprobada | Mantener inventario y pruebas |
+| SW | Registro producción, precache de shell, fallback raíz/index, sin skipWaiting; Chromium aprobado | 2.06 estado y recuperación; 2.07 actualizaciones |
+| App.jsx | fetch mazos, error normal en consola; carga directa sin cancelación propia | 2.06 mensajes, reintentos y carreras |
+| Preferencias | JSON.parse y localStorage sin protección; speechSynthesis directo | 2.06 arranque robusto; preservar claves |
+| CardSearch | Índices ?url&no-inline, caché de promesas y manejo de errores/reintentos existente | 2.06 conservar lógica; F3 incluir índices versionados |
+| StudyMode/PracticeMode | TTS duplicado, errores y avance automático; marcas en fluentia:review-cards:v1 | F4 motor común; F6 progreso |
+| StudyTimer | Plazo absoluto, estado y alarma internos, Web Audio/vibración | 2.07 exponer estado ocupado; F5 probar suspensión |
+| CI | Shell validado en Chromium con Playwright temporal | 2.08 fijar herramienta, ampliar pruebas; revisar Actions v4 |
+| Seguridad | Baseline corregido; cuatro alertas moderadas de build, 0 altas/críticas/producción en CI 2.04 | Reevaluar al cambiar dependencias y en 2.09 |
 
-## Conclusiones
-Arquitectura favorable: no reescribir. Los datos y lógica de estudio son locales una vez cargados. Separar shell, contenido y preferencias. Descargar todos los mazos inicialmente (son pequeños y multilingües); no duplicar JSON por idioma. Cache Storage para recursos; conservar localStorage existente. No hay garantía de persistencia indefinida ni de TTS offline por declarar lang.
-
-## Riesgos y límites
-- No se inspeccionaron exhaustivamente todos los image_url ni se ejecutó build; inventariar referencias externas antes de certificar offline completo.
-- Tamaño de referencia medido en CI: cinco índices 5.123 MB, mazos 7.369 MB; total educativo aproximado 12.49 MB decimales sin imágenes. JS 307.30 kB, CSS 19.88 kB, HTML 0.50 kB, más iconos. Medir tamaño exacto del paquete PWA tras build; compresión de transferencia no equivale a cuota de almacenamiento.
-- Android puede suspender síntesis, temporizadores o reproducción con pantalla bloqueada. Validar en dispositivo real; PWA no implica audio de fondo garantizado.
-- Cachés compartidas por origen con otros proyectos; scope y nombres estrictamente propios.
-- GitHub Pages puede retirar assets antiguos; gestionar versiones coherentes.
-- No se ejecutaron pruebas físicas ni de navegador durante auditoría. CI sí verificó baseline y resolución PWA posteriormente; ver seguimiento.
-
-## Revisión transversal con fase 2
-- CardSearch ya implementa errores, reintentos, descarte de navegación y caché de promesas en memoria; adaptar mensajes y preservar lógica, no duplicarla. Sus índices se emiten con ?url&no-inline: assets/{en,fr,it,pt,de}-HASH.json; excluirlos explícitamente del shell.
-- App.jsx lee JSON de preferencias sin try/catch y accede directamente a speechSynthesis; una preferencia corrupta, almacenamiento bloqueado o API ausente puede impedir el arranque. Proteger lecturas/escrituras y llamadas básicas en F2 sin adelantar motor TTS de F4.
-- StudyTimer mantiene isRunning/isRinging internamente; App no conoce su actividad. Exponer estado ocupado al coordinador PWA y considerar alarmas, sesiones y solicitudes pendientes. No asumir que plazo absoluto garantiza alarma con pantalla bloqueada.
-- En F3 los índices con hash y los mazos sin hash deben pertenecer a una misma versión de contenido; evitar mezcla entre catálogo, datos e índices. Confirmar archivos esperados e integridad, conservar versión completa anterior hasta commit de metadatos y calcular espacio para coexistencia temporal.
-- Inventario de referencias de imagen y otros recursos externos sigue pendiente; automatizar en build, no declarar contenido completo hasta verificar.
-- En F4 incluir voz española además de cinco idiomas objetivo para traducciones y ejemplos; localService es indicio, no prueba de audio offline. F5 validar tempranamente bloqueo, interrupciones Bluetooth, llamadas y retorno de audio; alternativa inicial pantalla encendida con ahorro y controles simples si no funciona bloqueada.
-- Seguridad: CI 50238725038 confirma Vite 8.3.4 y plugin PWA 2.0.0/Workbox 7.4.1 instalables; baseline 7 alertas (4 moderadas, 1 alta, 2 críticas); candidato 10 (7 moderadas, 1 alta, 2 críticas). No inferir identidad de alertas baseline solo por recuento. Requiere auditoría comparativa y remediación antes de cerrar 2.01. Ver logs y seguimiento.
-
-## Cierre de seguridad 2.01
-Baseline corregido y aplicado en b4527501218bb81aca0a23859bc71f3565c2075d; Vite 8.4.4. CI 50240323997 validó npm ci, lint, build y auditoría sin alertas. Candidato PWA conserva cuatro alertas moderadas de build documentadas en el seguimiento; ninguna alta/crítica ni de producción. Revalidar en 2.03.
+## Conclusiones y riesgos abiertos
+- No reescribir. Separar shell, contenido, voz y preferencias. Cache Storage para recursos, conservar claves de localStorage/sessionStorage; manejar cuota y expulsión.
+- F3: descargar mazos multilingües una sola vez; incluir índices con hash y mazos sin hash en versión coherente con catálogo. Verificar inventario, integridad y disponibilidad antes de marcar descarga completa; conservar anterior hasta commit de metadatos. Medir coexistencia temporal y recursos externos (image_url aún no inspeccionados exhaustivamente).
+- Workbox usa caché propia y activación natural; la prueba de caché ajena confirma conservación en primera instalación, no limpieza tras actualización. Verificar en 2.07. No prometer persistencia indefinida.
+- CI 2.04 prueba recarga y reapertura de página en un contexto Chromium, query y exclusión de JSON. No prueba cierre completo del navegador, instalación física, navegación de todo catálogo ni recuperación tras expulsión; ampliar 2.08/2.10.
+- F4: localService es indicio, verificar síntesis offline real para cada voz; no asumir que lang implica voz local. F5: Android puede suspender audio/temporizador; probar pantalla bloqueada, Bluetooth, llamadas y retorno. Alternativa de pantalla encendida.
+- GitHub Pages puede retirar hashes antiguos. No activar actualizaciones forzadas hasta verificar coherencia de versiones y sesiones; gestionar cachés exclusivamente propias.
+- Seguridad y evidencia de CI se mantienen en el [seguimiento](README.md), sin duplicar registros históricos.
