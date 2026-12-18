@@ -20,6 +20,7 @@ export function matchingVoices(voices, locale) {
 export function createWebSpeechAdapter(browser = globalThis) {
     const synthesis = browser.speechSynthesis;
     const Utterance = browser.SpeechSynthesisUtterance;
+    let currentUtterance;
     return {
         available: Boolean(typeof synthesis?.speak === 'function' && typeof synthesis?.cancel === 'function' && typeof Utterance === 'function'),
         getVoices: () => synthesis?.getVoices?.() ?? [],
@@ -35,11 +36,20 @@ export function createWebSpeechAdapter(browser = globalThis) {
             utterance.onstart = events.start;
             utterance.onpause = events.pause;
             utterance.onresume = events.resume;
-            utterance.onend = events.end;
-            utterance.onerror = events.error;
-            synthesis.speak(utterance);
+            const finish = callback => event => {
+                if (currentUtterance === utterance) currentUtterance = null;
+                callback(event);
+            };
+            utterance.onend = finish(events.end);
+            utterance.onerror = finish(events.error);
+            currentUtterance = utterance;
+            try { synthesis.speak(utterance); }
+            catch (error) { currentUtterance = null; throw error; }
         },
-        cancel: () => synthesis?.cancel?.(),
+        cancel() {
+            synthesis?.cancel?.();
+            currentUtterance = null;
+        },
         pause: () => synthesis.pause(),
         resume: () => synthesis.resume()
     };
@@ -142,11 +152,11 @@ export function createTtsEngine(adapter = createWebSpeechAdapter(), preferences 
         if (owner == null || typeof text !== 'string' || !text.trim() ||
             typeof locale !== 'string' || !locale.trim() ||
             !Number.isFinite(rate) || rate < 0.1 || rate > 10) return false;
-        if (!stop(null, owner)) return false;
         if (!adapter.available) {
             publish('error', owner, 'api-unavailable');
             return false;
         }
+        if (!stop(null, owner)) return false;
         const { local } = getVoiceAvailability(locale);
         const requestedId = voice ? voiceId(voice) : preferred.get(languageKey(locale));
         const selected = local.find(candidate => voiceId(candidate) === requestedId) ?? local[0];
@@ -167,6 +177,7 @@ export function createTtsEngine(adapter = createWebSpeechAdapter(), preferences 
             }
         };
         publish('starting', owner);
+        if (!active()) return false;
         armTimeout(10000, id);
         try {
             adapter.speak({ text: spokenText, locale: selected.lang, rate, voice: selected }, {
