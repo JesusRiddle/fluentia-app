@@ -25,7 +25,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
     const [reviews, setReviews] = useState(loadReviews);
     const originalIndexRef = useRef(initialIndex);
     const audioTimeoutRef = useRef(null);
-    const owner = useRef(Symbol('study')).current;
+    const [owner] = useState(() => Symbol('study'));
     const speech = useSyncExternalStore(ttsEngine.subscribe, ttsEngine.getState);
     const isSpeaking = speech.owner === owner && ['starting', 'speaking', 'paused'].includes(speech.status);
     const isPaused = speech.owner === owner && speech.status === 'paused';
