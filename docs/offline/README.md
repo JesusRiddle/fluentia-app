@@ -35,7 +35,7 @@ Rama de trabajo: `feature/offline-learning`. Base de producción `main`: 5a80927
 
 F3 cerrada en CI: baseline c824a1e, push 50355885184 y PR 50355896012; actualización documental d8686de6ff0fe86c3a6cff7b7fc43ee8f249c338, [push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50358958936) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50358967745) exitosas. Evidencia histórica en el contrato F3 y plan F2. Por decisión del usuario no repetir auditoría exhaustiva adicional; riesgos residuales registrados en plan F4. Android F2/F3 diferido, no aprobado.
 
-Baseline dde431a aprobado en CI push 50360878160 y PR 50360891122. 4.01 documentada en d2fab03. 4.02 implementada en 5d4dbaa. 4.03 implementada en ac5e5d3. 4.04 implementada en 26ad25f. Siguiente: 4.05, propiedad, cancelación y timeout del [plan F4](phase-04-tts-plan.md). Pruebas acumulativas al cierre de F4; auditorías intermedias a solicitud del usuario.
+Baseline dde431a aprobado en CI push 50360878160 y PR 50360891122. 4.01 documentada en d2fab03. 4.02 implementada en 5d4dbaa. 4.03 implementada en ac5e5d3. 4.04 implementada en 26ad25f. Siguiente: 4.05, propiedad, cancelación y timeout del [plan F4](phase-04-tts-plan.md). Auditoría estática 4.01–4.04 realizada; correcciones c7c5b35 y detalles en plan F4. Pruebas acumulativas al cierre de F4; auditorías intermedias a solicitud del usuario.
 
 ## Prompt para retomar en un chat nuevo
 
