@@ -5,6 +5,7 @@ import PracticeMode from './components/PracticeMode';
 import StudyTimer from './components/StudyTimer';
 import InstallControl from './components/InstallControl';
 import PwaStatus from './components/PwaStatus';
+import VoiceControl from './components/VoiceControl';
 import ContentControl from './components/ContentControl';
 import { readPreference, writePreference } from './utils/browserSafety';
 import { ttsEngine } from './utils/ttsEngine';
@@ -142,7 +143,7 @@ function App() {
       </header>
       <PwaStatus />
       <ContentControl hidden={currentView !== 'home'} />
-      {!ttsEngine.available && <p className="pwa-status">Pronunciación no disponible en este navegador.</p>}
+      <VoiceControl targetLang={targetLang} />
 
       {currentView === 'home' && (
         <>
