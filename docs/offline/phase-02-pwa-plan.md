@@ -1,6 +1,6 @@
 # Fase 2 — Plan técnico PWA
 
-Estado: 2.01–2.07 completadas; 2.08 en curso. Leer [auditoría](phase-01-audit.md) y [seguimiento](README.md).
+Estado: 2.01–2.07 completadas; 2.08 candidato aprobado, aplicación exacta y consolidación CI pendientes. Leer [auditoría](phase-01-audit.md) y [seguimiento](README.md).
 
 ## Objetivo y límites
 Instalación en Chrome Android, shell offline, actualizaciones controladas, conectividad y errores claros. Conservar React/Vite, GitHub Pages, UI, 112 mazos, catálogo, claves de preferencias y lógica de aprendizaje. F3 descarga completa de contenido e índices; F4 voz offline; F5 manos libres; F6 pedagogía; F7 auditoría integral. No afirmar que todo funciona offline en F2.
@@ -53,9 +53,9 @@ Automatizar lo reproducible con Playwright como devDependency; separar comprobac
 
 ### Offline (6)
 - [x] Primera visita online y shell controlado con inventario de caché (CI 2.04; indicador UX implementado y alcanzado en prueba inicial 2.06).
-- [ ] Cierre completo y reapertura offline (reapertura de página en mismo contexto aprobada; reinicio del navegador pendiente).
+- [x] Cierre completo y reapertura offline en Chromium con perfil persistente (CI candidata 2.08; Android físico pendiente).
 - [x] Recarga offline (Chromium, CI 2.04).
-- [ ] Navegación del catálogo.
+- [x] Navegación del catálogo offline (CI candidata 2.08).
 - [x] Mensaje al abrir mazo/índice no descargado (CI 2.06).
 - [x] Recuperación al reconectar mediante reintento de mazo e índice (CI 2.06).
 

@@ -27,7 +27,7 @@ Rama: feature/offline-learning. Producción: main (base verificada 5a8092730e009
 - [ ] 2.09 Auditoría: seguridad, accesibilidad, rendimiento y regresiones.
 - [ ] 2.10 Cierre: PR sin merge y Android físico.
 
-**Siguiente acción:** validar candidato Playwright y aplicar lockfile exacto; consolidar CI y comprobar suite 2.08 antes de 2.09.
+**Siguiente acción:** comprobar workflow de aplicación exacta de Playwright 1.66.1; después consolidar CI con npm ci y retirar workflows temporales. No iniciar 2.09 hasta validar checkout limpio.
 
 ## Prompt para retomar en un chat nuevo
 
@@ -81,3 +81,6 @@ CI 2.06 50244360994 aprobó suite completa. 2.07 mantiene activación natural si
 
 ## Implementación 2.08
 2.07 confirmada en CI 50244842668 (9 entradas, 474.39 KiB, 4 moderadas build, 0 altas/críticas/producción). Se extrae verificación de identidad a script Python reutilizable y se amplían pruebas de reinicio real de Chromium con perfil persistente, catálogo offline, fetch desde página, primera visita sin red, HTTP 503 con navigator.onLine y cancelación de cargas. Se resolverá Playwright como devDependency exacta en runner aislado, conservando lockfile para aplicar después de validar. No se certifica recuperación de caché expulsada, suspensión Android ni audio offline por estas pruebas.
+
+### Evidencia de candidato 2.08
+CI 50245562925 exitosa: Playwright 1.66.1, reinicio de Chromium con perfil persistente, catálogo offline, fetch desde página al reconectar, primera visita offline, HTTP 503 y cancelación de carga, además de regresiones anteriores. 4 moderadas de build, 0 altas/críticas y 0 producción. Artefacto pwa-test-lock 17203491773, SHA-256 fba29325b5728edfe00faff6d50be25cf6638243be0baa906644c1d4b9587e77. Workflow temporal de aplicación valida archivos y suite en job de lectura; job de escritura solo aplica ambos archivos npm sin ejecutar dependencias. Pendiente aplicación y CI definitiva. Recuperación de caché expulsada sigue abierta para auditoría 2.09; no confundir detección con reparación.
