@@ -14,7 +14,7 @@ try {
   await page.goto(base)
   const manual = page.getByRole('button', { name: 'Cómo instalar Fluentia' })
   await manual.click()
-  await page.getByText('Instalar la aplicación no descarga todavía', { exact: false }).waitFor()
+  await page.getByText('Instalar la aplicación no descarga automáticamente', { exact: false }).waitFor()
   assert.equal(await manual.getAttribute('aria-expanded'), 'true')
   await manual.click()
   assert.equal(await manual.getAttribute('aria-expanded'), 'false')
