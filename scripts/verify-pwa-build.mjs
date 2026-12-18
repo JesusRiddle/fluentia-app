@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 
 const read = (path) => readFileSync(new URL('../dist/' + path, import.meta.url), 'utf8')
@@ -23,4 +24,14 @@ for (const asset of assets) {
 assert.ok(!sw.includes('data/'))
 assert.ok(sw.includes('fluentia-app') && sw.includes('shell-v1'))
 assert.ok(!existsSync(new URL('../dist/registerSW.js', import.meta.url)))
+const shellPaths = ['index.html', 'favicon.svg', 'manifest.webmanifest', ...manifest.icons.map(icon => icon.src), 'icons/apple-touch-icon.png', ...assets.filter(asset => /\.(js|css)$/.test(asset)).map(asset => 'assets/' + asset)]
+let total = 0
+for (const path of new Set(shellPaths)) {
+  const bytes = readFileSync(new URL('../dist/' + path, import.meta.url))
+  total += bytes.length
+  const integrity = 'sha256-' + createHash('sha256').update(bytes).digest('base64')
+  assert.ok(sw.includes(integrity), 'Missing matching integrity: ' + path)
+}
+assert.ok(total < 1024 * 1024, 'Shell exceeds 1 MiB budget')
+console.log('Shell budget: ' + total + ' bytes; all SHA-256 values verified')
 console.log('PWA build verified: scoped shell inventory, explicit registration only')

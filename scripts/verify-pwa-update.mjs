@@ -115,6 +115,13 @@ try {
       const html = readFileSync(join(second, 'index.html'), 'utf8')
       const script = html.match(/src="([^"]+\.js)"/)[1]
       assert.ok(await page.locator('script[src="' + script + '"]').count())
+      const obsolete = readFileSync(join(first, 'index.html'), 'utf8').match(/src="([^"]+\.js)"/)[1]
+      assert.notEqual(obsolete, script)
+      assert.ok(await page.evaluate(async path => {
+        const name = (await caches.keys()).find(name => name.startsWith('fluentia-app-'))
+        const keys = await (await caches.open(name)).keys()
+        return !keys.some(key => new URL(key.url).pathname === path)
+      }, obsolete), 'Old hashed JS must be removed after activation')
       activated = true
       break
     }

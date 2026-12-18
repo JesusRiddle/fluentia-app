@@ -69,14 +69,14 @@ Automatizar lo reproducible con Playwright como devDependency; separar comprobac
 - [x] Preferencias y repasos conservados (CI 2.07).
 
 ### Regresiones (8)
-- [ ] Cinco idiomas (incluida disponibilidad parcial de alemán).
-- [ ] Flashcards (apertura y sesión activa probadas; navegación, audio y marcas requieren regresión completa).
-- [ ] Práctica.
+- [ ] Cinco idiomas probados en saludos (CI 50247788927); falta caso de alemán no disponible.
+- [x] Flashcards: navegación, teclado, marcas y TTS simulado (CI 50247788927).
+- [x] Práctica: pista, respuesta y avance (CI 50247788927).
 - [ ] Buscador global (carga/reintento probados; regresión completa pendiente).
-- [ ] Pronunciación actual online.
-- [ ] Tema claro/oscuro.
+- [ ] Pronunciación física online (API simulada aprobada; verificar en 2.10).
+- [x] Tema claro/oscuro y persistencia (CI 50247788927).
 - [ ] Temporizador (activo durante actualización probado; alarma y controles pendientes).
-- [ ] Móvil/escritorio.
+- [x] Móvil/escritorio: inicio sin overflow a 320/390/1280 px (CI 50247788927); revisión física pendiente.
 
 ### Seguridad y almacenamiento (5)
 - [x] Aislamiento inicial de otros proyectos del mismo origen (scope e inventario, caché ajena conservada, CI 2.04 y 2.07).
@@ -95,4 +95,4 @@ npm ci, lint, build y pruebas deben pasar; CI ampliada. Verificar artefacto real
 - Android físico en origen HTTPS aislado: instalación, standalone, modo avión, cierre/reapertura. No desplegar a producción para probar ni dar por cerrada la fase sin esa prueba.
 - Evidencias, commits, pasos de cierre de 2.08 y prompt de reanudación: [seguimiento](README.md).
 
-2.09: integridad SHA-256 por recurso y reparación explícita del shell, sin activación forzada. Prueba expulsión/corrupción aprobada en CI 50247267086. Suite de aprendizaje y rechazo de reparación incompatible añadidas, pendientes CI. Pendientes restantes: cuota, rechazo de versión incompatible, regresiones y accesibilidad.
+2.09: integridad SHA-256 por recurso y reparación explícita del shell, sin activación forzada. Prueba expulsión/corrupción aprobada en CI 50247267086. Suite de aprendizaje y rechazo de reparación incompatible aprobados en CI 50247788927. Nueva prueba de cuota real, limpieza de hashes, presupuesto de shell y verificación de integridad, pendiente CI. Actions actualizadas por SHA; despliegue intacto.

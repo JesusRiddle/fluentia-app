@@ -36,3 +36,5 @@ Estado: completada y reauditable; actualizar esta referencia cuando cambie arqui
 2.09 en curso: integridad SHA-256 y reparación explícita del shell implementadas; pendiente CI. No mezclar bytes de otra compilación ni recargar clientes.
 
 CI 50247267086 aprobó reparación de shell expulsado/corrupto y recarga offline; 475.33 KiB. Nueva suite de aprendizaje y rechazo de versión incompatible pendientes de CI.
+
+CI 50247788927 aprobó regresiones de cinco idiomas en saludos, teclado, repaso, práctica, tema, temporizador, responsive y rechazo de reparación incompatible. Se añade cuota real mediante CDP, limpieza de hashes obsoletos y presupuesto de shell; pendiente CI. Actions CI Node24 fijadas por SHA; no se modifica despliegue.

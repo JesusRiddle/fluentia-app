@@ -35,7 +35,7 @@ Rama de trabajo: `feature/offline-learning`. Base de producción `main`: 5a80927
 
 1. 2.08 cerrada: CI 50246671892 exitosa con npm ci y Playwright 1.66.1; 6 suites Chromium e identidad/build. Los workflows temporales fueron retirados. 
 2. 2.09: CI 50247267086 aprobó integridad y reparación tras expulsión/corrupción, reapertura offline y archivos npm intactos.
-3. Verificar nueva CI de regresión de aprendizaje, cinco idiomas, teclado, TTS simulado, repaso, práctica, tema, temporizador, responsive y rechazo de reparación con versión distinta. Completar cuota, accesibilidad y revisión de Actions. No confundir síntesis simulada con voz física.
+3. CI 50247788927 aprobó regresiones de aprendizaje y rechazo de reparación incompatible. Verificar CI de cuota real mediante CDP, limpieza de hashes obsoletos, presupuesto de shell, integridad y Actions Node24 fijadas por SHA. Completar casos aún abiertos según matriz. No confundir síntesis simulada con voz física.
 4. Solo después de aprobar 2.09, avanzar a 2.10 con autorización. Android físico en origen HTTPS aislado, PR sin merge. No desplegar producción.
 
 ## Prompt para retomar en un chat nuevo
@@ -55,4 +55,6 @@ Rama de trabajo: `feature/offline-learning`. Base de producción `main`: 5a80927
 
 
 ## Auditoría 2.09 en curso
-Se añade integridad SHA-256 en manifestTransforms y comprobación de bytes del shell; reparación explícita sin recargar, con fetch integrity y sin mezclar builds. Se prueban expulsión y corrupción. Foco de tarjeta por teclado, contraste de texto secundario y reducción de movimiento. CI 50247267086 aprobada; reparación y reapertura offline verificadas en Chromium. Shell 9 entradas, 475.33 KiB. Se añade suite de aprendizaje y prueba de rechazo de index incompatible mientras sesión/temporizador siguen activos; pendiente CI. Cuota, suspensión y audio físico no certificados.
+Se añade integridad SHA-256 en manifestTransforms y comprobación de bytes del shell; reparación explícita sin recargar, con fetch integrity y sin mezclar builds. Se prueban expulsión y corrupción. Foco de tarjeta por teclado, contraste de texto secundario y reducción de movimiento. CI 50247267086 aprobada; reparación y reapertura offline verificadas en Chromium. Shell 9 entradas, 475.33 KiB. Se añade suite de aprendizaje y prueba de rechazo de index incompatible mientras sesión/temporizador siguen activos; CI 50247788927 aprobada. Suspensión y audio físico no certificados.
+
+Auditoría 2.09: se añade prueba de cuota mediante Storage.overrideQuotaForOrigin en Chromium (debe demostrar QuotaExceededError real), fallo de reparación sin falso listo, conservación de caché ajena y reparación tras restablecer cuota; limpieza de JS obsoleto tras activación; verificación de SHA-256 de cada archivo y presupuesto de shell <1 MiB. CI usa checkout v7.0.1 y setup-node v7.2.0 fijados por SHA, action.yml runtime node24 comprobado, Node del proyecto sigue 22. deploy.yml sin cambios. Pendiente CI. Las cuatro moderadas de build no se corrigen con npm audit fix --force por riesgo de romper compatibilidad; reevaluar con dependencias compatibles. No confundir cuota de prueba con almacenamiento físico.
