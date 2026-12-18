@@ -177,9 +177,9 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
         else ttsEngine.pause(owner);
     };
 
-    const handleFlip = () => {
+    const handleFlip = event => {
         // El navegador puede emitir un click después de terminar un swipe táctil.
-        if (Date.now() < ignoreFlipUntilRef.current) return;
+        if (event.timeStamp < ignoreFlipUntilRef.current) return;
         const next = !isFlipped;
         cancelAudio();
         setIsFlipped(next);
@@ -218,7 +218,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
         if (Math.abs(deltaX) < 60 || Math.abs(deltaX) < Math.abs(deltaY) * 1.3) return;
 
         // Bloquea el click sintético que voltearía la nueva tarjeta.
-        ignoreFlipUntilRef.current = Date.now() + 450;
+        ignoreFlipUntilRef.current = event.timeStamp + 450;
         changeCard(currentIndex + (deltaX < 0 ? 1 : -1));
     };
 
@@ -322,7 +322,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                             onKeyDown={event => {
                                 if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
                                     event.preventDefault();
-                                    handleFlip();
+                                    handleFlip(event);
                                 }
                             }}
                             onClick={handleFlip}
