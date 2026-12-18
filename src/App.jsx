@@ -40,7 +40,7 @@ function App() {
   }, [theme]);
 
   useEffect(() => {
-    localStorage.setItem('fluentia_target_lang', targetLang);
+    writePreference('fluentia_target_lang', targetLang);
   }, [targetLang]);
 
   // Una traducción en la primera tarjeta habilita el módulo completo.

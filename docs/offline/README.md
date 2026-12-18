@@ -27,7 +27,7 @@ Rama: feature/offline-learning. Producción: main (base verificada 5a8092730e009
 - [ ] 2.09 Auditoría: seguridad, accesibilidad, rendimiento y regresiones.
 - [ ] 2.10 Cierre: PR sin merge y Android físico.
 
-**Siguiente acción:** confirmar CI tras corregir selector de búsqueda en 2.06; cerrar solo si todas las pruebas pasan. Después 2.07. Instalación física y audio offline pendientes.
+**Siguiente acción:** confirmar tercera CI 2.06 tras corregir escritura de idioma sin protección; cerrar solo si suite completa pasa. Después 2.07.
 
 ## Prompt para retomar en un chat nuevo
 
@@ -72,3 +72,6 @@ Indicador de conexión orientativo, verificación de shell por mensaje al SW y c
 - La conectividad navigator.onLine es orientativa. Añadir casos de red aparentemente disponible con HTTP fallido y solicitudes concurrentes; verificar cancelación en cambios de búsqueda, página, idioma y navegación, incluyendo señales abortadas del buscador. No dar por aprobados casos no ejecutados.
 - El estado offline se comprueba al iniciar, recuperar foco, cambiar visibilidad, conexión o controlador; no es monitor continuo. Distinguir verificación fallida/pendiente de caché ausente. Recuperación tras expulsión y timeout de instalación quedan como criterios explícitos para 2.07–2.08. 
 - En 2.08 fijar Playwright y consolidar workflows para evitar validaciones duplicadas; conservar cobertura de identidad, instalación, shell y conectividad. Eliminar dependencias temporales no reproducibles y revisar runtimes Actions.
+
+### Corrección adicional 2.06
+CI 50243994538: búsqueda y detección de caché eliminada superadas; preferencias corruptas/TTS ausente superadas; arranque con almacenamiento denegado falló. Se encontró escritura directa restante de fluentia_target_lang en App.jsx y se sustituyó por writePreference. Se completó cancelación al limpiar/paginar temas y se reforzó prueba de almacenamiento denegado con contexto aislado, diagnóstico de errores y cambio de idioma/tema. Pendiente CI completa.

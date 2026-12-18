@@ -1,6 +1,6 @@
 # Fase 2 — Plan técnico PWA
 
-Estado: 2.01–2.05 completadas; 2.06 en validación tras corregir selector ambiguo de Playwright. Leer [auditoría](phase-01-audit.md) y [seguimiento](README.md).
+Estado: 2.01–2.05 completadas; 2.06 en validación tras corregir escritura de idioma con almacenamiento denegado. Leer [auditoría](phase-01-audit.md) y [seguimiento](README.md).
 
 ## Objetivo y límites
 Instalación en Chrome Android, shell offline, actualizaciones controladas, conectividad y errores claros. Conservar React/Vite, GitHub Pages, UI, 112 mazos, catálogo, claves de preferencias y lógica de aprendizaje. F3 descarga completa de contenido e índices; F4 voz offline; F5 manos libres; F6 pedagogía; F7 auditoría integral. No afirmar que todo funciona offline en F2.

@@ -35,3 +35,5 @@ Estado: completada y reauditable. Esta revisión separa inventario original, cam
 Revisión 2.06: se implementaron guardas de almacenamiento y TTS, errores/reintentos y cancelación de mazos, y verificación de inventario del shell mediante SW. CI inicial 50243641554 aprobó compilación, seguridad, shell, instalación y reintento de mazo. Selector ambiguo detuvo la prueba del buscador y las posteriores; corregido, pendiente CI completa.
 
 Riesgo adicional de actualización: un controlador con inventario válido no acredita que el documento y sus recursos correspondan al mismo build. Preferir activación natural, probar dos builds reales, clientes suspendidos y nuevas pestañas; no recargar durante estudio, alarma o temporizador. Mantener recuperación de caché expulsada como requisito abierto, no confundir detección con reparación.
+
+Segunda CI 2.06 (50243994538) alcanzó la prueba de almacenamiento denegado y falló; persistía escritura directa del idioma en App.jsx. Corregida con helper existente; verificar nueva CI. Búsqueda, expulsión detectada y preferencias corruptas/TTS ausente ya superaron los pasos anteriores.

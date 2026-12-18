@@ -187,13 +187,14 @@ export default function Home({ onSelectModule, targetLang, onNavigationChange })
                             <button
                                 type="button"
                                 className="secondary-btn"
-                                onClick={() =>
-                                    setNavigation((current) => ({
+                                onClick={() => {
+                                onNavigationChange();
+                                setNavigation((current) => ({
                                         ...current,
                                         query: "",
                                         page: 1,
-                                    }))
-                                }
+                                    }));
+                            }}
                             >
                                 Limpiar
                             </button>
@@ -346,12 +347,13 @@ export default function Home({ onSelectModule, targetLang, onNavigationChange })
                             type="button"
                             className="secondary-btn"
                             disabled={currentPage === 1}
-                            onClick={() =>
+                            onClick={() => {
+                                onNavigationChange();
                                 setNavigation((current) => ({
                                     ...current,
                                     page: currentPage - 1,
-                                }))
-                            }
+                                }));
+                            }}
                         >
                             Anterior
                         </button>
@@ -364,12 +366,13 @@ export default function Home({ onSelectModule, targetLang, onNavigationChange })
                             type="button"
                             className="secondary-btn"
                             disabled={currentPage === pageCount}
-                            onClick={() =>
+                            onClick={() => {
+                                onNavigationChange();
                                 setNavigation((current) => ({
                                     ...current,
                                     page: currentPage + 1,
-                                }))
-                            }
+                                }));
+                            }}
                         >
                             Siguiente
                         </button>
