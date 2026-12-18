@@ -1,6 +1,6 @@
 # Fase 5 — Aprendizaje manos libres
 
-Estado: 5.01–5.04 implementadas; 5.05 en desarrollo. Baseline técnica F4 decb6c0, CI push 50369490360 y PR 50369495407 aprobadas. Android físico y deuda focalizada F3 pendientes.
+Estado: 5.01–5.05 implementadas; 5.06 pendiente. Baseline técnica F4 decb6c0, CI push 50369490360 y PR 50369495407 aprobadas. Android físico y deuda focalizada F3 pendientes.
 
 ## Etapas propuestas
 
@@ -38,6 +38,8 @@ Aceptación: inicio explícito, secuencia ordenada, pausas configurables, fin se
 
 5.04: Home y App ofrecen manos libres como tercer modo, con carga de mazo compartida, limpieza al salir o cambiar idioma y retorno directo a Flashcards. Sin cambios de almacenamiento. Aislamiento funcional pendiente de validación acumulativa.
 
-5.05: pausa preventiva al ocultar el documento o recibir pagehide; reanudación explícita, sin reproducción automática al volver. Pantalla encendida recomendada. Pendiente revisar suspensión y protocolo físico de llamadas, Bluetooth y bloqueo.
+5.05: pausa preventiva al ocultar el documento o recibir pagehide; reanudación explícita, sin reproducción automática al volver. Pantalla encendida recomendada. La comprobación física de llamadas, Bluetooth y bloqueo sigue diferida.
 
-Siguiente: completar 5.05 y preparar validación acumulativa 5.06.
+5.05 adicional: pausa nativa TTS cancela el segmento sin avanzar; deadline comprobado antes del avance. Protocolo físico pendiente: iniciar sesión en Android, bloquear/desbloquear, recibir llamada, desconectar/reconectar Bluetooth y cambiar de aplicación; comprobar ausencia de avance indebido, reanudación explícita o salida textual y conservación de preferencias. No afirmar continuidad con pantalla bloqueada. Ejecutar junto con validación física diferida.
+
+Siguiente: 5.06, auditoría y pruebas acumulativas.
