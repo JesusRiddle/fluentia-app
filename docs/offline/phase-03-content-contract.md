@@ -140,7 +140,7 @@ Pendientes: cuotas reales, metadatos destruidos y diarios incompletos (3.06); do
 
 ## Resultado 3.09
 
-**Cierre automatizado:** nueve etapas ejecutadas; 3.01–3.06 ya aprobadas, 3.07–3.09 se aprueban juntas cuando los dos runs (push y pull_request) del mismo HEAD final sean exitosos. La evidencia SHA/runs y las métricas observadas quedan en la conversación del [PR #56](https://github.com/JesusRiddle/fluentia-app/pull/56) y sus [checks](https://github.com/JesusRiddle/fluentia-app/actions/workflows/ci.yml?query=branch%3Afeature%2Foffline-learning). Esta condición evita generar otro commit solo para registrar CI. Si falla, no comenzar F4; corregir y reevaluar HEAD.
+**Cierre automatizado aprobado:** nueve etapas ejecutadas; 3.07–3.09 aprobadas en c824a1e (push 50355885184 y PR 50355896012); baseline documental d8686de (push 50358958936 y PR 50358967745) también verde. El usuario autorizó avanzar sin repetir auditoría exhaustiva adicional; riesgos residuales en [plan F4](phase-04-tts-plan.md). La evidencia SHA/runs y las métricas observadas quedan en la conversación del [PR #56](https://github.com/JesusRiddle/fluentia-app/pull/56) y sus [checks](https://github.com/JesusRiddle/fluentia-app/actions/workflows/ci.yml?query=branch%3Afeature%2Foffline-learning). Esta condición evita generar otro commit solo para registrar CI. Si falla, no comenzar F4; corregir y reevaluar HEAD.
 
 | Criterio | Evidencia automatizada de salida |
 |---|---|
