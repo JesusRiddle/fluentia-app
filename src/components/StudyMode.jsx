@@ -1,7 +1,6 @@
 import optionalMissingImages from '../data/optionalMissingImages.json';
-import { speechAvailable } from '../utils/browserSafety';
-import { prepareSpeechText } from '../utils/prepareSpeechText';
-import { useEffect, useRef, useState } from 'react';
+import { ttsEngine, TTS_LOCALES as ttsVoices } from '../utils/ttsEngine';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import NumberRangeFilter from './NumberRangeFilter';
 import { filterCardsByNumberRange, isNumbersModule } from '../utils/numberRanges';
 
@@ -26,11 +25,12 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
     const [reviews, setReviews] = useState(loadReviews);
     const originalIndexRef = useRef(initialIndex);
     const audioTimeoutRef = useRef(null);
-    const [isSpeaking, setIsSpeaking] = useState(false);
-    const [isPaused, setIsPaused] = useState(false);
-    const speechIdRef = useRef(0);
-    const audioSourceRef = useRef(null);
-    const [audioSource, setAudioSource] = useState(null);
+    const owner = useRef(Symbol('study')).current;
+    const speech = useSyncExternalStore(ttsEngine.subscribe, ttsEngine.getState);
+    const isSpeaking = speech.owner === owner && ['starting', 'speaking', 'paused'].includes(speech.status);
+    const isPaused = speech.owner === owner && speech.status === 'paused';
+    const [source, setAudioSource] = useState(null);
+    const audioSource = isSpeaking ? source : null;
     // Gestos táctiles: el deslizamiento navega; un toque sigue volteando.
     const touchStartRef = useRef(null);
     const ignoreFlipUntilRef = useRef(0);
@@ -38,8 +38,8 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
 
     useEffect(() => () => {
         window.clearTimeout(audioTimeoutRef.current);
-        window.speechSynthesis?.cancel();
-    }, []);
+        ttsEngine.cancel(owner);
+    }, [owner]);
 
     useEffect(() => {
         try {
@@ -76,13 +76,9 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
 
 
     const cancelAudio = () => {
-        speechIdRef.current += 1;
-        audioSourceRef.current = null;
-        setAudioSource(null);
         window.clearTimeout(audioTimeoutRef.current);
-        window.speechSynthesis?.cancel();
-        setIsSpeaking(false);
-        setIsPaused(false);
+        ttsEngine.cancel(owner);
+        setAudioSource(null);
     };
 
 
@@ -132,71 +128,21 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
         }
     };
 
-    const ttsVoices = {
-        en: 'en-US', fr: 'fr-FR', it: 'it-IT', pt: 'pt-BR', de: 'de-DE'
-    };
-
     const playAudio = (source = 'word') => {
-        if (!currentCard || !speechAvailable()) return;
-
         const text = source === 'example'
             ? (hasExample ? example.text : null)
-            : currentCard.translations?.[targetLang];
+            : currentCard?.translations?.[targetLang];
         if (!text) return;
-
         cancelAudio();
-        const speechId = speechIdRef.current;
-        audioSourceRef.current = source;
         setAudioSource(source);
-
-        const utterance = new SpeechSynthesisUtterance(prepareSpeechText(text));
-        utterance.lang = ttsVoices[targetLang] || 'en-US';
-        utterance.rate = speechRate;
-
-        utterance.onstart = () => {
-            if (speechId === speechIdRef.current) {
-                setIsSpeaking(true);
-                setIsPaused(false);
-            }
-        };
-
-        utterance.onpause = () => {
-            if (speechId === speechIdRef.current) {
-                setIsPaused(true);
-            }
-        };
-
-        utterance.onresume = () => {
-            if (speechId === speechIdRef.current) {
-                setIsPaused(false);
-            }
-        };
-
-        const finish = () => {
-            if (speechId === speechIdRef.current) {
-                audioSourceRef.current = null;
-                setAudioSource(null);
-                setIsSpeaking(false);
-                setIsPaused(false);
-            }
-        };
-
-        utterance.onend = finish;
-        utterance.onerror = finish;
-
-        window.speechSynthesis.speak(utterance);
+        ttsEngine.speak({ owner, text, locale: ttsVoices[targetLang], rate: speechRate });
     };
 
     const toggleAudio = (source = 'word') => {
-        if (audioSourceRef.current !== source || !isSpeaking) {
-            playAudio(source);
-        } else if (isPaused) {
-            window.speechSynthesis?.resume();
-            setIsPaused(false);
-        } else {
-            window.speechSynthesis?.pause();
-            setIsPaused(true);
-        }
+        if (audioSource !== source || !isSpeaking) playAudio(source);
+        else if (isPaused) ttsEngine.resume(owner);
+        else if (speech.status === 'starting') cancelAudio();
+        else ttsEngine.pause(owner);
     };
 
     const handleFlip = () => {
