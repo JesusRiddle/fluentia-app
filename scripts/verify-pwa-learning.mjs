@@ -21,6 +21,7 @@ try {
   await page.getByLabel('Buscar tema').fill('saludos')
   await page.getByRole('button', { name: /^Flashcards:/ }).first().click()
   const card = page.locator('.flashcard-container')
+  await card.waitFor() // Wait for asynchronous verified deck loading before changing language.
   const back = page.getByRole('button', { name: '← Regresar', exact: true })
   const expected = { en:'en-US', fr:'fr-FR', it:'it-IT', pt:'pt-BR', de:'de-DE' }
   for (const [lang, locale] of Object.entries(expected)) {

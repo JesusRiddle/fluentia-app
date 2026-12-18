@@ -111,7 +111,7 @@ function App() {
             className="pill-btn header-language"
             aria-label="Idioma objetivo"
             value={targetLang}
-            onChange={(e) => { cancelLoad(); setTargetLang(e.target.value); }}
+            onChange={(e) => { if (e.target.value !== targetLang) { cancelLoad(); setTargetLang(e.target.value); } }}
           >
             <option value="en">🇬🇧 Inglés</option>
             <option value="fr">🇫🇷 Francés</option>
