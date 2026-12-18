@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { spawnSync } from 'node:child_process'
 import { createServer } from 'node:http'
-import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve, extname } from 'node:path'
 
@@ -26,6 +26,11 @@ try {
     rmSync('dist', { recursive: true, force: true })
     cpSync(first, 'dist', { recursive: true })
   }
+  const descriptor = folder => JSON.parse(readFileSync(join(folder, 'content', readdirSync(join(folder, 'content'))[0]), 'utf8'))
+  const oldContent = descriptor(first), newContent = descriptor(second)
+  assert.equal(oldContent.contentId, newContent.contentId, 'UI change invalidated unchanged payload')
+  assert.notEqual(oldContent.shellId, newContent.shellId, 'UI change did not change shell identity')
+  assert.notEqual(oldContent.bundlePath, newContent.bundlePath)
   let root = first
   let failAssets = false
   const types = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.webmanifest':'application/manifest+json', '.png':'image/png', '.svg':'image/svg+xml' }

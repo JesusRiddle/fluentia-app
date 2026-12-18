@@ -1,3 +1,4 @@
+import { DESCRIPTOR_PATH, sha256Hex, shellIdentity, validateContentManifest } from './pwa/contentManifest.js'
 import { setCacheNameDetails, clientsClaim, cacheNames } from 'workbox-core'
 import { precacheAndRoute, createHandlerBoundToURL, getCacheKeyForURL } from 'workbox-precaching'
 import { registerRoute, NavigationRoute } from 'workbox-routing'
@@ -41,9 +42,33 @@ async function inspectShell(repair = false) {
     return inspectShell()
   } catch { return false }
 }
+// Only the descriptor anchored by this active worker is exposed; never trust network metadata.
+async function inspectContentManifest(bundlePath, clientURL) {
+  try {
+    const client = new URL(clientURL)
+    if (client.origin !== root.origin || !client.pathname.startsWith(root.pathname)) return null
+    const anchors = manifest.filter(entry => DESCRIPTOR_PATH.test(entry.url))
+    if (anchors.length !== 1 || !(await caches.keys()).includes(cacheNames.precache)) return null
+    const anchor = anchors[0]
+    const cache = await caches.open(cacheNames.precache)
+    const response = await cache.match(getCacheKeyForURL(anchor.url))
+    if (response?.status !== 200 || !await validResponse(response, anchor.integrity)) return null
+    const bytes = await response.arrayBuffer()
+    if (anchor.url !== 'content/manifest-' + await sha256Hex(bytes) + '.json') return null
+    const descriptor = await validateContentManifest(JSON.parse(new TextDecoder().decode(bytes)))
+    if (descriptor.bundlePath !== bundlePath || descriptor.shellId !== await shellIdentity(manifest)
+      || !manifest.some(entry => entry.url === bundlePath)) return null
+    return { path: anchor.url, descriptor }
+  } catch { return null }
+}
 self.addEventListener('message', event => {
   const type = event.data?.type
-  if (!event.ports[0] || !['FLUENTIA_CHECK_SHELL', 'FLUENTIA_REPAIR_SHELL'].includes(type)) return
+  if (!event.ports[0]) return
+  if (type === 'FLUENTIA_GET_CONTENT_MANIFEST') {
+    event.waitUntil(inspectContentManifest(event.data.bundlePath, event.source?.url).then(result => event.ports[0].postMessage(result)))
+    return
+  }
+  if (!['FLUENTIA_CHECK_SHELL', 'FLUENTIA_REPAIR_SHELL'].includes(type)) return
   if (type === 'FLUENTIA_REPAIR_SHELL') {
     repairing ??= inspectShell(true).finally(() => { repairing = null })
   }
