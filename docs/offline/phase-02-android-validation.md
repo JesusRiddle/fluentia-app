@@ -20,7 +20,7 @@ node scripts/verify-pwa-build.mjs
 npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-La baseline F2 fijada tiene [CI aprobada](https://github.com/JesusRiddle/fluentia-app/actions/runs/50249902592). Así P06 sigue comprobando ausencia de descarga aunque F3 ya avance en la rama. Si se utiliza un build acumulativo, adaptar P03/P06 al estado sin paquete descargado y probar también el paquete completo según el plan F3. Anotar SHA y confirmar CI aprobada para el código correspondiente antes de probar. Mantener el servidor en ejecución. En el Samsung, habilitar opciones de desarrollador y depuración USB temporalmente. Conectar al equipo propio y autorizar su huella RSA. En otra terminal:
+La baseline F2 fijada tiene [CI aprobada](https://github.com/JesusRiddle/fluentia-app/actions/runs/50249902592). Así P06 sigue comprobando ausencia de descarga aunque F3 ya avance en la rama. Usar puerto/origen de prueba exclusivo, sin datos previos; verificar el servidor correcto y, si ya hubo una instalación de esa prueba, desinstalarla y limpiar únicamente su origen reservado tras confirmar que no lo comparte otra app. Si se utiliza un build acumulativo, adaptar P03/P06 al estado sin paquete descargado y probar también el paquete completo según el plan F3. Anotar SHA y confirmar CI aprobada para el código correspondiente antes de probar. Mantener el servidor en ejecución. En el Samsung, habilitar opciones de desarrollador y depuración USB temporalmente. Conectar al equipo propio y autorizar su huella RSA. En otra terminal:
 
 ```bash
 adb devices
@@ -36,16 +36,16 @@ Si hay varios dispositivos, seleccionar explícitamente con adb -s SERIAL. Abrir
 |---|---|---|---|
 | P01 | Chrome: instalar desde control de Fluentia o menú | Instalación nativa e icono correcto; distinguir simple acceso directo | Pendiente |
 | P02 | Abrir desde lanzador | Standalone, sin barra de dirección normal | Pendiente |
-| P03 | Esperar indicador shell listo | Inventario confirmado; mazos y voces no descargados | Pendiente |
-| P04 | Modo avión y Wi-Fi apagado; desconectar USB | App sigue abierta y muestra sin conexión (la desconexión USB es imprescindible: modo avión solo no corta adb reverse) | Pendiente |
-| P05 | Cerrar app desde recientes y reabrir icono, aún sin USB/red | Arranque offline, catálogo visible, búsqueda de temas funcional | Pendiente |
+| P03 | Esperar indicador shell listo | Inventario del shell confirmado; sin paquete de mazos ni gestión de descarga de voces por Fluentia | Pendiente |
+| P04 | Modo avión y Wi-Fi apagado; desconectar USB | App sigue abierta; comprobar indicador orientativo y ausencia de acceso al servidor (modo avión solo no corta adb reverse) | Pendiente |
+| P05 | Cerrar app desde recientes y pestañas del origen, reabrir icono aún sin USB/red; registrar si Android mantiene proceso | Arranque offline, catálogo visible, búsqueda de temas funcional | Pendiente |
 | P06 | Abrir mazo no visitado y búsqueda global no cargada | Error claro, sin falso contenido descargado | Pendiente |
-| P07 | Reconectar USB, restablecer adb reverse si es necesario, quitar modo avión | Reintentar carga y abrir contenido real | Pendiente |
+| P07 | Reconectar USB, restablecer adb reverse si es necesario, quitar modo avión | Reintentar carga y abrir contenido real; verificar servidor incluso si navigator.onLine no refleja adb reverse | Pendiente |
 | P08 | Saludos: voltear tarjeta, reproducir palabra/frase en idiomas disponibles | Audio audible online; registrar idiomas y fallos | Pendiente |
 | P09 | Iniciar temporizador de 10 min, cambiar foco y regresar; dejar vencer | Cuenta basada en plazo, aviso, alarma/vibración físicas; registrar si el sistema suspende ejecución | Pendiente |
 | P10 | Revisar tema, legibilidad, controles y TalkBack básico | Sin bloqueo ni controles inaccesibles en flujo principal | Pendiente |
 
-No probar el bloqueo como garantía de voz offline: F4/F5 lo estudian. Si se quiere probar recuperación de instalación, usar únicamente el origen localhost:4173, nunca borrar datos globales de Chrome. Registrar fallos, no convertir ausencia de evidencia en éxito. Si el teléfono queda sin conexión al servidor local durante P04–P06, es el objetivo.
+Registrar también si Chrome ofrece una instalación o solo acceso directo, y si el relanzamiento usa un proceso persistente o uno nuevo; no equiparar cierre desde recientes a reinicio de todo Chromium. No probar el bloqueo como garantía de voz offline: F4/F5 lo estudian. Si se quiere probar recuperación, usar únicamente el origen de prueba reservado (localhost:4173 por defecto); nunca borrar datos globales de Chrome. No provocar expulsión, llenar almacenamiento ni cambiar flags de seguridad en el dispositivo de uso diario; registrar los casos no reproducibles. Registrar fallos, no convertir ausencia de evidencia en éxito. Si el teléfono queda sin conexión al servidor local durante P04–P06, es el objetivo.
 
 ## Registro de resultados
 
