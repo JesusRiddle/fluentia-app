@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { buildHandsFreeSequence } from '../utils/handsFreeSequence.js';
 import { createHandsFreeSession } from '../utils/handsFreeSession.js';
 
-export default function HandsFreeMode({ cards, targetLang, onBack }) {
+export default function HandsFreeMode({ cards, targetLang, onBack, onStudy }) {
     const [minutes, setMinutes] = useState(10);
     const [recallSeconds, setRecallSeconds] = useState(5);
     const [betweenSeconds, setBetweenSeconds] = useState(2);
@@ -28,8 +28,9 @@ export default function HandsFreeMode({ cards, targetLang, onBack }) {
     }), minutes);
 
     return (
-        <section>
-            <button type="button" onClick={onBack}>Volver</button>
+        <main className="view">
+            <button type="button" className="pill-btn" onClick={onBack}>Volver</button>
+            <button type="button" className="pill-btn" onClick={onStudy}>Ir a Flashcards</button>
             <h2>Manos libres</h2>
             <p>Escucha y recuerda la traducción durante las pausas. Mantén la pantalla encendida.</p>
             <fieldset disabled={active}>
@@ -59,6 +60,6 @@ export default function HandsFreeMode({ cards, targetLang, onBack }) {
             {state.status === 'playing' && <button type="button" onClick={() => session.current?.pause()}>Pausar</button>}
             {state.status === 'paused' && <button type="button" onClick={() => session.current?.resume()}>Continuar</button>}
             {active && <button type="button" onClick={() => session.current?.stop()}>Detener</button>}
-        </section>
+        </main>
     );
 }
