@@ -24,6 +24,7 @@ jobs:
       - run: npm ci
       - run: node scripts/verify-tts-engine.mjs
       - run: node scripts/verify-hands-free.mjs
+      - run: node scripts/verify-learning-model.mjs
       - run: npm run lint
       - run: npm run build
       - run: node scripts/verify-pwa-build.mjs
@@ -52,6 +53,7 @@ jobs:
           node scripts/verify-pwa-persistence.mjs
           node scripts/verify-pwa-edge.mjs
           node scripts/verify-pwa-learning.mjs
+          node scripts/verify-learning-storage.mjs
           node scripts/verify-pwa-final-regression.mjs
           node scripts/verify-pwa-quota.mjs
           node scripts/verify-pwa-update.mjs

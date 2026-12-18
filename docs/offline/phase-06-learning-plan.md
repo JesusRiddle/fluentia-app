@@ -112,4 +112,11 @@ Corrección CI de 6.04: los handlers de gesto usan el timestamp de sus eventos (
 - Recuperación explícita en dos pasos: reclamar la sesión y pulsar continuar (gesto de voz), con el plazo original; si vence o se reemplaza no se recupera. Si falla IDB, permitir estudio/continuación en memoria con advertencia. Detener/finalizar elimina solo el checkpoint propio cuando storage lo permite; regresar, cambiar de modo/idioma o cerrar cancela audio, conserva checkpoint hasta el plazo, no reanuda automáticamente. El estado de aprendizaje de Flashcards/Práctica permanece independiente.
 - Se actualiza la regresión del navegador de fin de primera ronda a repetición y detención explícita, sin ejecutar suites manualmente. En 6.07 añadir/verificar casos de deadline, mazos cortos, checkpoints, propietario, recuperación, cuota y selección; validación Android sigue diferida y audio con bloqueo no certificado.
 
-Siguiente etapa: **6.07**, auditoría técnica y suites acumulativas F1–F6. La fuente de estado general es el [seguimiento](README.md).
+## Auditoría 6.07 (en curso)
+
+- CI de 6.06: lint, build, integridad, unidades TTS/manos libres y primeras regresiones Chromium aprobadas; la regresión de aprendizaje agotó el tiempo esperando la segunda ronda. No se declara resuelto hasta verificar el CI acumulativo.
+- Se refuerza la regresión de ronda con pestaña visible, reloj simulado, verificación de pausas y diagnóstico del estado/audio ante fallo; conserva el mazo real. Se amplían unidades para mazo de una tarjeta, pausa positiva, deadline y restauración de ronda; pasan localmente junto con el modelo de intervalos, primeras evidencias, selección y ambigüedad.
+- Nueva regresión IndexedDB con módulos reales: concurrencia/duplicados, claves por idioma/dirección, corrupción aislada, checkpoint obsoleto/reclamación/expiración, denegación y separación de caché y datos. Pendiente de ejecución Chromium en CI.
+- Android físico y pantalla bloqueada siguen sin certificación. No se modifica despliegue, catálogo, mazos ni main.
+
+Siguiente: verificar las suites acumulativas de 6.07 y registrar evidencia de cierre si pasan. La fuente de estado general es el [seguimiento](README.md).

@@ -54,6 +54,7 @@ try {
   await another.getByRole('button', { name: /Siguiente/ }).click()
   await another.getByRole('button', { name: 'Marcar para repasar', exact: true }).click()
   await another.close()
+  await page.bringToFront()
   await page.getByRole('button', { name: 'Marcar para repasar', exact: true }).click()
   await page.getByRole('checkbox', { name: 'Solo para repasar' }).check()
   assert.match(await page.locator('.progress-count').textContent(), /1\s*\/\s*2/)
@@ -98,10 +99,25 @@ try {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByLabel('Pausa para recordar (segundos)').fill('0')
   await page.getByLabel('Pausa entre tarjetas (segundos)').fill('0')
+  assert.equal(await page.getByLabel('Pausa para recordar (segundos)').inputValue(), '0')
+  assert.equal(await page.getByLabel('Pausa entre tarjetas (segundos)').inputValue(), '0')
+  await page.bringToFront()
+  await page.waitForFunction(() => !document.hidden)
+  await page.clock.install()
   const beforeHandsFree = await page.evaluate(() => window.spoken.length)
   await page.getByRole('button', { name: 'Iniciar', exact: true }).click()
   // F6: even with both pauses set to zero, the same deck repeats until the deadline.
-  await page.getByRole('status').filter({ hasText: /Ronda 2\b/ }).waitFor()
+  await page.getByRole('status').filter({ hasText: 'Reproduciendo' }).waitFor()
+  // Drive zero-delay timers and the mandatory inter-round pause with virtual time.
+  // Keep the actual deck and verify the second or later round, not a transient label.
+  try {
+    await page.clock.runFor(8000)
+    await page.getByRole('status').filter({ hasText: /Ronda (?:[2-9]|[1-9]\d+)\b/ }).waitFor()
+  } catch (error) {
+    console.error('Hands-free diagnostic:', await page.locator('.hands-free-view').innerText(),
+      await page.evaluate(() => ({ hidden: document.hidden, spoken: window.spoken.length, last: window.spoken.at(-1) })), errors)
+    throw error
+  }
   await page.getByRole('button', { name: 'Detener', exact: true }).click()
   await page.getByRole('status').filter({ hasText: 'Sesión terminada' }).waitFor()
   const played = await page.evaluate(count => window.spoken.slice(count), beforeHandsFree)
