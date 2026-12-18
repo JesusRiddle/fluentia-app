@@ -61,4 +61,4 @@ Registrar también si Chrome ofrece una instalación o solo acceso directo, y si
 
 Desinstalar solo la app de prueba si se desea, quitar el mapeo con `adb reverse --remove tcp:4173`, detener preview y deshabilitar depuración USB/revocar autorización si ya no se usa. No borrar datos de Fluentia publicada.
 
-Tras evidencia física, actualizar matriz y seguimiento, revisar PR/CI y cerrar 2.10 únicamente si cumple. F3 ya autorizada; ampliar protocolo en 3.09 y validar acumulativamente sin dar por cumplida ninguna comprobación física. No integrar ni publicar sin evidencia y autorización.
+Tras evidencia física, actualizar matriz y seguimiento, revisar PR/CI y cerrar 2.10 únicamente si cumple. F3 cuenta con [protocolo adicional C01–C12](phase-03-android-validation.md); validar acumulativamente sin dar por cumplida ninguna comprobación física. No integrar ni publicar sin evidencia y autorización.

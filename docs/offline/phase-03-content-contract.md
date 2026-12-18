@@ -136,3 +136,23 @@ Pendientes: cuotas reales, metadatos destruidos y diarios incompletos (3.06); do
 - UI: agrupar eventos foco/visibilidad/conectividad (100 ms, invalidación inmediata de estado), consultar cuota solo en estados de descarga/reparación y no conservar estimación inválida; fondo del control usa token real de tarjeta; reducción de movimiento para sus botones; mensaje de persistencia no soportada. Regresiones de contraste 4.5:1 en textos/controles activos, 44 px alto, foco tras Escape, 320/390/1280 px, ambos temas, búsqueda y consola. No certificación WCAG ni prueba TalkBack física.
 - Seguridad: validar UUID v4 de operaciones, conservar descriptor anclado y digests, acotar concurrencia y validar rutas, MIME, redirects y tamaño; no cachés opacas ni permisos automáticos. CI audit de dependencias total/producción con umbral alto, sin cambios de dependencias ni lockfile. No afirmar riesgo cero; verificar resultado final.
 - Trece suites Chromium (nueve F2, cuatro F3: descarga, cuota, actualización de contenido y calidad), además de test de búsqueda Node y verificadores existentes. Local lint, build, presupuesto, identidad y payload correctos. Browser real solo CI; 3.08 pendiente de aprobación acumulativa. Siguiente 3.09: protocolo Android y matriz de salida.
+
+
+## Resultado 3.09
+
+**Cierre automatizado:** nueve etapas ejecutadas; 3.01–3.06 ya aprobadas, 3.07–3.09 se aprueban juntas cuando los dos runs (push y pull_request) del mismo HEAD final sean exitosos. La evidencia SHA/runs y las métricas observadas quedan en la conversación del [PR #56](https://github.com/JesusRiddle/fluentia-app/pull/56) y sus [checks](https://github.com/JesusRiddle/fluentia-app/actions/workflows/ci.yml?query=branch%3Afeature%2Foffline-learning). Esta condición evita generar otro commit solo para registrar CI. Si falla, no comenzar F4; corregir y reevaluar HEAD.
+
+| Criterio | Evidencia automatizada de salida |
+|---|---|
+| Inventario, cinco idiomas, identidad, reproducibilidad, índices y shell <1 MiB | audit-content-build, verify-content-build, verify-pwa-build, verify-pwa-identity, verify-card-search |
+| Integridad de bytes, respuesta y cancelación | verify-content-payload, verify-content-download |
+| Descarga explícita, staging, recuperación e interrupciones | verify-content-download, verify-content-quota, verify-content-update |
+| Lectura exacta, mazos nuevos offline, cinco índices, búsqueda, repaso y práctica textual | verify-content-download, verify-card-search, verify-content-quality |
+| UI, foco, tema, progreso, confirmaciones, reintento, persistencia por gesto | verify-content-download, verify-content-quota, verify-content-quality |
+| Cuota real, caché/DB eliminadas, metadatos corruptos y diarios | verify-pwa-quota, verify-content-quota |
+| Dos builds UI y dos builds de contenido, espera, sesiones, concurrencia, limpieza segura | verify-pwa-update, verify-content-update, verify-content-download |
+| Presupuesto, muestras de latencia/heap/uso, auditoría y lockfile sin cambios | verify-pwa-build, verify-card-search, verify-content-quality, verify-content-download/update, npm audit y CI |
+| Regresiones F2 | nueve suites Chromium originales conservadas, incluyendo instalación simulada, conectividad, persistencia, aprendizaje y temporizador |
+| Físico Android | [protocolo C01–C12](phase-03-android-validation.md) preparado; P01–P10 F2 [pendientes](phase-02-android-validation.md). No ejecutado ni certificado. |
+
+Paquete y contenido editorial sin cambios (117 archivos, 12,491,554 bytes, 8,335 tarjetas, cinco idiomas); ninguna voz descargada por Fluentia. Continuar en F4 únicamente con aprobación del usuario: definir plan del motor TTS común, inventario de voces locales y disponibilidad/diagnóstico, mantener regresiones F1–F3 y separar validación física, manos libres y bloqueo (F5). No merge ni deploy; PR #56 sigue en borrador.

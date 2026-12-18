@@ -1,6 +1,6 @@
 # Fase 3 — Descarga y aprendizaje sin conexión
 
-Estado: 3.01–3.05 aprobadas, incluida revisión retroactiva en 01dccb7; 3.06 aprobada en e7edca0; 3.07–3.08 ejecutadas (8/9, 88.9%). El usuario autorizó 3.07–3.09 consecutivas con CI acumulativa final; 3.07–3.09 no se aprueban hasta CI verde. El usuario autorizó avanzar sin ejecutar todavía 2.10 (Android físico). El cierre definitivo de F2 y la integración/publicación siguen bloqueados por esa evidencia. Ver [seguimiento](README.md).
+Estado: 3.01–3.05 aprobadas, incluida revisión retroactiva en 01dccb7; 3.06 aprobada en e7edca0; 3.07–3.09 ejecutadas (9/9, 100% de implementación). El usuario autorizó CI acumulativa; las nueve etapas quedan aprobadas automáticamente solo si push y PR del HEAD final son exitosas. Ver [cierre y evidencia](phase-03-content-contract.md#resultado-309) y [protocolo Android F3](phase-03-android-validation.md), aún pendiente. El usuario autorizó avanzar sin ejecutar todavía 2.10 (Android físico). El cierre definitivo de F2 y la integración/publicación siguen bloqueados por esa evidencia. Ver [seguimiento](README.md).
 
 ## Objetivo y alcance
 
@@ -33,9 +33,11 @@ Resultado y decisiones de 3.01: [inventario y contrato](phase-03-content-contrac
 | 3.06 (aprobada) | Cuota e integridad | Estimación, cuota CDP, corrupción/expulsión, persistencia no garantizada, recuperación, borrado selectivo; intactos otros proyectos y progreso |
 | 3.07 (ejecutada; CI final) | Versionado y concurrencia | Dos builds reales, actualización fallida/pospuesta, dos clientes y sesiones activas, no mezcla, cachés obsoletas seguras, cierre/reapertura |
 | 3.08 (ejecutada; CI final) | Automatización y auditoría | CI permanente con nuevas pruebas y regresiones F2, rendimiento/memoria, seguridad y accesibilidad; evidencia por criterio |
-| 3.09 | Cierre automatizado y protocolo físico | Matriz de salida y guía Android acumulativa, PR borrador y CI del HEAD; validación física explícitamente pendiente si no ejecutada |
+| 3.09 (ejecutada; CI final) | Cierre automatizado y protocolo físico | Matriz de salida y guía Android acumulativa, PR borrador y CI del HEAD; validación física explícitamente pendiente si no ejecutada |
 
 ## Matriz de aceptación
+
+Los dos criterios automatizados restantes se consideran aprobados si ambos flujos del HEAD de cierre están verdes; se registra evidencia exacta en PR #56 sin generar otra compilación solo para documentar el resultado. El criterio Android queda pendiente incluso con CI verde.
 
 - [x] Inventario de todos los mazos disponibles y cinco índices, versión/digests de auditoría reproducibles, tamaño y recursos locales/externos clasificados (3.01; manifiesto operativo en 3.02).
 - [x] Cobertura por tarjeta/idioma y correspondencia índice–mazo–ID reportadas; sin alteración editorial (3.01).
@@ -44,10 +46,10 @@ Resultado y decisiones de 3.01: [inventario y contrato](phase-03-content-contrac
 - [x] Interrupción de red, HTTP 503, bytes corruptos, cancelación y cierre a mitad de descarga no publican parcial; reintento funciona (suite de motor 3.03 aprobada en CI).
 - [x] Descarga completa verificada; modo offline, recarga y reinicio Chromium persistente; mazos nunca abiertos funcionan (suite ampliada 3.04 aprobada en CI).
 - [x] Flashcards, marcas/repasos, práctica textual y búsqueda global en los cinco idiomas con contenido disponible; tarjeta exacta y retorno; idioma ausente y voz no disponible claros (regresión ampliada 3.04 aprobada en CI).
-- [ ] Actualización de dos builds mantiene versión anterior funcional ante fallo; no mezcla de rutas sin hash y hash; sesiones, temporizador y dos clientes intactos.
+- [ ] (CI final: verify-pwa-update y verify-content-update) Actualización de dos builds mantiene versión anterior funcional ante fallo; no mezcla de rutas sin hash y hash; sesiones, temporizador y dos clientes intactos.
 - [x] Cuota insuficiente mediante CDP, metadatos/caché corruptos o eliminados, reparación y borrado explícito; datos ajenos, shell y preferencias intactos. Suite aprobada en 3.06 (e7edca0).
 - [x] UX móvil/escritorio accesible, teclado/foco, tema, mensajes y cancelación; sin errores normales de consola (regresiones 3.05; auditoría accesibilidad más amplia en 3.08, no certificación WCAG).
-- [ ] CI reproducible sin modificar lockfile, auditoría de dependencias y presupuesto shell; medir tamaño del paquete y pico temporal.
+- [ ] (CI final: verificadores de build/identidad/auditoría, verify-card-search y verify-content-quality) CI reproducible sin modificar lockfile, auditoría de dependencias y presupuesto shell; medir tamaño del paquete y pico temporal.
 - [ ] Android físico: instalar/reabrir, descargar, modo avión con Wi-Fi y USB desconectados, abrir mazos no visitados y buscar, recuperar al reconectar, espacio y expulsión reales según sea posible. Evidencia por SHA/navegador/dispositivo; no sustituir 2.10 ni pruebas F4/F5.
 
 ## Prioridades ajustadas tras la revisión retroactiva
@@ -61,4 +63,4 @@ Se conservan nueve etapas; 3.07–3.09 se ejecutan de forma consecutiva por auto
 
 ## Ejecución y continuidad
 
-Por autorización del usuario, ejecutar 3.07–3.09 consecutivas, con commits y comprobación local por etapa y CI acumulativa final; inspeccionar HEAD/CI, implementar solo el alcance acordado, revisar diff y pruebas, corregir regresiones, registrar commit/CI y pendientes en [seguimiento](README.md). Mantener PR #56 acumulativo en borrador (sin merge/despliegue), sin cambios de contenido educativo ni deploy.yml. El protocolo [Android F2](phase-02-android-validation.md) conserva baseline propio; ampliarlo en 3.09 para distinguir mazo descargado y no descargado. Práctica textual (3.04) debe permitir responder sin audio sin rediseñar pedagogía; no certificar voz sin internet (F4), bloqueo (F5) ni progreso pedagógico F6. Cierre físico y publicación requieren evidencia y autorización.
+Por autorización del usuario, ejecutar 3.07–3.09 consecutivas, con commits y comprobación local por etapa y CI acumulativa final; inspeccionar HEAD/CI, implementar solo el alcance acordado, revisar diff y pruebas, corregir regresiones, registrar commit/CI y pendientes en [seguimiento](README.md). Mantener PR #56 acumulativo en borrador (sin merge/despliegue), sin cambios de contenido educativo ni deploy.yml. El protocolo [Android F2](phase-02-android-validation.md) conserva baseline propio; complementado por el [protocolo Android F3](phase-03-android-validation.md) para distinguir mazo descargado y no descargado. Práctica textual (3.04) debe permitir responder sin audio sin rediseñar pedagogía; no certificar voz sin internet (F4), bloqueo (F5) ni progreso pedagógico F6. Cierre físico y publicación requieren evidencia y autorización.
