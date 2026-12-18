@@ -1,6 +1,6 @@
 import { ttsEngine, TTS_LOCALES } from '../utils/ttsEngine';
 
-import { useState, useEffect, useCallback, useRef, useSyncExternalStore } from 'react';
+import { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
 import NumberRangeFilter from './NumberRangeFilter';
 import {
     filterCardsByNumberRange,
@@ -58,7 +58,7 @@ export default function PracticeMode({
     const [answers, setAnswers] = useState({});
     const [speechRate, setSpeechRate] = useState(1.0);
     const [showWrittenQuestion, setShowWrittenQuestion] = useState(false);
-    const owner = useRef(Symbol('practice')).current;
+    const [owner] = useState(() => Symbol('practice'));
     const speech = useSyncExternalStore(ttsEngine.subscribe, ttsEngine.getState);
     const [, refreshVoices] = useState(0);
     useEffect(() => ttsEngine.subscribeVoices(() => refreshVoices(n => n + 1)), []);
