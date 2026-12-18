@@ -11,7 +11,9 @@ try {
   page.on('pageerror', error => errors.push(error.message))
   await page.addInitScript(() => {
     window.spoken = []
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class { constructor(text) { this.text = text } } })
     Object.defineProperty(window, 'speechSynthesis', { value: {
+      getVoices() { return ['es-MX','en-US','fr-FR','it-IT','pt-BR','de-DE'].map(lang => ({ lang, name: lang, voiceURI: lang, localService: true })) },
       cancel() {}, pause() {}, resume() {},
       speak(utterance) { window.spoken.push({ text: utterance.text, lang: utterance.lang }); utterance.onstart?.(); utterance.onend?.() }
     } })
