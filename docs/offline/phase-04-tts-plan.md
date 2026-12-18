@@ -1,6 +1,6 @@
 # Fase 4 — Motor TTS y voces locales
 
-Estado: 4.01 cerrada por revisión estática; 4.02–4.03 implementadas, validación acumulativa pendiente; 4.04 siguiente. Pruebas acumulativas diferidas al cierre. Baseline F3 d8686de6ff0fe86c3a6cff7b7fc43ee8f249c338, CI push 50358958936 y PR 50358967745 exitosas. F2/F3 Android físico diferido; no merge ni publicación.
+Estado: 4.01 cerrada por revisión estática; 4.02–4.04 implementadas, validación acumulativa pendiente; 4.05 siguiente. Pruebas acumulativas diferidas al cierre. Baseline F3 d8686de6ff0fe86c3a6cff7b7fc43ee8f249c338, CI push 50358958936 y PR 50358967745 exitosas. F2/F3 Android físico diferido; no merge ni publicación.
 
 ## Etapas y aceptación
 
@@ -55,3 +55,7 @@ Motor base en `src/utils/ttsEngine.js` (5d4dbaa): adaptador Web Speech inyectabl
 ## Resultado 4.03
 
 Inventario dinámico en `src/utils/ttsEngine.js` (ac5e5d3): seis locales centralizados, consulta de voces y suscripción a voiceschanged con cleanup, coincidencia exacta antes de variante del mismo idioma, clasificación localService estricta y selección explícita de voz local. Sin voz local compatible, el motor informa local-voice-unavailable y no llama speak. Inventario vacío o consulta fallida se trata como no disponible; se vuelve a consultar al reproducir. No acredita audio físico ni garantiza que el sistema operativo no use red. Preferencias y recuperación de voz desaparecida quedan en 4.04; integración UI en 4.06. Pruebas acumulativas pendientes. Siguiente: 4.04.
+
+## Resultado 4.04
+
+Preferencias en `src/utils/ttsEngine.js` (26ad25f): clave independiente `fluentia_tts_voices_v1`, identificador serializable por URI/locale/nombre, selección por idioma y restablecimiento automático mediante null. Solo admite voces locales compatibles del inventario actual. Si desaparece la preferida, usa otra local compatible sin borrar la preferencia original; si no hay ninguna, informa error sin fallback remoto. Storage corrupto/denegado no impide selección en memoria. Conserva claves previas, velocidad y autoplay. UI de selección pendiente de integración; pruebas acumulativas al cierre. Siguiente: 4.05.
