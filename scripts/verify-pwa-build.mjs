@@ -21,5 +21,6 @@ for (const asset of assets) {
   if (asset.endsWith('.json')) assert.ok(!sw.includes(asset), 'Unexpected content index: ' + asset)
 }
 assert.ok(!sw.includes('data/'))
+assert.ok(sw.includes('fluentia-app') && sw.includes('shell-v1'))
 assert.ok(!existsSync(new URL('../dist/registerSW.js', import.meta.url)))
-console.log('PWA build checkpoint passed: shell inventory only, no automatic registration')
+console.log('PWA build verified: scoped shell inventory, explicit registration only')

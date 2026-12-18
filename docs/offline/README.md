@@ -8,7 +8,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 | Fase | Estado | Alcance |
 |---|---|---|
 | 1 | Completada (estática) | [Auditoría técnica](phase-01-audit.md) |
-| 2 | En ejecución (2.03) | [Plan PWA](phase-02-pwa-plan.md) |
+| 2 | En ejecución (2.04) | [Plan PWA](phase-02-pwa-plan.md) |
 | 3 | Pendiente | Descarga de todos los mazos e índices, inventario/versiones, progreso, integridad, cuota, reintentos y gestión |
 | 4 | Pendiente | Motor TTS común, voces locales verificadas, selector y errores |
 | 5 | Pendiente | Manos libres, secuencia, pausas, duración, repetición, prueba de bloqueo y alternativas |
@@ -18,8 +18,8 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 ## Seguimiento de fase 2
 - [x] 2.01 Preparación: compatibilidad confirmada, baseline corregido y aplicado, cero alertas altas/críticas; riesgo moderado candidato documentado.
 - [x] 2.02 Identidad PWA: manifiesto, iconos y metadatos validados en CI.
-- [ ] 2.03 Integración: build y seguridad aprobados; aplicación atómica de dependencias pendiente.
-- [ ] 2.04 Service Worker.
+- [x] 2.03 Integración: dependencias definitivas y build aprobados.
+- [ ] 2.04 Service Worker: implementación y validación de navegador en curso.
 - [ ] 2.05 Instalación.
 - [ ] 2.06 Conectividad.
 - [ ] 2.07 Actualizaciones.
@@ -27,7 +27,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 - [ ] 2.09 Auditoría.
 - [ ] 2.10 Cierre.
  
-Último trabajo: CI de integración 2.03 aprobada; primer workflow de aplicación falló por checkout superficial (bad object), corregido con fetch-depth: 0. Próxima acción: comprobar CI 50241889916, verificar ambos archivos npm en rama, retirar workflows temporales y cerrar 2.03 antes de 2.04. No hacer merge.
+Último trabajo: cierre de 2.03 e implementación inicial 2.04. Próxima acción: verificar CI de shell, corregir hallazgos y cerrar 2.04 antes de 2.05. No publicar ni hacer merge.
 
 ## Prompt para retomar en un chat nuevo
 
@@ -95,3 +95,10 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 ### Corrección de aplicación 2.03
 - CI 50241719106: validate exitoso; apply falló con fatal: bad object c0d4ff77... porque checkout fetch-depth: 1 omitía el commit de comparación. No hubo escritura de dependencias.
 - Commit c1232c17d2a91621489f8c16c77e5b6f9fee2263: fetch-depth: 0 solo en job apply, mantiene comprobaciones y push no forzado. Nueva ejecución https://github.com/JesusRiddle/fluentia-app/actions/runs/50241889916 pendiente de confirmación.
+
+### Cierre 2.03
+- CI 50241889916: validate y apply exitosos. Commit 552d38efacefebc042cef5f0c955410beb672c92 aplica ambos archivos npm; blobs 8a7d1d43851309f94a1eadf9ffed2afb21b98c0b y 1709b4454676a14ce40552d552bff851494c8105 confirmados. Workflows temporales retirados en c3c8aae y d503c13. Advertencias de runtime Node 20 de Actions v4 no son fallos; revisar versiones de acciones por separado.
+
+### Implementación 2.04
+- Workbox precaching/core/routing declarados directamente a 7.4.1, ya resueltos en lockfile; npm ci debe confirmar consistencia. Registro explícito solo en producción, scope BASE_URL, sin auto reload ni skipWaiting; primera activación toma clientes, actualizaciones esperan cierre de clientes. Cache prefix exclusivo Fluentia; no runtime cache de contenido; navegación fallback únicamente en raíz/index.html propios. No limpiar caches ajenas.
+- CI de shell verifica build, auditoría y Chromium real en localhost bajo /fluentia-app/ con Playwright temporal (sin dependencia permanente hasta 2.08), arranque online, recarga/reapertura offline, aislamiento y ausencia de mazos/índices. Prueba física Android pendiente. Indicadores, errores de mazo e instalación UX se desarrollan en 2.05–2.06. Actualización coordinada en 2.07.

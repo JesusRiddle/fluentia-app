@@ -1,13 +1,13 @@
 # Fase 2 — Plan técnico PWA
 
-Estado: preparación 2.01 completada; siguiente etapa 2.02 (identidad PWA); integración funcional no iniciada. Leer [auditoría](phase-01-audit.md) y [seguimiento](README.md).
+Estado: 2.01–2.03 completadas; 2.04 implementación y validación en curso. Leer [auditoría](phase-01-audit.md) y [seguimiento](README.md).
 
 ## Objetivo y límites
 Instalación en Chrome Android, shell offline, actualizaciones controladas, conectividad y errores claros. Conservar React/Vite, GitHub Pages, UI, 112 mazos, catálogo, claves de preferencias y lógica de aprendizaje. F3 descarga completa de contenido e índices; F4 voz offline; F5 manos libres; F6 pedagogía; F7 auditoría integral. No afirmar que todo funciona offline en F2.
 
 ## Arquitectura
 Preferir vite-plugin-pwa + Workbox injectManifest (control futuro de descargas; evitar lista manual de hashes). Antes de instalar, verificar peerDependencies reales con Vite 8, Node 22 y lockfile; usar versiones compatibles y explícitas, sin --force ni --legacy-peer-deps. Si no hay combinación mantenida, evaluar SW manual con inventario generado en build y documentar decisión; no degradar Vite sin autorización. Workbox importado directamente debe declararse como dependencia explícita adecuada. Revisar licencias y vulnerabilidades.
-- Manifiesto generado: name/short_name Fluentia, id/start_url/scope /fluentia-app/, display standalone, orientation any, lang es, colores de identidad actual.
+- Manifiesto estático (fuente única): name/short_name Fluentia, id/start_url/scope /fluentia-app/, display standalone, orientation any, lang es, colores de identidad actual.
 - PNG 192, 512, maskable 512 con zona segura; Apple touch icon, favicon SVG existente. No rediseñar marca.
 - SW emitido dentro de /fluentia-app/ y registro con BASE_URL; no scope raíz. No capturar otros proyectos ni solicitudes externas.
 - Shell precache revisionado: HTML, JS, CSS, manifest/iconos esenciales; navegación offline solo dentro del scope. Excluir rutas de mazos y los cinco índices generados incluso si aparecen bajo assets/; comprobar inventario real de dist. No convertir respuestas JSON fallidas en HTML ni cachear errores.
@@ -98,3 +98,6 @@ npm ci, lint, build y pruebas deben pasar; CI ampliada. Verificar artefacto real
 
 ## Resultado de preparación 2.01
 Compatibilidad y seguridad verificadas; baseline corregido aplicado a la rama en b4527501218bb81aca0a23859bc71f3565c2075d, CI 50240323997 exitoso. Vite 8.4.4. Riesgo moderado residual de Workbox documentado en README; reevaluar al instalar en 2.03. No instalar dependencias PWA durante 2.02.
+
+## Cierre 2.03 y alcance 2.04
+Integración aprobada, dependencias permanentes en 552d38e; CI 50241889916. 2.04 usa Workbox precaching y registro explícito sin activación forzada; fallback solo raíz/index.html dentro del scope. Prueba Chromium en CI y prueba física posterior. No se adelanta UX, descarga de contenido ni coordinación de actualizaciones.

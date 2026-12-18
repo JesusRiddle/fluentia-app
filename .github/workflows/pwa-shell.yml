@@ -1,0 +1,44 @@
+name: PWA shell
+on:
+  push:
+    branches: [feature/offline-learning]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'vite.config.js'
+      - 'package*.json'
+      - 'scripts/verify-pwa-*.mjs'
+      - '.github/workflows/pwa-shell.yml'
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: node scripts/verify-pwa-build.mjs
+      - run: npm audit --audit-level=high
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Browser test (temporary tooling)
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          npm run preview -- --host 127.0.0.1 --port 4173 > "$RUNNER_TEMP/fluentia-preview.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:4173/fluentia-app/ >/dev/null && break
+            sleep 1
+          done
+          node scripts/verify-pwa-shell.mjs
