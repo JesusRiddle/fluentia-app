@@ -1,4 +1,5 @@
 import { prepareSpeechText } from './prepareSpeechText.js';
+import { readPreference, writePreference } from './browserSafety.js';
 
 export const TTS_LOCALES = Object.freeze({
     es: 'es-MX', en: 'en-US', fr: 'fr-FR', it: 'it-IT', pt: 'pt-BR', de: 'de-DE'
@@ -43,7 +44,20 @@ export function createWebSpeechAdapter(browser = globalThis) {
     };
 }
 
-export function createTtsEngine(adapter = createWebSpeechAdapter()) {
+const VOICE_KEY = 'fluentia_tts_voices_v1';
+const voiceId = voice => JSON.stringify([voice.voiceURI || '', voice.lang, voice.name || '']);
+const languageKey = locale => normalizeLocale(locale).split('-')[0];
+
+export function createTtsEngine(adapter = createWebSpeechAdapter(), preferences = {
+    read: readPreference, write: writePreference
+}) {
+    const preferred = new Map();
+    try {
+        const saved = JSON.parse(preferences.read(VOICE_KEY) || '{}');
+        for (const language of Object.keys(TTS_LOCALES)) {
+            if (typeof saved?.[language] === 'string') preferred.set(language, saved[language]);
+        }
+    } catch { /* Invalid or unavailable storage: use automatic selection. */ }
     let state = { status: 'idle', owner: null, error: null };
     let generation = 0;
     const listeners = new Set();
@@ -62,6 +76,28 @@ export function createTtsEngine(adapter = createWebSpeechAdapter()) {
             local: voices.filter(voice => voice.localService === true),
             other: voices.filter(voice => voice.localService !== true)
         };
+    }
+
+    function getPreferredVoice(locale) {
+        const id = preferred.get(languageKey(locale));
+        return getVoiceAvailability(locale).local.find(voice => voiceId(voice) === id) ?? null;
+    }
+
+    function setPreferredVoice(locale, voice) {
+        const language = languageKey(locale);
+        if (!Object.hasOwn(TTS_LOCALES, language)) return false;
+        if (voice == null) {
+            preferred.delete(language);
+        } else {
+            const candidate = getVoiceAvailability(locale).local.find(item =>
+                voiceId(item) === voiceId(voice));
+            if (!candidate) return false;
+            preferred.set(language, voiceId(candidate));
+        }
+        try {
+            preferences.write(VOICE_KEY, JSON.stringify(Object.fromEntries(preferred)));
+        } catch { /* Keep the session preference if storage is unavailable. */ }
+        return true;
     }
 
     function publish(status, owner = null, error = null) {
@@ -89,11 +125,8 @@ export function createTtsEngine(adapter = createWebSpeechAdapter()) {
             return false;
         }
         const { local } = getVoiceAvailability(locale);
-        const selected = voice
-            ? local.find(candidate => candidate === voice ||
-                (voice.voiceURI && candidate.voiceURI === voice.voiceURI &&
-                    candidate.lang === voice.lang))
-            : local[0];
+        const requestedId = voice ? voiceId(voice) : preferred.get(languageKey(locale));
+        const selected = local.find(candidate => voiceId(candidate) === requestedId) ?? local[0];
         if (!selected) {
             publish('error', owner, 'local-voice-unavailable');
             return false;
@@ -126,6 +159,8 @@ export function createTtsEngine(adapter = createWebSpeechAdapter()) {
         getState: () => state,
         getVoices,
         getVoiceAvailability,
+        getPreferredVoice,
+        setPreferredVoice,
         subscribeVoices(listener) {
             return adapter.subscribeVoices?.(listener) ?? (() => {});
         },
