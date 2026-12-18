@@ -1,0 +1,39 @@
+name: PWA compatibility
+on:
+  push:
+    branches: [feature/offline-learning]
+    paths:
+      - '.github/workflows/pwa-compatibility.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify registry metadata
+        run: |
+          node -v
+          npm -v
+          npm view vite-plugin-pwa@2.0.0 version engines peerDependencies --json
+          npm view workbox-build@7.4.1 version engines --json
+          npm view workbox-window@7.4.1 version engines --json
+      - name: Baseline
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+      - name: Resolve candidate dependencies in disposable runner
+        run: |
+          npm install --save-dev --save-exact vite-plugin-pwa@2.0.0 workbox-build@7.4.1 workbox-window@7.4.1 workbox-precaching@7.4.1 workbox-routing@7.4.1
+          npm ci
+          npm ls vite vite-plugin-pwa workbox-build workbox-window workbox-precaching workbox-routing
+          npm run lint
+          npm run build
+      - name: Audit candidate dependency tree
+        run: npm audit --audit-level=high
