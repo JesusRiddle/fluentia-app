@@ -16,7 +16,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 | 7 | Pendiente | Auditoría y validación integral física |
 
 ## Seguimiento de fase 2
-- [ ] 2.01 Preparación: rama y compatibilidad confirmadas; remediación validada en CI; pendiente confirmar aplicación del lockfile y verificar rama.
+- [x] 2.01 Preparación: compatibilidad confirmada, baseline corregido y aplicado, cero alertas altas/críticas; riesgo moderado candidato documentado.
 - [ ] 2.02 Identidad PWA.
 - [ ] 2.03 Integración.
 - [ ] 2.04 Service Worker.
@@ -27,7 +27,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 - [ ] 2.09 Auditoría.
 - [ ] 2.10 Cierre.
  
-Último trabajo: reauditoría transversal F1/F2 y lectura de CI 50238725038. Dependencias instaladas solo en runner desechable; código funcional y lockfile del repo intactos, sin PR. Próxima acción: confirmar workflow de aplicación del lockfile exacto y verificar rama; cerrar 2.01 y pasar a 2.02 solo tras éxito. Reutilizar rama existente. Verificar estado actual de GitHub y no asumir que esta instantánea sustituye al código. Actualizar checklist, evidencia de pruebas, decisiones, bloqueos y siguiente acción tras cada etapa; marcar manuales pendientes explícitamente. Si hay incompatibilidad relevante, documentar antes de cambiar arquitectura.
+Último trabajo: cierre de 2.01. Lockfile corregido aplicado y verificado; workflow temporal de aplicación retirado. Próxima acción: 2.02 Identidad PWA, según autorización del usuario. Reutilizar rama existente, comprobar estado real y actualizar seguimiento al concluir cada etapa. No avanzar de fase ni hacer merge sin autorización.
 
 ## Prompt para retomar en un chat nuevo
 
@@ -68,3 +68,10 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 - Artefacto 17201482065 inspeccionado: package.json conserva las declaraciones originales; SHA-256 del lockfile baseline 26850ad1aeb5678e2039b6276246f67505ab2d866d0e348acda8e32000736e19. No incorporar todavía el lockfile candidato PWA.
 - Riesgo moderado residual candidato: glob/minimatch (advisories GHSA-3g3m-2fjr-6pw4, GHSA-c6wh-w8c3-cv3g, GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4), propagado a workbox-build y vite-plugin-pwa. Solo cadena de build en el candidato; mitigación: patrones y rutas definidos por código confiable, checkout aislado, sin credenciales persistentes para pruebas, no aceptar patrones externos ni forzar downgrade. Reevaluar al integrar plugin en 2.03; si cambia exposición o severidad, reconsiderar decisión. No afirmar riesgo cero.
 - Workflow de aplicación .github/workflows/pwa-security-baseline.yml (64329de0f71c9527050ba0b19a78bd8230fe8c59): descarga artefacto exacto, verifica checksum y manifiesto, valida npm ci/lint/build/audit con permisos de lectura y luego, únicamente si pasa, un segundo job sin ejecutar npm aplica solo package-lock.json a feature/offline-learning con push normal y comprobación del blob original. No modifica main. Pendiente verificar ejecución y commit real. Tras éxito retirar workflow temporal de aplicación y registrar estado final.
+
+### Cierre 2.01
+- Ejecución https://github.com/JesusRiddle/fluentia-app/actions/runs/50240323997: ambos jobs validate y apply exitosos. Lockfile exacto validado con checksum, npm ci, lint, build y npm audit antes de aplicarlo.
+- Commit permanente b4527501218bb81aca0a23859bc71f3565c2075d; blob de package-lock.json confirmado 9a053322c6447762a36c5b9e7acfb43974eadbfd; Vite 8.4.4. package.json no modificado.
+- Workflow temporal de aplicación retirado en 3e29020f261c41f869a752b5adb65be91df492ee. Conservar evidencia histórica; no reutilizar artefacto temporal como fuente permanente.
+- Baseline: 0 alertas en la auditoría ejecutada; candidato PWA: 4 moderadas de build, 0 altas/críticas y 0 de producción. Riesgo residual documentado arriba; reevaluar en 2.03. La integración PWA no ha comenzado.
+- 2.01 completada. Próxima etapa 2.02: manifiesto, iconos y metadatos; sin instalar plugin hasta 2.03.
