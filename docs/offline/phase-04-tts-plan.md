@@ -1,6 +1,6 @@
 # Fase 4 — Motor TTS y voces locales
 
-Estado: 4.01 cerrada por revisión estática; 4.02–4.06 implementadas, validación acumulativa pendiente; 4.07 siguiente. Pruebas acumulativas diferidas al cierre. Baseline F3 d8686de6ff0fe86c3a6cff7b7fc43ee8f249c338, CI push 50358958936 y PR 50358967745 exitosas. F2/F3 Android físico diferido; no merge ni publicación.
+Estado: 4.01 cerrada por revisión estática; 4.02–4.07 implementadas, validación acumulativa pendiente; 4.08 siguiente. Pruebas acumulativas diferidas al cierre. Baseline F3 d8686de6ff0fe86c3a6cff7b7fc43ee8f249c338, CI push 50358958936 y PR 50358967745 exitosas. F2/F3 Android físico diferido; no merge ni publicación.
 
 ## Etapas y aceptación
 
@@ -71,3 +71,7 @@ Motor (cac2eac): invalidación de generación y limpieza de timeout antes de can
 ## Resultado 4.06
 
 Integración StudyMode (5d0b622), PracticeMode (6a73bdc) y App (0659730): motor único, propietarios por montaje, suscripción React al estado, cancelación al navegar/desmontar, locales centralizados y alternativa escrita en práctica ante ausencia de voz o error. Sin cambios intencionales en contenido, puntuación, marcas ni temporizador de sesión. Selección visual y diagnóstico accesible en 4.07. Los mocks Chromium anteriores requieren inventario de voces locales explícito en 4.08; no se ejecutaron suites. Siguiente 4.07.
+
+## Resultado 4.07
+
+VoiceControl (d1893aa) integrado en App (02682b2): sección independiente de pronunciación, selección automática o explícita por seis idiomas, actualización manual y por voiceschanged, mensajes de API ausente, voces locales ausentes/no locales, timeout, gesto requerido y fallo genérico. Reintento mediante controles existentes; alternativa textual preservada. Español configurable para el motor, sin añadirlo al catálogo de idiomas objetivo ni incorporar nuevos contenidos hablados. Validación accesible y visual pendiente de suites 4.08. Siguiente 4.08: pruebas acumulativas y regresiones.
