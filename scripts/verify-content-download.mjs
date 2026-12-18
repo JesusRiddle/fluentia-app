@@ -250,11 +250,31 @@ try {
   await start(page)
   assert.equal((await result(page)).state, 'error')
   assert.deepEqual(await published(page), first)
-  mode = 'normal'
+  mode = 'hold'
   await start(page)
+  await waitPartial(page)
+  // A live read lease must preserve the retired generation during publication.
+  await page.evaluate(() => new Promise(resolve => {
+    void navigator.locks.request('fluentia-app-content-v1:readers', { mode: 'shared' }, () => new Promise(release => {
+      window.releaseReadLease = release
+      resolve()
+    }))
+  }))
+  mode = 'normal'
+  for (const response of held) response.writeHead(200, { 'Content-Type': 'application/json' }).end(readFileSync(join(dist, target)))
   assert.equal((await result(page)).state, 'ready')
   const repaired = await published(page)
   assert.notEqual(repaired.generation, first.generation)
+  assert.ok(await page.evaluate(name => caches.has(name), first.cacheName), 'Retired generation removed during a live reader')
+  const cdp = await context.newCDPSession(page)
+  const origin = new URL(base).origin
+  const doubleUsage = (await cdp.send('Storage.getUsageAndQuota', { origin })).usage
+  await page.evaluate(() => window.releaseReadLease())
+  await start(page)
+  assert.equal((await result(page)).generation, repaired.generation)
+  assert.ok(!await page.evaluate(name => caches.has(name), first.cacheName), 'Retired generation not cleaned after reader release')
+  const singleUsage = (await cdp.send('Storage.getUsageAndQuota', { origin })).usage
+  console.log(JSON.stringify({ metric: 'repair storage', payloadBytes: descriptor.payloadBytes, overlappingUsage: doubleUsage, afterCleanupUsage: singleUsage }))
   const remaining = await page.evaluate(async ({ old, foreign }) => ({
     old: await (await (await caches.open(old)).match('/sentinel')).text(),
     foreign: await (await (await caches.open(foreign)).match('/sentinel')).text(),

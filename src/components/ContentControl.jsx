@@ -50,6 +50,7 @@ export default function ContentControl({ hidden }) {
         {free !== null && free < descriptor.payloadBytes && ' Puede faltar espacio; puedes intentar la descarga.'}
       </p>}
       {state === 'ready' && persistence === 'granted' && <p className="content-meta">Almacenamiento persistente del origen concedido; no garantiza conservación indefinida.</p>}
+      {state === 'ready' && !canPersist && persistence !== 'granted' && <p className="content-meta">Este navegador no permite solicitar almacenamiento persistente.</p>}
       {persistence === 'denied' && <p role="status">El navegador no concedió persistencia. El contenido puede ser eliminado por el sistema.</p>}
       {persistence === 'unavailable' && <p role="status">No se pudo solicitar persistencia. La descarga sigue disponible.</p>}
       {progress && descriptor && <div className="content-progress">

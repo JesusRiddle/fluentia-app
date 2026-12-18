@@ -119,7 +119,7 @@ function handleContentOperation(event) {
     task = lookup().then(descriptor => descriptor?.contentId === contentId
       ? contentStatus(root, descriptor) : { state: 'error', error: 'incompatible' })
   } else {
-    if (typeof operationId !== 'string' || !/^[a-f0-9-]{36}$/.test(operationId)) return
+    if (typeof operationId !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(operationId)) return
     task = type === 'FLUENTIA_CONTENT_CANCEL'
       ? Promise.resolve(cancelContentDownload(identity))
       : ['FLUENTIA_CONTENT_DELETE', 'FLUENTIA_CONTENT_CLEAN_PREVIOUS'].includes(type)

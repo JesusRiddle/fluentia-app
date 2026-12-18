@@ -148,7 +148,7 @@ export async function removeContent(db, contentId) {
   await finishContentDeletion(db, contentId)
 }
 
-// Must hold CONTENT_LOCK; a crash after unpublishing leaves a retryable deletion journal.
+// Must hold operations and exclusive reader locks; a crash after unpublishing leaves a retryable deletion journal.
 export async function finishContentDeletion(db, contentId) {
   const records = await transact(db, 'readonly', store => request(store.getAll()))
   const referenced = referencedNames(records)
@@ -166,7 +166,7 @@ export function contentMetadata(db, contentId) {
     const generations = new Map(records.filter(validGeneration).map(record => [record.cacheName, record]))
     const referenced = referencedNames(records)
     return {
-      obsoleteVersions: [...generations.values()].some(record => (record.contentId !== contentId || (record.state === 'retired' && !referenced.has(record.cacheName)))),
+      obsoleteVersions: [...generations.values()].some(record => record.contentId !== contentId || (record.state === 'retired' && !referenced.has(record.cacheName))),
       deletionPending: [...generations.values()].some(record => record.contentId === contentId && record.state === 'deleting'),
       previousVersion: records.some(record => {
         const generation = generations.get(record.cacheName)

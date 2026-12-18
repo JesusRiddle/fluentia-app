@@ -1161,7 +1161,7 @@ html, body {
   overflow-wrap: anywhere;
 }
 
-.content-control { max-width: 818px; margin: 12px auto; padding: 14px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--card, var(--bg)); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.content-control { max-width: 818px; margin: 12px auto; padding: 14px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--card-bg); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .content-control[hidden] { display: none; }
 .content-info { flex: 1 1 220px; min-width: 0; }
 .content-info h2, .content-dialog h2 { margin: 0 0 6px; font-size: 1rem; color: var(--text); }
@@ -1178,3 +1178,5 @@ html, body {
 .content-dialog::backdrop { background: #0008; }
 .content-dialog .content-actions { justify-content: flex-end; margin-top: 16px; }
 @media (max-width: 850px) { .content-control { margin-inline: 16px; } }
+
+@media (prefers-reduced-motion: reduce) { .content-actions .pill-btn { transition: none; } }

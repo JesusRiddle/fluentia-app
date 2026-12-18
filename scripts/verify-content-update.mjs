@@ -135,6 +135,9 @@ try {
   failPayload = false
   await button(fresh, 'Reintentar descarga').click()
   await ready(fresh)
+  const cdp = await context.newCDPSession(fresh)
+  const origin = new URL(base).origin
+  const overlap = (await cdp.send('Storage.getUsageAndQuota', { origin })).usage
   const current = await pointer(fresh, next.contentId)
   assert.ok(current && current.cacheName !== previous.cacheName)
   assert.ok(await has(fresh, previous.cacheName))
@@ -156,6 +159,8 @@ try {
   assert.equal(await pointer(fresh, old.contentId), undefined)
   assert.ok(!await has(fresh, previous.cacheName))
   assert.deepEqual(await pointer(fresh, next.contentId), current)
+  console.log(JSON.stringify({ metric: 'version overlap', payloadBytes: old.payloadBytes + next.payloadBytes, overlapUsage: overlap,
+    afterCleanupUsage: (await cdp.send('Storage.getUsageAndQuota', { origin })).usage }))
   assert.equal(await fresh.evaluate(() => localStorage.getItem('fluentia_target_lang')), 'fr')
   assert.equal(await fresh.evaluate(() => localStorage.getItem('fluentia:review-cards:v1')), '{"fixture":["1"]}')
   assert.ok(await has(fresh, 'other-project-test'))

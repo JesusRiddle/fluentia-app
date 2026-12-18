@@ -99,7 +99,7 @@ export function useContentControl() {
       else {
         revision++
         setView(previous => ({ ...previous, state: contentBusy(previous.state) ? previous.state : 'checking', online: navigator.onLine }))
-        schedule(0)
+        schedule()
       }
     }
     const visible = () => { if (!document.hidden) changed() }

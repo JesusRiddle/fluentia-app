@@ -5,14 +5,13 @@ export function useContentSpace(state, contentId) {
   const [persistence, setPersistence] = useState('unknown')
   useEffect(() => {
     let alive = true
+    if (!['not-downloaded', 'incomplete'].includes(state)) return
     const storage = navigator.storage
     async function inspect() {
       try {
         const { usage, quota } = await storage.estimate()
-        if (alive && Number.isFinite(usage) && Number.isFinite(quota) && usage >= 0 && quota >= 0) {
-          setEstimate({ state, contentId, free: Math.max(0, quota - usage) })
-        }
-      } catch { /* an unavailable estimate must never prevent downloading */ }
+        if (alive) setEstimate({ state, contentId, free: Number.isFinite(usage) && Number.isFinite(quota) && usage >= 0 && quota >= 0 ? Math.max(0, quota - usage) : null })
+      } catch { if (alive) setEstimate({ state, contentId, free: null }) }
     }
     void inspect()
     return () => { alive = false }
