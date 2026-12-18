@@ -8,7 +8,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 | Fase | Estado | Alcance |
 |---|---|---|
 | 1 | Completada (estática) | [Auditoría técnica](phase-01-audit.md) |
-| 2 | Planificada; sin implementación | [Plan PWA](phase-02-pwa-plan.md) |
+| 2 | En preparación (2.01); sin integración funcional | [Plan PWA](phase-02-pwa-plan.md) |
 | 3 | Pendiente | Descarga de todos los mazos e índices, inventario/versiones, progreso, integridad, cuota, reintentos y gestión |
 | 4 | Pendiente | Motor TTS común, voces locales verificadas, selector y errores |
 | 5 | Pendiente | Manos libres, secuencia, pausas, duración, repetición, prueba de bloqueo y alternativas |
@@ -16,7 +16,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 | 7 | Pendiente | Auditoría y validación integral física |
 
 ## Seguimiento de fase 2
-- [ ] 2.01 Preparación: rama y baseline confirmados; compatibilidad declarada confirmada; resolución npm y auditoría de dependencias pendientes.
+- [ ] 2.01 Preparación: rama, baseline y resolución npm confirmados; auditoría de seguridad fallida; remediación pendiente.
 - [ ] 2.02 Identidad PWA.
 - [ ] 2.03 Integración.
 - [ ] 2.04 Service Worker.
@@ -27,7 +27,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 - [ ] 2.09 Auditoría.
 - [ ] 2.10 Cierre.
  
-Último trabajo: comprobación de rama, baseline histórico y compatibilidad declarada (2.01 parcial). No se han instalado dependencias, modificado código funcional ni abierto PR. Próxima acción: revisar resultado del workflow PWA compatibility; completar 2.01 solo con evidencia exitosa antes de 2.02. Reutilizar rama existente. Verificar estado actual de GitHub y no asumir que esta instantánea sustituye al código. Actualizar checklist, evidencia de pruebas, decisiones, bloqueos y siguiente acción tras cada etapa; marcar manuales pendientes explícitamente. Si hay incompatibilidad relevante, documentar antes de cambiar arquitectura.
+Último trabajo: reauditoría transversal F1/F2 y lectura de CI 50238725038. Dependencias instaladas solo en runner desechable; código funcional y lockfile del repo intactos, sin PR. Próxima acción: remediar y verificar seguridad en 2.01; después 2.02 Identidad PWA. Reutilizar rama existente. Verificar estado actual de GitHub y no asumir que esta instantánea sustituye al código. Actualizar checklist, evidencia de pruebas, decisiones, bloqueos y siguiente acción tras cada etapa; marcar manuales pendientes explícitamente. Si hay incompatibilidad relevante, documentar antes de cambiar arquitectura.
 
 ## Prompt para retomar en un chat nuevo
 
@@ -52,3 +52,9 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 - Manifiesto upstream confirma rango Vite ^8.0.0 y Workbox ^7.4.1: https://github.com/vite-pwa/vite-plugin-pwa/blob/main/package.json .
 - Se añadió workflow aislado .github/workflows/pwa-compatibility.yml (commit 62a8eb50e564bc52fc2f2b2ec26360b1628d2322), sin permisos de escritura ni publicación, que consulta metadatos, valida baseline, instala candidatos en runner desechable, repite npm ci/lint/build y ejecuta npm audit --audit-level=high. No modifica package.json/lockfile del repo.
 - Ejecución https://github.com/JesusRiddle/fluentia-app/actions/runs/50238725038 observada inicialmente queued. Revisar conclusión y logs antes de cerrar la etapa. Si falla, corregir la causa y repetir. La integración real del plugin se probará en 2.03.
+
+### Resultado CI y reauditoría transversal
+- CI https://github.com/JesusRiddle/fluentia-app/actions/runs/50238725038 concluyó failure exclusivamente por npm audit. Node 22.24.0/npm 10.9.9; metadata, baseline npm ci/lint/build, instalación candidata, npm ci/npm ls/lint/build exitosos.
+- Baseline 7 alertas (4 moderadas, 1 alta, 2 críticas); candidato 10 (7 moderadas, 1 alta, 2 críticas). El reporte candidato identifica Vite 8.3.0–8.3.6 y cross-spawn 7.0.0–7.1.0 (críticas), zod <4.6.6 (alta), glob/minimatch/semver (moderadas). Consultar logs para advisories; baseline detallado todavía no capturado. No afirmar identidad de alertas por recuento.
+- Próxima prueba: capturar npm audit baseline/candidato completo y --omit=dev, intentar npm audit fix sin force en runner desechable, verificar que no cambie major ni versiones PWA fijadas, repetir npm ci/lint/build/audit. Si quedan altas/críticas, resolver antes de 2.02; moderadas documentar. No aplicar fix --force ni rebajar Workbox a 7.3.0.
+- Inventario refinado: 112 módulos disponibles, 41 no disponibles; índices 5.123 MB, total educativo aproximado 12.49 MB antes de imágenes. Plan y auditoría actualizados con arranque robusto, coordinación de temporizador y clientes, consistencia de versiones, pruebas Android aisladas y TTS español.
