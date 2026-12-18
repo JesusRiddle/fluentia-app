@@ -11,9 +11,10 @@ try {
   page.on('pageerror', error => errors.push(error.message))
   await page.addInitScript(() => {
     window.spoken = []
+    window.localVoicesAvailable = true
     Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class { constructor(text) { this.text = text } } })
     Object.defineProperty(window, 'speechSynthesis', { value: {
-      getVoices() { return ['es-MX','en-US','fr-FR','it-IT','pt-BR','de-DE'].map(lang => ({ lang, name: lang, voiceURI: lang, localService: true })) },
+      getVoices() { return !window.localVoicesAvailable ? [] : ['es-MX','en-US','fr-FR','it-IT','pt-BR','de-DE'].map(lang => ({ lang, name: lang, voiceURI: lang, localService: true })) },
       cancel() {}, pause() {}, resume() {},
       speak(utterance) { window.spoken.push({ text: utterance.text, lang: utterance.lang }); utterance.onstart?.(); utterance.onend?.() }
     } })
@@ -78,6 +79,35 @@ try {
   await timer.press('Delete')
   await page.getByRole('dialog').getByRole('button', { name: 'Sí', exact: true }).click()
   await page.locator('.study-timer-btn.is-running').waitFor({ state: 'detached' })
+  await page.getByLabel('Buscar tema').fill('saludos')
+  await page.getByRole('button', { name: /^Manos libres:/ }).first().click()
+  await page.getByRole('heading', { name: 'Manos libres' }).waitFor()
+  await page.getByLabel('Pausa para recordar (segundos)').fill('0')
+  await page.getByLabel('Pausa entre tarjetas (segundos)').fill('0')
+  const beforeHandsFree = await page.evaluate(() => window.spoken.length)
+  await page.getByRole('button', { name: 'Iniciar', exact: true }).click()
+  await page.getByRole('status').filter({ hasText: 'Sesión terminada' }).waitFor()
+  const played = await page.evaluate(count => window.spoken.slice(count), beforeHandsFree)
+  assert.deepEqual(played.slice(0, 2).map(item => item.lang), ['es-MX', 'de-DE'])
+  await page.getByLabel('Pausa para recordar (segundos)').fill('60')
+  await page.getByRole('button', { name: 'Iniciar', exact: true }).click()
+  await page.getByRole('button', { name: 'Pausar', exact: true }).click()
+  await page.getByRole('status').filter({ hasText: 'En pausa' }).waitFor()
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')))
+  await page.getByRole('status').filter({ hasText: 'En pausa' }).waitFor()
+  await page.getByRole('button', { name: 'Detener', exact: true }).click()
+  await page.evaluate(() => { window.localVoicesAvailable = false })
+  await page.getByRole('button', { name: 'Iniciar', exact: true }).click()
+  await page.getByRole('status').filter({ hasText: 'No se pudo continuar el audio' }).waitFor()
+  await page.getByRole('button', { name: 'Ir a Flashcards' }).click()
+  await page.locator('.flashcard-container').waitFor()
+  await page.getByRole('button', { name: 'Quitar de para repasar' }).waitFor()
+  await back.click()
+  await page.getByLabel('Buscar tema').fill('saludos')
+  await page.getByRole('button', { name: /^Práctica:/ }).first().click()
+  await page.locator('.practice-view').waitFor()
+  await back.click()
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 844 })
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Horizontal overflow at ' + width)

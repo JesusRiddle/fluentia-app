@@ -1,6 +1,6 @@
 # Fase 5 — Aprendizaje manos libres
 
-Estado: 5.01–5.05 implementadas; 5.06 pendiente. Baseline técnica F4 decb6c0, CI push 50369490360 y PR 50369495407 aprobadas. Android físico y deuda focalizada F3 pendientes.
+Estado: 5.01–5.05 implementadas; 5.06 en validación acumulativa. CI de referencia antes de auditoría: 8ea47ac, push 50378573191 y PR 50378576709 exitosos. Baseline técnica F4 decb6c0, CI push 50369490360 y PR 50369495407 aprobadas. Android físico y deuda focalizada F3 pendientes.
 
 ## Etapas propuestas
 
@@ -42,4 +42,6 @@ Aceptación: inicio explícito, secuencia ordenada, pausas configurables, fin se
 
 5.05 adicional: pausa nativa TTS cancela el segmento sin avanzar; deadline comprobado antes del avance. Protocolo físico pendiente: iniciar sesión en Android, bloquear/desbloquear, recibir llamada, desconectar/reconectar Bluetooth y cambiar de aplicación; comprobar ausencia de avance indebido, reanudación explícita o salida textual y conservación de preferencias. No afirmar continuidad con pantalla bloqueada. Ejecutar junto con validación física diferida.
 
-Siguiente: 5.06, auditoría y pruebas acumulativas.
+5.06: corregida carrera entre publicación idle y finalización natural (invalidar generación antes de programar el siguiente segmento); interrupción por otro propietario durante la pausa; entradas numéricas vacías y explicación del ciclo de vida. Añadido verificador de secuencia/sesión y ampliada regresión Chromium de aprendizaje: reproducción completa, pausa/reanudación, pagehide, voces ausentes, retorno textual, persistencia de repaso y Práctica. Suite acumulativa F1–F5 pendiente de CI push/PR. No se modifican mazos, catálogo, despliegue ni dependencias.
+
+Siguiente: verificar CI del HEAD de cierre, corregir únicamente fallos confirmados y registrar evidencia. No iniciar F6.

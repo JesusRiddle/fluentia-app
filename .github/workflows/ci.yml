@@ -23,6 +23,7 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: node scripts/verify-tts-engine.mjs
+      - run: node scripts/verify-hands-free.mjs
       - run: npm run lint
       - run: npm run build
       - run: node scripts/verify-pwa-build.mjs

@@ -27,6 +27,7 @@ export function createHandsFreeSession(engine = ttsEngine, onChange = () => {}) 
     function play() {
         if (status !== 'playing') return;
         if (Date.now() >= deadline) return stop();
+        if (['starting', 'speaking', 'paused'].includes(engine.getState().status)) return stop('error', 'interrupted');
         const step = sequence[index];
         if (!step) return stop();
         const id = ++generation;
@@ -35,11 +36,17 @@ export function createHandsFreeSession(engine = ttsEngine, onChange = () => {}) 
             unsubscribe?.();
             unsubscribe = undefined;
             if (Date.now() >= deadline) return stop();
+            const next = ++generation;
             index++;
             publish('playing');
-            timer = setTimeout(play, 0);
+            timer = setTimeout(() => {
+                if (next === generation) play();
+            }, 0);
         };
         if (step.type === 'pause') {
+            unsubscribe = engine.subscribe(() => {
+                if (id === generation && engine.getState().owner !== null) stop('error', 'interrupted');
+            });
             timer = setTimeout(advance, step.ms);
             return;
         }

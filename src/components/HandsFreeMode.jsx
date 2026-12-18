@@ -40,19 +40,19 @@ export default function HandsFreeMode({ cards, targetLang, onBack, onStudy }) {
             <button type="button" className="pill-btn" onClick={onBack}>Volver</button>
             <button type="button" className="pill-btn" onClick={onStudy}>Ir a Flashcards</button>
             <h2>Manos libres</h2>
-            <p>Escucha y recuerda la traducción durante las pausas. Mantén la pantalla encendida. Si sales de la vista, la sesión se pausa y debes continuar manualmente.</p>
+            <p>Escucha y recuerda la traducción durante las pausas. Mantén la pantalla encendida. Al ocultar la aplicación, la sesión se pausa; al cambiar de modo o idioma, se detiene.</p>
             <fieldset disabled={active}>
                 <legend>Configurar sesión</legend>
                 <label>Duración máxima (minutos)
-                    <input type="number" min="1" max="60" value={minutes}
+                    <input type="number" min="1" max="60" value={Number.isFinite(minutes) ? minutes : ''}
                         onChange={e => setMinutes(e.target.valueAsNumber)} />
                 </label>
                 <label>Pausa para recordar (segundos)
-                    <input type="number" min="0" max="60" value={recallSeconds}
+                    <input type="number" min="0" max="60" value={Number.isFinite(recallSeconds) ? recallSeconds : ''}
                         onChange={e => setRecallSeconds(e.target.valueAsNumber)} />
                 </label>
                 <label>Pausa entre tarjetas (segundos)
-                    <input type="number" min="0" max="60" value={betweenSeconds}
+                    <input type="number" min="0" max="60" value={Number.isFinite(betweenSeconds) ? betweenSeconds : ''}
                         onChange={e => setBetweenSeconds(e.target.valueAsNumber)} />
                 </label>
                 <label><input type="checkbox" checked={includeExamples}

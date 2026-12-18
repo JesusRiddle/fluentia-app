@@ -26,6 +26,6 @@ Abre la URL que indique Vite. Antes de abrir un PR, ejecuta `npm run lint` y `np
 
 ## Evolución offline (rama feature/offline-learning)
 
-Rama experimental, separada de producción. Una sola aplicación web/PWA; las capacidades offline son opcionales y no deben impedir el estudio online. F1–F4 tienen cierre técnico automatizado; Android físico y deuda focalizada F3 pendientes. Consulta el [seguimiento y prompt](docs/offline/README.md) y el [plan F5](docs/offline/phase-05-hands-free-plan.md). PR #56 en borrador, sin merge ni despliegue.
+Rama experimental, separada de producción. Una sola aplicación web/PWA; las capacidades offline son opcionales y no deben impedir el estudio online. F1–F4 tienen cierre técnico automatizado; manos libres (F5) implementado, cierre acumulativo en validación. Android físico y deuda focalizada F3 pendientes. Consulta el [seguimiento y prompt](docs/offline/README.md) y el [plan F5](docs/offline/phase-05-hands-free-plan.md). PR #56 en borrador, sin merge ni despliegue.
 
-Para comprobar el Service Worker usa `npm run build` y `npm run preview`; `npm run dev` no lo registra. CI ejecuta verificadores de build, unidad TTS y trece suites Chromium. No afirmar audio offline físico ni pantalla bloqueada sin evidencia.
+Para comprobar el Service Worker usa `npm run build` y `npm run preview`; `npm run dev` no lo registra. CI ejecuta verificadores de build, unidad TTS y manos libres, y trece suites Chromium. No afirmar audio offline físico ni pantalla bloqueada sin evidencia.
