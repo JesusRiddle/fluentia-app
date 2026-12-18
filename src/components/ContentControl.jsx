@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useContentSpace } from '../pwa/useContentSpace.js'
 import { contentBusy, useContentControl } from '../pwa/useContentControl.js'
 
@@ -26,6 +26,8 @@ export default function ContentControl({ hidden }) {
   const { view, session } = useContentControl()
   const dialog = useRef(null)
   const confirmed = useRef(null)
+  const [previous, setPrevious] = useState(false)
+  const confirm = old => { setPrevious(old); confirmed.current = session.current; dialog.current?.showModal() }
   const { state, descriptor, online, owned, notice } = view
   const { free, persistence, persist, canPersist } = useContentSpace(state, descriptor?.contentId)
   const busy = contentBusy(state)
@@ -64,15 +66,16 @@ export default function ContentControl({ hidden }) {
       </button>}
       {owned && ['preparing', 'downloading', 'verifying'].includes(state) && <button type="button" className="pill-btn" onClick={() => action('cancel')}>Cancelar descarga</button>}
       {state === 'ready' && canPersist && persistence !== 'granted' && <button type="button" className="pill-btn" disabled={persistence === 'requesting'} onClick={persist}>Solicitar almacenamiento persistente</button>}
-      {canRemove && <button type="button" className="pill-btn" onClick={() => { confirmed.current = session.current; dialog.current?.showModal() }}>{state === 'cleanup-pending' ? 'Reintentar eliminación' : 'Eliminar contenido'}</button>}
+      {canRemove && <button type="button" className="pill-btn" onClick={() => confirm(false)}>{state === 'cleanup-pending' ? 'Reintentar eliminación' : 'Eliminar contenido'}</button>}
+      {state === 'ready' && view.obsoleteVersions && <button type="button" className="pill-btn" onClick={() => confirm(true)}>Eliminar versiones anteriores</button>}
       {['error', 'unavailable', 'unsupported'].includes(state) && <button type="button" className="pill-btn" onClick={() => action('refresh')}>Comprobar contenido</button>}
     </div>
     <dialog ref={dialog} className="content-dialog" aria-labelledby="content-delete-title" aria-describedby="content-delete-description">
-      <h2 id="content-delete-title">¿Eliminar contenido descargado?</h2>
-      <p id="content-delete-description">Se eliminará el contenido de esta versión en este dispositivo. Tus repasos, preferencias y aplicación base se conservarán. Podrás descargarlo de nuevo.</p>
+      <h2 id="content-delete-title">{previous ? '¿Eliminar versiones anteriores?' : '¿Eliminar contenido descargado?'}</h2>
+      <p id="content-delete-description">{previous ? 'Se eliminarán las descargas registradas de versiones anteriores. Cierra las demás ventanas de Fluentia. El contenido actual, repasos y ajustes se conservarán.' : 'Se eliminará el contenido de esta versión en este dispositivo. Tus repasos, preferencias y aplicación base se conservarán. Podrás descargarlo de nuevo.'}</p>
       <form method="dialog" className="content-actions">
         <button type="submit" className="pill-btn" autoFocus>Conservar</button>
-        <button type="submit" className="pill-btn content-primary" onClick={() => { if (confirmed.current === session.current) action('remove') }}>Eliminar descarga</button>
+        <button type="submit" className="pill-btn content-primary" onClick={() => { if (confirmed.current === session.current) action(previous ? 'cleanPrevious' : 'remove') }}>{previous ? 'Eliminar versiones' : 'Eliminar descarga'}</button>
       </form>
     </dialog>
   </section>

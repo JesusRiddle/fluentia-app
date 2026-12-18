@@ -11,6 +11,7 @@ const errors = {
   integrity: 'El contenido no coincide con esta versión. Comprueba si hay una actualización.',
   'invalid-response': 'El servidor no entregó el contenido esperado. Reintenta.',
   incompatible: 'No se pudo verificar esta versión. Comprueba la aplicación base y vuelve a abrir Fluentia si hay una actualización.',
+  'other-clients': 'Cierra las otras pestañas o ventanas de Fluentia e inténtalo de nuevo.',
   storage: 'No se pudo acceder al almacenamiento. Comprueba el estado e inténtalo de nuevo.',
 }
 const resultNotice = (result, deleting) => {
@@ -18,6 +19,7 @@ const resultNotice = (result, deleting) => {
   if (result.state === 'cancelled') return 'Descarga cancelada.'
   if (result.state === 'busy') return 'Hay otra operación en curso.'
   if (result.state === 'unsupported') return 'Este navegador no admite la descarga segura de contenido.'
+  if (deleting === 'previous' && result.state === 'ready') return 'Versiones anteriores eliminadas. Se conserva el contenido actual.'
   if (deleting && result.state === 'not-downloaded') return 'Contenido eliminado. Tus repasos y ajustes se conservan.'
   return ''
 }
@@ -62,7 +64,7 @@ export function useContentControl() {
       update({ state: deleting ? 'deleting' : 'preparing', owned: !deleting, bytes: 0, files: 0 })
       try {
         let result
-        if (deleting) result = await client.remove()
+        if (deleting) result = await (deleting === 'previous' ? client.cleanPrevious() : client.remove())
         else {
           owned = client.start(progress => {
             if (alive && !cancelling) update({ ...progress, owned: true })
@@ -91,7 +93,7 @@ export function useContentControl() {
         else if (result.state === 'not-running') update({ state: 'checking' })
       } catch { if (owned === operation) { notice = errors.timeout; update({ state: 'cancelling', notice }) } }
     }
-    session.current = { start: () => operate(false), remove: () => operate(true), cancel, refresh: () => { notice = ''; retry = false; void refresh() } }
+    session.current = { start: () => operate(false), remove: () => operate(true), cleanPrevious: () => operate('previous'), cancel, refresh: () => { notice = ''; retry = false; void refresh() } }
     const changed = () => {
       if (mutating) setView(previous => ({ ...previous, online: navigator.onLine }))
       else {

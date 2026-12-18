@@ -1,6 +1,7 @@
 // Metadata is independent of the shell and user preferences. A pointer is the only publication marker.
 export const CONTENT_DB = 'fluentia-app-content-v1'
 export const CONTENT_LOCK = 'fluentia-app-content-v1:operations'
+export const CONTENT_READ_LOCK = 'fluentia-app-content-v1:readers'
 const STORE = 'records'
 const cacheName = (contentId, generation) => CONTENT_DB + ':' + contentId + ':' + generation
 const pointerKey = contentId => 'published:' + contentId
@@ -85,7 +86,7 @@ export function publishContent(db, staging) {
     const previous = await request(store.get(key))
     if (typeof previous?.cacheName === 'string') {
       const record = await request(store.get(generationKey(previous.cacheName)))
-      // Retain prior generations for live readers; only an exact known record can be retired.
+      // Retire only an exact known record; readers protect it until cleanup.
       if (validGeneration(record) && record.contentId === staging.contentId && record.state === 'published') {
         await request(store.put({ ...record, state: 'retired' }))
       }
@@ -105,6 +106,31 @@ export async function discardStaging(db, onlyName = null) {
     await caches.delete(record.cacheName)
     await transact(db, 'readwrite', store => request(store.delete(record.key)))
   }
+}
+
+// Must hold both the operations and exclusive reader locks.
+async function deleteRetired(db, contentId) {
+  const records = await transact(db, 'readonly', store => request(store.getAll()))
+  const referenced = referencedNames(records)
+  for (const record of records) {
+    if (!validGeneration(record) || record.contentId !== contentId || record.state !== 'retired' || referenced.has(record.cacheName)) continue
+    await caches.delete(record.cacheName)
+    await transact(db, 'readwrite', store => request(store.delete(record.key)))
+  }
+}
+
+// Do not delay a successful publication if a reader is still using a retired generation.
+export async function discardRetired(db, contentId) {
+  await navigator.locks.request(CONTENT_READ_LOCK, { ifAvailable: true }, async lock => {
+    if (lock) await deleteRetired(db, contentId)
+  })
+}
+
+export async function removePreviousVersions(db, contentId) {
+  const records = await transact(db, 'readonly', store => request(store.getAll()))
+  const ids = new Set(records.filter(record => validGeneration(record) && record.contentId !== contentId).map(record => record.contentId))
+  for (const id of ids) await removeContent(db, id)
+  await deleteRetired(db, contentId)
 }
 
 // Explicit deletion is restricted to the current content identity, never the shell or another version.
@@ -138,7 +164,9 @@ export function contentMetadata(db, contentId) {
   return transact(db, 'readonly', async store => {
     const records = await request(store.getAll())
     const generations = new Map(records.filter(validGeneration).map(record => [record.cacheName, record]))
+    const referenced = referencedNames(records)
     return {
+      obsoleteVersions: [...generations.values()].some(record => (record.contentId !== contentId || (record.state === 'retired' && !referenced.has(record.cacheName)))),
       deletionPending: [...generations.values()].some(record => record.contentId === contentId && record.state === 'deleting'),
       previousVersion: records.some(record => {
         const generation = generations.get(record.cacheName)

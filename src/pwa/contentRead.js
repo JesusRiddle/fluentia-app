@@ -1,5 +1,5 @@
 import { ContentError, fetchContentPayload, verifiedBytes } from './contentPayload.js'
-import { openContentDB, getPublished } from './contentStorage.js'
+import { CONTENT_READ_LOCK, openContentDB, getPublished } from './contentStorage.js'
 import { VERSION_HEADER, ERROR_HEADER } from './contentProtocol.js'
 export const contentReadError = (code, status = 409) => new Response(null, {
   status, headers: { [ERROR_HEADER]: code, 'Cache-Control': 'no-store' },
@@ -23,7 +23,7 @@ async function readPublished(root, descriptor, entry, signal) {
 // Network recovery does not mutate or advertise a package as complete.
 export async function readContent(root, descriptor, entry, signal) {
   try {
-    const bytes = await readPublished(root, descriptor, entry, signal)
+    const bytes = navigator.locks ? await navigator.locks.request(CONTENT_READ_LOCK, { mode: 'shared', signal }, () => readPublished(root, descriptor, entry, signal)) : null
     const response = bytes ? new Response(bytes) : await fetchContentPayload(root, entry, signal)
     return new Response(response.body, { headers: {
       'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store',

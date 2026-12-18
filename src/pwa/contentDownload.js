@@ -1,5 +1,5 @@
 import { ContentError, fetchContentPayload, verifyContentCache } from './contentPayload.js'
-import { CONTENT_LOCK, InvalidPublication, openContentDB, getPublished, createStaging, publishContent, discardStaging, removeContent, finishContentDeletion, contentMetadata } from './contentStorage.js'
+import { CONTENT_LOCK, CONTENT_READ_LOCK, InvalidPublication, openContentDB, getPublished, createStaging, publishContent, discardStaging, discardRetired, removeContent, removePreviousVersions, finishContentDeletion, contentMetadata } from './contentStorage.js'
 
 const CONCURRENCY = 3
 let active = null, checking = null
@@ -89,11 +89,14 @@ export async function startContentDownload(root, identity, getDescriptor, notify
       let db, staging
       try {
         db = await openContentDB()
-        await finishContentDeletion(db, descriptor.contentId)
+        await navigator.locks.request(CONTENT_READ_LOCK, () => finishContentDeletion(db, descriptor.contentId))
         await discardStaging(db)
         signal.throwIfAborted()
         const previous = await publication(db, root, descriptor, signal)
-        if (previous.state === 'ready') return { ...previous, files: job.totalFiles, bytes: job.totalBytes }
+        if (previous.state === 'ready') {
+          await discardRetired(db, descriptor.contentId).catch(() => {})
+          return { ...previous, files: job.totalFiles, bytes: job.totalBytes }
+        }
         signal.throwIfAborted()
         staging = await createStaging(db, descriptor.contentId)
         const cache = await caches.open(staging.cacheName)
@@ -108,6 +111,7 @@ export async function startContentDownload(root, identity, getDescriptor, notify
         job.phase = 'committing'
         notify(progress(job))
         await publishContent(db, staging)
+        await discardRetired(db, descriptor.contentId).catch(() => {})
         return { state: 'ready', generation: staging.generation, files: job.files, bytes: job.bytes }
       } finally {
         // On failure, remove only unpublished staging; a committed pointer protects its cache.
@@ -127,7 +131,7 @@ export function cancelContentDownload(identity) {
   return { state: 'cancelling' }
 }
 
-export async function deleteContent(identity, getDescriptor) {
+export async function deleteContent(root, identity, getDescriptor, canCleanPrevious) {
   if (!supported()) return { state: 'unsupported' }
   if (active) return { state: 'busy' }
   active = { ...identity, phase: 'deleting', files: 0, bytes: 0 }
@@ -139,7 +143,14 @@ export async function deleteContent(identity, getDescriptor) {
       if (!lock) return { state: 'busy' }
       const db = await openContentDB()
       try {
-        await removeContent(db, descriptor.contentId)
+        if (canCleanPrevious) {
+          // Keep older publications until the current one is verified and the user explicitly cleans them.
+          if ((await publication(db, root, descriptor)).state !== 'ready') return { state: 'error', error: 'integrity' }
+          if (!await canCleanPrevious()) return { state: 'error', error: 'other-clients' }
+          await navigator.locks.request(CONTENT_READ_LOCK, () => removePreviousVersions(db, descriptor.contentId))
+          return { state: 'ready' }
+        }
+        await navigator.locks.request(CONTENT_READ_LOCK, () => removeContent(db, descriptor.contentId))
         return { state: 'not-downloaded' }
       } finally { db.close() }
     })

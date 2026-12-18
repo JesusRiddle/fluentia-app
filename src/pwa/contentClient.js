@@ -46,6 +46,7 @@ export async function connectContentWorker() {
   return {
     descriptor,
     status: () => send('FLUENTIA_CONTENT_STATUS'),
+    cleanPrevious: () => send('FLUENTIA_CONTENT_CLEAN_PREVIOUS', crypto.randomUUID(), null, true),
     remove: () => send('FLUENTIA_CONTENT_DELETE', crypto.randomUUID(), null, true),
     start(onProgress) {
       const operationId = crypto.randomUUID()

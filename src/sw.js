@@ -122,10 +122,13 @@ function handleContentOperation(event) {
     if (typeof operationId !== 'string' || !/^[a-f0-9-]{36}$/.test(operationId)) return
     task = type === 'FLUENTIA_CONTENT_CANCEL'
       ? Promise.resolve(cancelContentDownload(identity))
-      : type === 'FLUENTIA_CONTENT_DELETE' ? deleteContent(identity, lookup)
+      : ['FLUENTIA_CONTENT_DELETE', 'FLUENTIA_CONTENT_CLEAN_PREVIOUS'].includes(type)
+        ? deleteContent(root, identity, lookup, type === 'FLUENTIA_CONTENT_CLEAN_PREVIOUS' ? async () =>
+          (await self.clients.matchAll({ type: 'window', includeUncontrolled: true }))
+            .every(window => !scopedClient(window.url) || window.id === identity.clientId) : null)
         : startContentDownload(root, identity, lookup, update => send({ kind: 'progress', ...update }))
   }
-  const mutation = type === 'FLUENTIA_CONTENT_START' || type === 'FLUENTIA_CONTENT_DELETE'
+  const mutation = ['FLUENTIA_CONTENT_START', 'FLUENTIA_CONTENT_DELETE', 'FLUENTIA_CONTENT_CLEAN_PREVIOUS'].includes(type)
   event.waitUntil(Promise.all([mutation && announceContentChange(identity, type, 'started'), task.then(async result => {
     send({ kind: 'result', ...result, contentId, operationId })
     if (mutation) await announceContentChange(identity, type, 'finished', result.state)
@@ -138,7 +141,7 @@ self.addEventListener('message', event => {
     event.waitUntil(inspectContentManifest(event.data.bundlePath, event.source?.url).then(result => event.ports[0].postMessage(result)))
     return
   }
-  if (['FLUENTIA_CONTENT_STATUS', 'FLUENTIA_CONTENT_START', 'FLUENTIA_CONTENT_CANCEL', 'FLUENTIA_CONTENT_DELETE'].includes(type)) {
+  if (['FLUENTIA_CONTENT_STATUS', 'FLUENTIA_CONTENT_START', 'FLUENTIA_CONTENT_CANCEL', 'FLUENTIA_CONTENT_DELETE', 'FLUENTIA_CONTENT_CLEAN_PREVIOUS'].includes(type)) {
     handleContentOperation(event)
     return
   }
