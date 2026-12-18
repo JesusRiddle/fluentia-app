@@ -1,6 +1,6 @@
 # Fase 5 — Aprendizaje manos libres
 
-Estado: 5.01–5.03 implementadas; 5.04 pendiente. Baseline técnica F4 decb6c0, CI push 50369490360 y PR 50369495407 aprobadas. Android físico y deuda focalizada F3 pendientes.
+Estado: 5.01–5.04 implementadas; 5.05 en desarrollo. Baseline técnica F4 decb6c0, CI push 50369490360 y PR 50369495407 aprobadas. Android físico y deuda focalizada F3 pendientes.
 
 ## Etapas propuestas
 
@@ -36,4 +36,8 @@ Aceptación: inicio explícito, secuencia ordenada, pausas configurables, fin se
 
 5.03: controlador con inicio, pausa, reanudación y detención; deadline de 1–60 minutos (10 por defecto, incluye pausas). `HandsFreeMode.jsx` ofrece configuración y controles independientes, con limpieza al desmontar. Pendiente conectar la vista a App y navegación en 5.04. Validación acumulativa en 5.06.
 
-Siguiente: 5.04, integración y aislamiento de modos.
+5.04: Home y App ofrecen manos libres como tercer modo, con carga de mazo compartida, limpieza al salir o cambiar idioma y retorno directo a Flashcards. Sin cambios de almacenamiento. Aislamiento funcional pendiente de validación acumulativa.
+
+5.05: pausa preventiva al ocultar el documento o recibir pagehide; reanudación explícita, sin reproducción automática al volver. Pantalla encendida recomendada. Pendiente revisar suspensión y protocolo físico de llamadas, Bluetooth y bloqueo.
+
+Siguiente: completar 5.05 y preparar validación acumulativa 5.06.
