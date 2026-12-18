@@ -27,7 +27,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 - [ ] 2.09 Auditoría.
 - [ ] 2.10 Cierre.
  
-Último trabajo: reauditoría transversal F1/F2 y lectura de CI 50238725038. Dependencias instaladas solo en runner desechable; código funcional y lockfile del repo intactos, sin PR. Próxima acción: remediar y verificar seguridad en 2.01; después 2.02 Identidad PWA. Reutilizar rama existente. Verificar estado actual de GitHub y no asumir que esta instantánea sustituye al código. Actualizar checklist, evidencia de pruebas, decisiones, bloqueos y siguiente acción tras cada etapa; marcar manuales pendientes explícitamente. Si hay incompatibilidad relevante, documentar antes de cambiar arquitectura.
+Último trabajo: reauditoría transversal F1/F2 y lectura de CI 50238725038. Dependencias instaladas solo en runner desechable; código funcional y lockfile del repo intactos, sin PR. Próxima acción: verificar la nueva ejecución de remediación 2.01, revisar evidencia y aplicar lockfile validado; después 2.02 Identidad PWA. Reutilizar rama existente. Verificar estado actual de GitHub y no asumir que esta instantánea sustituye al código. Actualizar checklist, evidencia de pruebas, decisiones, bloqueos y siguiente acción tras cada etapa; marcar manuales pendientes explícitamente. Si hay incompatibilidad relevante, documentar antes de cambiar arquitectura.
 
 ## Prompt para retomar en un chat nuevo
 
@@ -58,3 +58,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 - Baseline 7 alertas (4 moderadas, 1 alta, 2 críticas); candidato 10 (7 moderadas, 1 alta, 2 críticas). El reporte candidato identifica Vite 8.3.0–8.3.6 y cross-spawn 7.0.0–7.1.0 (críticas), zod <4.6.6 (alta), glob/minimatch/semver (moderadas). Consultar logs para advisories; baseline detallado todavía no capturado. No afirmar identidad de alertas por recuento.
 - Próxima prueba: capturar npm audit baseline/candidato completo y --omit=dev, intentar npm audit fix sin force en runner desechable, verificar que no cambie major ni versiones PWA fijadas, repetir npm ci/lint/build/audit. Si quedan altas/críticas, resolver antes de 2.02; moderadas documentar. No aplicar fix --force ni rebajar Workbox a 7.3.0.
 - Inventario refinado: 112 módulos disponibles, 41 no disponibles; índices 5.123 MB, total educativo aproximado 12.49 MB antes de imágenes. Plan y auditoría actualizados con arranque robusto, coordinación de temporizador y clientes, consistencia de versiones, pruebas Android aisladas y TTS español.
+
+### Remediación 2.01
+- Workflow actualizado en commit 659a9849387e95e4e433a0706e4d789e124bb661: captura auditorías JSON del baseline y candidato, separa producción, aplica npm audit fix sin force, repite npm ci/lint/build, comprueba Vite 8 y versiones PWA fijadas, exige cero altas/críticas y conserva lockfiles e informes como artefacto temporal. Sin permisos de escritura ni publicación; credenciales de checkout no persistidas.
+- No se ha aplicado todavía ningún lockfile al repositorio. Tras ejecución exitosa, revisar diferencias y trasladar el baseline corregido a la rama; reservar dependencias PWA permanentes para 2.03. Verificar CI del cambio real y documentar moderadas residuales. Si falla, inspeccionar informes y corregir selectivamente; no cerrar 2.01 por mera instalación.
