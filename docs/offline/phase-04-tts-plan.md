@@ -1,6 +1,6 @@
 # Fase 4 — Motor TTS y voces locales
 
-Estado: plan aprobado para iniciar 4.01; implementación pendiente. Baseline F3 d8686de6ff0fe86c3a6cff7b7fc43ee8f249c338, CI push 50358958936 y PR 50358967745 exitosas. F2/F3 Android físico diferido; no merge ni publicación.
+Estado: 4.01 cerrada por revisión estática; 4.02 pendiente. Pruebas acumulativas diferidas al cierre. Baseline F3 d8686de6ff0fe86c3a6cff7b7fc43ee8f249c338, CI push 50358958936 y PR 50358967745 exitosas. F2/F3 Android físico diferido; no merge ni publicación.
 
 ## Etapas y aceptación
 
@@ -26,4 +26,24 @@ Revisar con pruebas focalizadas la cancelación mientras se espera el lock de le
 
 ## Ejecución
 
-Comenzar por 4.01, mantener cambios pequeños y guías sincronizadas; ejecutar verificaciones locales pertinentes por etapa y suites completas acumulativas al cierre. No marcar Android físico aprobado sin evidencia. Mantener PR #56 en borrador.
+Comenzar por 4.01, mantener cambios pequeños y guías sincronizadas; revisar cambios por etapa sin ejecutar suites; ejecutar pruebas acumulativas al cierre, o durante auditorías solicitadas. No marcar Android físico aprobado sin evidencia. Mantener PR #56 en borrador.
+
+## Resultado 4.01 — Inventario y contrato
+
+Baseline inspeccionado dde431a9d1cdf4371243105515f681f166c28caa; CI push 50360878160 y PR 50360891122 exitosas antes de F4.
+
+- App.jsx: cancela síntesis al navegar/cambiar idioma; aviso de API ausente. Preferencias existentes: fluentia_settings_v1 (tema), fluentia_target_lang (idioma); autoPlay en memoria.
+- StudyMode.jsx: palabra/frase, velocidad en memoria, pausa/reanudación, identificador de solicitud, temporizador de autoplay de 150 ms, cancelación al navegar/desmontar. Riesgo: eventos tardíos tras desmontaje y falta de timeout de reproducción; revisar captura de tarjeta en autoplay.
+- PracticeMode.jsx: traducción de pregunta, autoplay diferido, repetición, velocidad en memoria, cancelación en cambio de pregunta/rango y cleanup; sin seguimiento de errores/eventos. Pregunta escrita opcional o automática si falta API.
+- browserSafety.js detecta API, no voces; prepareSpeechText.js normaliza barras espaciadas sin alterar contenido visible. Ambos modos duplican locales en-US/fr-FR/it-IT/pt-BR/de-DE, sin selección explícita de voz ni español hablado.
+- verify-pwa-learning.mjs simula speak/start/end y comprueba idioma/texto; no acredita audio físico. Mantener regresiones de ausencia de API, práctica textual, foco, temporizador, marcas y contenido offline.
+
+Contrato para 4.02–4.07:
+- Un motor compartido con adaptador inyectable; API mínima speak, cancel, pause, resume, consulta/suscripción de estado y voces. Sin dependencias nuevas. Mantener normalización existente.
+- Estados idle, starting, speaking, paused, error; disponibilidad de API y voces separada del estado de reproducción. Cada solicitud tiene identificador y propietario; reemplazo cancela la anterior, cleanup solo cancela la propia; invalidar identificador antes de cancelar nativamente. Ignorar eventos tardíos, limpiar timeout y referencias en toda terminación; no avanzar por error/cancelación. Timeout de inicio y reproducción acotado, sin penalizar pausa voluntaria.
+- Solicitud con texto no vacío, locale explícito y velocidad válida. Locales existentes más es-MX; coincidencia exacta preferida, luego mismo idioma. No elegir otro idioma ni voz remota silenciosamente. localService es indicio, no certificación offline; inventario inicialmente vacío puede cambiar con voiceschanged.
+- Preferencias de voz por idioma en clave nueva versionada si se requieren; no alterar claves existentes ni persistir objetos nativos. Recuperar voz desaparecida, storage denegado/corrupto. No cambiar persistencia de velocidad/autoplay sin necesidad.
+- Errores distinguibles: API ausente, voz local no disponible, gesto requerido, fallo nativo y timeout; cancelación normal no es error visible. Alternativa textual siempre accesible; reintento explícito. No tocar shell, contenido, puntuación ni temporizador.
+- Pruebas diferidas: adaptador falso con eventos síncronos/tardíos, inventario vacío y cambiante, cancelación entre propietarios, timeout, excepciones, storage y seis locales; suites acumulativas al cierre. Android físico sigue diferido.
+
+Siguiente: 4.02, implementar motor común sin integrar todavía los modos (4.06).
