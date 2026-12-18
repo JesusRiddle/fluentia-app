@@ -41,6 +41,12 @@ Baseline dde431a aprobado en CI push 50360878160 y PR 50360891122. 4.01 document
 
 > Retoma Fluentia en https://github.com/JesusRiddle/fluentia-app, rama feature/offline-learning, PR #56 en borrador. Lee README.md y docs/offline/, especialmente phase-04-tts-plan.md. F3 cerrada en CI; no repetir auditoría completa. Verifica HEAD y verifica baseline F4 aprobado y prepara F5 del plan F4; no esperes CI por etapa, aplica KISS y reserva las suites para el cierre de fase. Conserva regresiones F1–F3, revisa deuda técnica focalizada y ejecuta suites completas al cierre. Actualiza guías y PR. Android físico diferido; no modificar mazos, catálogo, despliegue ni integrar main o publicar. No adelantar F6. Responde en español y con evidencia.
 
+## Requisito transversal: continuidad web
+
+Una sola aplicación y base de código. La instalación PWA, Service Worker, descarga, almacenamiento local, voces locales y manos libres son capacidades opcionales: sus fallos no deben impedir el estudio web con conexión. Mantener rutas de red y alternativa textual, aislar errores y conservar progreso y preferencias. No duplicar aplicaciones ni reabrir fases aprobadas salvo defecto confirmado.
+
+F5: diseñar manos libres como modo opcional y recuperable; un fallo no debe bloquear Flashcards ni Práctica. F7: probar explícitamente web online sin instalación, sin Service Worker funcional, con caché dañada, almacenamiento denegado, voces ausentes y fallo del modo manos libres; comprobar recuperación de recursos offline sin borrar progreso. Verificar también instalación y audio en Android físico. No confundir CI con evidencia física ni publicar antes de autorización. Si una actualización impide arrancar, contemplar recuperación y rollback de producción.
+
 ## Decisiones y límites vigentes
 
 - React 19.3.0, Vite 8.4.4, Node 22 >=22.13, ESLint 10.17.0, vite-plugin-pwa 2.0.0 y Workbox 7.4.1. Playwright 1.66.1 incorporado definitivamente; CI consolidada aprobada. Mantener lockfile reproducible, sin --force ni --legacy-peer-deps.
