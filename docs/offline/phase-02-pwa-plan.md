@@ -25,7 +25,7 @@ Política implementada y validada en 2.07: activación natural al cerrar todos l
 - Mantener tema, accesibilidad, responsive, foco y anuncios de estado; evitar saturar header. No introducir pantallas nuevas innecesarias.
 
 ## Archivos y pruebas
-vite.config.js, package.json/lock, index.html, eslint.config.js, public/manifest.webmanifest e iconos, src/sw.js, src/pwa/{install,register}.js, componentes InstallControl/PwaStatus/UpdateNotice, App/Home/CardSearch, guardas browserSafety/loadError, CSS existente. Verificadores scripts/verify-pwa-* (identidad Python, build Node y seis suites Chromium). CI permanente consolidada en ci.yml; aprobada en CI 50246671892. No modificar JSON editorial ni despliegue sin autorización.
+vite.config.js, package.json/lock, index.html, eslint.config.js, public/manifest.webmanifest e iconos, src/sw.js, src/pwa/{install,register}.js, componentes InstallControl/PwaStatus/UpdateNotice, App/Home/CardSearch, guardas browserSafety/loadError, CSS existente. Verificadores scripts/verify-pwa-* (identidad Python, build Node y suites Chromium). CI permanente consolidada en ci.yml; aprobada en CI 50246671892. No modificar JSON editorial ni despliegue sin autorización.
 
 ## Etapas secuenciales
 | ID | Entregable | Criterio de salida |
@@ -41,7 +41,7 @@ vite.config.js, package.json/lock, index.html, eslint.config.js, public/manifest
 | 2.09 | Auditoría | seguridad, rendimiento, accesibilidad, regresiones, código compacto |
 | 2.10 | Cierre | docs, PR sin merge y validación Android real |
 
-## Matriz de aceptación (31 criterios; evidencia acumulada hasta 2.08)
+## Matriz de aceptación (31 criterios; evidencia acumulada durante 2.09)
 Automatizar lo reproducible con Playwright como devDependency; separar comprobaciones manuales. Usar producción compilada, origen limpio y subruta /fluentia-app/; simulación offline más reapertura real. No declarar instalación física por emulación.
 
 ### Instalación (5)
@@ -80,19 +80,19 @@ Automatizar lo reproducible con Playwright como devDependency; separar comprobac
 
 ### Seguridad y almacenamiento (5)
 - [x] Aislamiento inicial de otros proyectos del mismo origen (scope e inventario, caché ajena conservada, CI 2.04 y 2.07).
-- [ ] Limpieza exclusiva de cachés propias (caché ajena conservada; comprobar eliminación de entradas obsoletas).
-- [ ] Cuota insuficiente / fallo de escritura.
+- [x] Limpieza de JS obsoleto y conservación de caché ajena (CI 50248191670).
+- [x] Cuota insuficiente real en Chromium, fallo y recuperación (CI 50248191670).
 - [x] Recuperación de caché eliminada/corrupta y recarga offline (CI 50247267086).
-- [ ] Manejo de recursos no disponibles.
+- [x] Recursos no disponibles: HTTP 503, offline, instalación fallida y reparación incompatible (CI 2.06–2.09).
 
 ## Calidad y cierre
 npm ci, lint, build y pruebas deben pasar; CI ampliada. Verificar artefacto real: scope, referencias, tamaños, hashes y exclusiones. Código compacto, sin redundancias, sin errores normales de consola, accesible, sin nuevas vulnerabilidades altas/críticas sin resolver. Validación física en Android (modo avión, cierre y reapertura) mediante entorno HTTPS de pruebas aislado o instalación local segura, sin publicar main ni permitir un SW experimental con el mismo scope de producción. Es obligatoria para cierre definitivo; si no se dispone de dispositivo, marcar pendiente y no dar fase por cerrada. La reproducción con pantalla bloqueada se investiga después; no prometerla. PR sin merge automático. No implementar F3+ en este PR.
 
 ## Pendientes para 2.09 y 2.10
-- Recuperación de caché expulsada/corrupta y timeout de instalación; diferenciar detección de reparación. Cuota y fallo de escritura. No borrar datos ni cachés ajenas.
+- Recuperación de caché y cuota aprobadas; timeout de instalación y suspensión requieren validación adicional. No borrar datos ni cachés ajenas.
 - Regresiones de cinco idiomas, flashcards, práctica, búsqueda, TTS online, tema, temporizador y responsive. Verificar carreras adicionales (paginación, cambio de idioma, clientes nuevos/suspendidos) y exclusión de JSON del fallback HTML.
 - Seguridad: reevaluar advisories de build, licencias y dependencias; medir tamaño de shell y rendimiento, accesibilidad de foco/estados, mantener código compacto y CI reproducible.
 - Android físico en origen HTTPS aislado: instalación, standalone, modo avión, cierre/reapertura. No desplegar a producción para probar ni dar por cerrada la fase sin esa prueba.
 - Evidencias, commits, pasos de cierre de 2.08 y prompt de reanudación: [seguimiento](README.md).
 
-2.09: integridad SHA-256 por recurso y reparación explícita del shell, sin activación forzada. Prueba expulsión/corrupción aprobada en CI 50247267086. Suite de aprendizaje y rechazo de reparación incompatible aprobados en CI 50247788927. Nueva prueba de cuota real, limpieza de hashes, presupuesto de shell y verificación de integridad, pendiente CI. Actions actualizadas por SHA; despliegue intacto.
+2.09: integridad SHA-256 por recurso y reparación explícita del shell, sin activación forzada. Prueba expulsión/corrupción aprobada en CI 50247267086. Suite de aprendizaje y rechazo de reparación incompatible aprobados en CI 50247788927. Cuota real, limpieza de hashes, presupuesto e integridad aprobados en CI 50248191670. Suite final de alemán parcial, buscador, foco y alarma añadida; pendiente CI. Actions actualizadas por SHA; despliegue intacto.

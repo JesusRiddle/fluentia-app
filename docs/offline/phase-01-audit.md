@@ -38,3 +38,5 @@ Estado: completada y reauditable; actualizar esta referencia cuando cambie arqui
 CI 50247267086 aprobó reparación de shell expulsado/corrupto y recarga offline; 475.33 KiB. Nueva suite de aprendizaje y rechazo de versión incompatible pendientes de CI.
 
 CI 50247788927 aprobó regresiones de cinco idiomas en saludos, teclado, repaso, práctica, tema, temporizador, responsive y rechazo de reparación incompatible. Se añade cuota real mediante CDP, limpieza de hashes obsoletos y presupuesto de shell; pendiente CI. Actions CI Node24 fijadas por SHA; no se modifica despliegue.
+
+CI 50248191670 aprobó cuota real, recuperación, limpieza de hashes obsoletos, integridad de 486742 bytes de shell y Actions Node24 fijadas. Suite final de alemán parcial, buscador, foco y alarma pendiente CI; pruebas físicas no sustituidas.

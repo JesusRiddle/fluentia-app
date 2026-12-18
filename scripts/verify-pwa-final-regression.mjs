@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+import { readFileSync } from 'node:fs'
+import { MODULES } from '../src/data/modules.js'
+const base = 'http://127.0.0.1:4173/fluentia-app/'
+const unavailable = MODULES.find(module => module.available && !JSON.parse(readFileSync('public/data/' + module.file, 'utf8')).cards[0]?.translations?.de?.trim())
+assert.ok(unavailable, 'Expected a module without German translations')
+const browser = await chromium.launch()
+try {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.addInitScript(() => {
+    window.vibrations = []
+    Object.defineProperty(navigator, 'vibrate', { value: pattern => { window.vibrations.push(pattern); return true } })
+  })
+  await page.goto(base)
+  await page.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor()
+  await page.getByLabel('Idioma objetivo').selectOption('de')
+  await page.getByLabel('Buscar tema').fill(unavailable.title)
+  await page.getByRole('button', { name: 'Flashcards: ' + unavailable.title, exact: true }).click()
+  await page.getByRole('heading', { name: 'Idioma no disponible' }).waitFor()
+  await page.getByLabel('Idioma objetivo').selectOption('en')
+  await page.locator('.flashcard-container').waitFor()
+  await page.getByRole('button', { name: '← Regresar', exact: true }).click()
+  await page.getByRole('button', { name: 'Palabras y frases', exact: true }).click()
+  const search = page.getByRole('searchbox', { name: 'Buscar palabras y frases' })
+  await search.fill('hola')
+  const result = page.locator('.home-topic').filter({ has: page.getByRole('button', { name: /^Abrir tarjeta:/ }) }).first()
+  await result.waitFor()
+  const spanish = await result.locator('h4').textContent()
+  const translation = await result.locator('.home-card-translation').textContent()
+  await result.getByRole('button', { name: /^Abrir tarjeta:/ }).click()
+  const card = page.locator('.flashcard-container')
+  await card.waitFor()
+  assert.equal(await page.locator('.flashcard-front h2').textContent(), spanish)
+  await card.focus()
+  assert.ok(await card.evaluate(el => document.activeElement === el))
+  await card.press('Enter')
+  await page.locator('.flashcard-inner.is-flipped').waitFor()
+  assert.equal(await page.locator('.flashcard-back h2').textContent(), translation)
+  assert.equal(await page.locator('.flashcard-front').getAttribute('aria-hidden'), 'true')
+  assert.equal(await page.locator('.flashcard-back').getAttribute('aria-hidden'), 'false')
+  await page.getByRole('button', { name: '← Regresar', exact: true }).click()
+  assert.equal(await search.inputValue(), 'hola')
+  // Advance the browser clock, not the actual device clock, to check deadline and alarm state.
+  await page.clock.install()
+  const timer = page.getByRole('button', { name: /^Añadir 10 minutos al temporizador/ })
+  await timer.click()
+  await page.clock.fastForward(600000)
+  await page.getByText('¡Tiempo de estudio cumplido!', { exact: true }).waitFor()
+  assert.ok(await page.evaluate(() => window.vibrations.some(value => Array.isArray(value) && value.length === 5)))
+  await page.clock.fastForward(3000)
+  await page.getByText('¡Tiempo de estudio cumplido!', { exact: true }).waitFor({ state: 'detached' })
+  assert.ok(await page.evaluate(() => window.vibrations.at(-1) === 0))
+  assert.deepEqual(errors, [])
+  console.log('Final regression verified: partial German availability, exact global-search card, keyboard focus, deadline, alarm state and simulated vibration')
+} finally { await browser.close() }
