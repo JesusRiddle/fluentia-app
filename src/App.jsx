@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import Home from './components/Home';
 import StudyMode from './components/StudyMode';
 import PracticeMode from './components/PracticeMode';
+import HandsFreeMode from './components/HandsFreeMode';
 import StudyTimer from './components/StudyTimer';
 import InstallControl from './components/InstallControl';
 import PwaStatus from './components/PwaStatus';
@@ -159,7 +160,7 @@ function App() {
         </>
       )}
 
-      {(currentView === 'study' || currentView === 'practice') && activeModule && !languageAvailable && (
+      {(['study', 'practice', 'hands-free'].includes(currentView)) && activeModule && !languageAvailable && (
         <main className="view" style={{ minHeight: '55vh', display: 'grid', placeItems: 'center', padding: '24px' }}>
           <div role="alert" aria-labelledby="language-unavailable-title" aria-describedby="language-unavailable-description" className="card" style={{ width: '100%', maxWidth: '420px', padding: '28px 22px', textAlign: 'center', display: 'grid', gap: '14px', justifyItems: 'center' }}>
             <span aria-hidden="true" style={{ fontSize: '2.5rem' }}>🌐</span>
@@ -180,6 +181,11 @@ function App() {
           autoPlay={autoPlay}
           initialIndex={initialStudyIndex}
         />
+      )}
+
+      {currentView === 'hands-free' && languageAvailable && (
+        <HandsFreeMode key={targetLang} cards={activeModule.cards} targetLang={targetLang}
+          onBack={() => navigateTo('home')} />
       )}
 
       {currentView === 'practice' && languageAvailable && (
