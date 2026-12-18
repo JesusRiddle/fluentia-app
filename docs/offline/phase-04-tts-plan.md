@@ -1,6 +1,6 @@
 # Fase 4 — Motor TTS y voces locales
 
-Estado: 4.01 cerrada por revisión estática; 4.02 implementada, validación acumulativa pendiente; 4.03 siguiente. Pruebas acumulativas diferidas al cierre. Baseline F3 d8686de6ff0fe86c3a6cff7b7fc43ee8f249c338, CI push 50358958936 y PR 50358967745 exitosas. F2/F3 Android físico diferido; no merge ni publicación.
+Estado: 4.01 cerrada por revisión estática; 4.02–4.03 implementadas, validación acumulativa pendiente; 4.04 siguiente. Pruebas acumulativas diferidas al cierre. Baseline F3 d8686de6ff0fe86c3a6cff7b7fc43ee8f249c338, CI push 50358958936 y PR 50358967745 exitosas. F2/F3 Android físico diferido; no merge ni publicación.
 
 ## Etapas y aceptación
 
@@ -51,3 +51,7 @@ Siguiente: 4.02, implementar motor común sin integrar todavía los modos (4.06)
 ## Resultado 4.02
 
 Motor base en `src/utils/ttsEngine.js` (5d4dbaa): adaptador Web Speech inyectable, instancia compartida, normalización, estado observable, propietario y generación, controles de reproducción y API ausente. No conectado aún a los modos. Inventario/selección local en 4.03–4.04; robustez de cancelación, excepciones, eventos y timeout en 4.05. No usar el motor en UI hasta completar esas etapas. Pruebas diferidas al cierre por decisión del usuario. Siguiente: 4.03.
+
+## Resultado 4.03
+
+Inventario dinámico en `src/utils/ttsEngine.js` (ac5e5d3): seis locales centralizados, consulta de voces y suscripción a voiceschanged con cleanup, coincidencia exacta antes de variante del mismo idioma, clasificación localService estricta y selección explícita de voz local. Sin voz local compatible, el motor informa local-voice-unavailable y no llama speak. Inventario vacío o consulta fallida se trata como no disponible; se vuelve a consultar al reproducir. No acredita audio físico ni garantiza que el sistema operativo no use red. Preferencias y recuperación de voz desaparecida quedan en 4.04; integración UI en 4.06. Pruebas acumulativas pendientes. Siguiente: 4.04.
