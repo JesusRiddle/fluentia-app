@@ -13,10 +13,10 @@ Rama: `feature/offline-learning` · [PR #56 en borrador](https://github.com/Jesu
 | 3 — Contenido descargable | 9/9 (100% técnico) | [Plan](phase-03-content-plan.md) · [Contrato](phase-03-content-contract.md) |
 | 4 — TTS y voces locales | 9/9 (100% técnico) | [Plan](phase-04-tts-plan.md) |
 | 5 — Manos libres | 6/6 (100% técnico) | [Plan](phase-05-hands-free-plan.md) |
-| 6 — Aprendizaje y progreso | 0%; preparada, sin iniciar | [Plan F6](phase-06-learning-plan.md) |
+| 6 — Aprendizaje y progreso | 1/7 (14%); contrato 6.01 definido | [Plan F6](phase-06-learning-plan.md) |
 | 7 — Auditoría integral | Pendiente | Continuidad web, validación física acumulativa y preparación de publicación |
 
-**Siguiente: 6.01**, tras autorización del usuario y comprobación del HEAD/CI. No repetir auditorías completas ya aprobadas. F2–F5 no tienen certificación física; los porcentajes distinguen avance técnico de validación Android.
+**Siguiente: 6.02**, modelo y persistencia, tras comprobar HEAD/CI. 6.01 es documental: contrato de evidencia, intervalos, identidad, selección y persistencia definido para implementar. No repetir auditorías completas ya aprobadas. F2–F5 no tienen certificación física; los porcentajes distinguen avance técnico de validación Android.
 
 ## Requisito transversal: continuidad web
 
@@ -56,4 +56,4 @@ Auditoría transversal del 18/12/2026: lint/build, unidades TTS/manos libres, in
 
 ## Prompt para retomar
 
-> Retoma Fluentia en https://github.com/JesusRiddle/fluentia-app, rama feature/offline-learning, PR #56 en borrador. Lee README.md, GUIA_EDITORIAL.md y docs/offline/README.md, especialmente phase-06-learning-plan.md; consulta los contratos F1–F5 cuando corresponda. Verifica conexión GitHub, HEAD y Actions pendientes. Las fases 1–5 cuentan con aprobación técnica acumulativa; inicia directamente 6.01. Aplica KISS, implementa por etapas, corrige únicamente bloqueos y reserva las suites acumulativas para el cierre de F6. Conserva una sola web/PWA, alternativa textual, Flashcards y Práctica independientes de Manos libres, progreso y preferencias, recuperación selectiva y acceso online ante fallos offline. Define el modelo pedagógico y persistencia antes de programar; no confundas exposición, posición o pista con dominio. Android físico continúa diferido y los riesgos residuales constan en el seguimiento. Mantén guías, PR y avance actualizados. No modificar mazos, catálogo, despliegue ni main; no merge, publicación ni adelantar F7.
+> Retoma Fluentia en https://github.com/JesusRiddle/fluentia-app, rama feature/offline-learning, PR #56 en borrador. Lee README.md, GUIA_EDITORIAL.md y docs/offline/README.md, especialmente phase-06-learning-plan.md; consulta los contratos F1–F5 cuando corresponda. Verifica conexión GitHub, HEAD y Actions pendientes. Las fases 1–5 cuentan con aprobación técnica acumulativa; continúa desde 6.02 con el contrato definido en 6.01. Aplica KISS, implementa por etapas, corrige únicamente bloqueos y reserva las suites acumulativas para el cierre de F6. Conserva una sola web/PWA, alternativa textual, Flashcards y Práctica independientes de Manos libres, progreso y preferencias, recuperación selectiva y acceso online ante fallos offline. Respeta el modelo pedagógico y la persistencia de 6.01; no confundas exposición, posición o pista con dominio. Android físico continúa diferido y los riesgos residuales constan en el seguimiento. Mantén guías, PR y avance actualizados. No modificar mazos, catálogo, despliegue ni main; no merge, publicación ni adelantar F7.

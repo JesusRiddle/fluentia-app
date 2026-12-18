@@ -111,11 +111,11 @@ Ejemplo de fragmento (no sustituye traducción ni notas):
 
 - **PRA-01 (O), PRA-02 (R).** Revisar coincidencias de español y traducciones/alternativas dentro del módulo por idioma; distinguir duplicados de equivalencias legítimas. Desambiguar naturalmente sin alterar objetivo.
 - **PRA-03 (O).** Documentar ambigüedad legítima, no inventar diferencias ni eliminar tarjetas válidas. F6 debe evitar distractores igualmente correctos; no cambiar lógica dentro de edición de mazos.
-- **PRA-04 (C).** Práctica existente necesita al menos cuatro IDs distintos; requisito técnico, no cuota editorial. F6 revisará casos con pocos candidatos.
+- **PRA-04 (C).** Práctica existente necesita al menos cuatro IDs distintos; requisito técnico, no cuota editorial. El contrato [F6](docs/offline/phase-06-learning-plan.md#selección-ambigüedad-y-sesiones) define 2–4 opciones distintas y alternativa textual cuando no haya candidatos suficientes; implementación pendiente.
 - **OFF-01 (O).** Mazo multilingüe como fuente única; índices, conteos, imágenes y descriptor generados, no editarlos ni duplicarlos por modo.
 - **OFF-02 (O).** Texto/ejemplos independientes de audio/imágenes; normalización en motor común, no en texto.
 - **OFF-03 (O).** Identidad y marcas permanentes; preferencias/progreso fuera de JSON y paquete descargable, conservar al reparar o actualizar.
-- **OFF-04 (O).** Exposición, audio y posición no acreditan dominio; F6 define evidencia de recuerdo y repetición, sin cambiar mazos ni introducir datos personales en repo.
+- **OFF-04 (O).** Exposición, audio y posición no acreditan dominio; El [contrato F6](docs/offline/phase-06-learning-plan.md#evidencia-y-alcance-pedagógico) separa evocación productiva, reconocimiento y exposición; no cambiar mazos ni introducir datos personales en repo.
 
 ## 8. Procedimiento editorial
 
