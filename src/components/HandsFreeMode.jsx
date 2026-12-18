@@ -15,7 +15,6 @@ export default function HandsFreeMode({ cards, targetLang, onBack }) {
             if (mounted) setState(next);
         });
         session.current = controller;
-        setState({ status: 'ready', index: 0, total: 0 });
         return () => {
             mounted = false;
             controller.stop();
