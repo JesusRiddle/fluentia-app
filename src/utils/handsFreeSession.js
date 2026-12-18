@@ -34,9 +34,10 @@ export function createHandsFreeSession(engine = ttsEngine, onChange = () => {}) 
             if (id !== generation || status !== 'playing') return;
             unsubscribe?.();
             unsubscribe = undefined;
+            if (Date.now() >= deadline) return stop();
             index++;
             publish('playing');
-            play();
+            timer = setTimeout(play, 0);
         };
         if (step.type === 'pause') {
             timer = setTimeout(advance, step.ms);
@@ -48,12 +49,15 @@ export function createHandsFreeSession(engine = ttsEngine, onChange = () => {}) 
             if (id !== generation) return;
             if (state.owner === owner && state.status === 'error') {
                 stop('error', state.error);
+            } else if (state.owner === owner && state.status === 'paused') {
+                cancelSegment();
+                publish('paused');
             } else if (state.owner === owner && state.status === 'starting') {
                 started = true;
             } else if (started && state.owner !== owner) {
                 // Natural completion arrives synchronously after idle publication.
                 queueMicrotask(() => {
-                    if (id === generation) stop('error', 'interrupted');
+                    if (id === generation && status === 'playing') stop('error', 'interrupted');
                 });
             }
         });
