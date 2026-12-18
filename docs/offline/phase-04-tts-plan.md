@@ -1,6 +1,6 @@
 # Fase 4 — Motor TTS y voces locales
 
-Estado: 4.01 cerrada por revisión estática; 4.02 pendiente. Pruebas acumulativas diferidas al cierre. Baseline F3 d8686de6ff0fe86c3a6cff7b7fc43ee8f249c338, CI push 50358958936 y PR 50358967745 exitosas. F2/F3 Android físico diferido; no merge ni publicación.
+Estado: 4.01 cerrada por revisión estática; 4.02 implementada, validación acumulativa pendiente; 4.03 siguiente. Pruebas acumulativas diferidas al cierre. Baseline F3 d8686de6ff0fe86c3a6cff7b7fc43ee8f249c338, CI push 50358958936 y PR 50358967745 exitosas. F2/F3 Android físico diferido; no merge ni publicación.
 
 ## Etapas y aceptación
 
@@ -47,3 +47,7 @@ Contrato para 4.02–4.07:
 - Pruebas diferidas: adaptador falso con eventos síncronos/tardíos, inventario vacío y cambiante, cancelación entre propietarios, timeout, excepciones, storage y seis locales; suites acumulativas al cierre. Android físico sigue diferido.
 
 Siguiente: 4.02, implementar motor común sin integrar todavía los modos (4.06).
+
+## Resultado 4.02
+
+Motor base en `src/utils/ttsEngine.js` (5d4dbaa): adaptador Web Speech inyectable, instancia compartida, normalización, estado observable, propietario y generación, controles de reproducción y API ausente. No conectado aún a los modos. Inventario/selección local en 4.03–4.04; robustez de cancelación, excepciones, eventos y timeout en 4.05. No usar el motor en UI hasta completar esas etapas. Pruebas diferidas al cierre por decisión del usuario. Siguiente: 4.03.
