@@ -1,6 +1,6 @@
 # Fase 5 — Aprendizaje manos libres
 
-Estado: 5.01 y 5.02 implementadas; 5.03 pendiente. Baseline técnica F4 decb6c0, CI push 50369490360 y PR 50369495407 aprobadas. Android físico y deuda focalizada F3 pendientes.
+Estado: 5.01–5.03 implementadas; 5.04 pendiente. Baseline técnica F4 decb6c0, CI push 50369490360 y PR 50369495407 aprobadas. Android físico y deuda focalizada F3 pendientes.
 
 ## Etapas propuestas
 
@@ -34,4 +34,6 @@ Aceptación: inicio explícito, secuencia ordenada, pausas configurables, fin se
 
 5.02: `ttsEngine.speak` admite `onComplete` exclusivamente para fin natural; `handsFreeSequence.js` construye segmentos y pausas configurables; `handsFreeSession.js` ejecuta secuencialmente, verifica voces locales y detiene ante interrupciones. Sin integración visual todavía; validación acumulativa pendiente.
 
-Siguiente: 5.03, completar controles, pausa/reanudación y límite de duración.
+5.03: controlador con inicio, pausa, reanudación y detención; deadline de 1–60 minutos (10 por defecto, incluye pausas). `HandsFreeMode.jsx` ofrece configuración y controles independientes, con limpieza al desmontar. Pendiente conectar la vista a App y navegación en 5.04. Validación acumulativa en 5.06.
+
+Siguiente: 5.04, integración y aislamiento de modos.
