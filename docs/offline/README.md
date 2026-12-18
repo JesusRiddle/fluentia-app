@@ -8,7 +8,7 @@ Rama: feature/offline-learning. Producción: main (base verificada 5a8092730e009
 | Fase | Estado | Alcance |
 |---|---|---|
 | 1 | Completada y reauditable | [Auditoría](phase-01-audit.md) |
-| 2 | En ejecución: 6/10 etapas | [Plan PWA](phase-02-pwa-plan.md) |
+| 2 | En ejecución: 7/10 etapas | [Plan PWA](phase-02-pwa-plan.md) |
 | 3 | Pendiente | Descarga completa, inventario, versiones, integridad y cuota |
 | 4 | Pendiente | TTS común, voces locales verificadas y errores |
 | 5 | Pendiente | Manos libres, duración, pausas, bloqueo y alternativas |
@@ -22,12 +22,12 @@ Rama: feature/offline-learning. Producción: main (base verificada 5a8092730e009
 - [x] 2.04 Service Worker: shell offline verificado en Chromium.
 - [x] 2.05 Instalación: UX y eventos simulados aprobados en Chromium.
 - [x] 2.06 Conectividad: suite completa aprobada en Chromium.
-- [ ] 2.07 Actualizaciones: activación natural implementada; pendiente CI.
-- [ ] 2.08 Pruebas: Playwright fijado en lockfile, cobertura automatizada.
+- [x] 2.07 Actualizaciones: dos builds y activación natural aprobados.
+- [ ] 2.08 Pruebas: ampliación y fijación de herramienta en curso.
 - [ ] 2.09 Auditoría: seguridad, accesibilidad, rendimiento y regresiones.
 - [ ] 2.10 Cierre: PR sin merge y Android físico.
 
-**Siguiente acción:** comprobar CI 2.07 y cerrar si pasa; luego 2.08.
+**Siguiente acción:** validar candidato Playwright y aplicar lockfile exacto; consolidar CI y comprobar suite 2.08 antes de 2.09.
 
 ## Prompt para retomar en un chat nuevo
 
@@ -77,4 +77,7 @@ Indicador de conexión orientativo, verificación de shell por mensaje al SW y c
 CI 50243994538: búsqueda y detección de caché eliminada superadas; preferencias corruptas/TTS ausente superadas; arranque con almacenamiento denegado falló. Se encontró escritura directa restante de fluentia_target_lang en App.jsx y se sustituyó por writePreference. Se completó cancelación al limpiar/paginar temas y se reforzó prueba de almacenamiento denegado con contexto aislado, diagnóstico de errores y cambio de idioma/tema. CI 50244360994 exitosa; 2.06 cerrada.
 
 ## Implementación 2.07
-CI 2.06 50244360994 aprobó suite completa. 2.07 mantiene activación natural sin skipWaiting ni recarga programática; detecta instalación/espera/fallo, ofrece posponer y reintentar, e informa cerrar todas las instancias después de terminar sesión y temporizador. No se introduce coordinación forzada ni se requiere exponer temporizador al SW: ningún cliente abierto se recarga por la aplicación. Prueba de dos builds reales con servidor aislado, fallo de descarga, dos clientes, estudio y temporizador activos, conservación de preferencias/repasos y caché ajena. Pendiente CI. Recuperación efectiva de caché expulsada y casos de clientes suspendidos/primer arranque offline quedan explícitos para 2.08; no confundir prueba con certificación física.
+CI 2.06 50244360994 aprobó suite completa. 2.07 mantiene activación natural sin skipWaiting ni recarga programática; detecta instalación/espera/fallo, ofrece posponer y reintentar, e informa cerrar todas las instancias después de terminar sesión y temporizador. No se introduce coordinación forzada ni se requiere exponer temporizador al SW: ningún cliente abierto se recarga por la aplicación. Prueba de dos builds reales con servidor aislado, fallo de descarga, dos clientes, estudio y temporizador activos, conservación de preferencias/repasos y caché ajena. CI 50244842668 exitosa, 2.07 cerrada. Recuperación efectiva de caché expulsada y casos de clientes suspendidos/primer arranque offline quedan explícitos para 2.08; no confundir prueba con certificación física.
+
+## Implementación 2.08
+2.07 confirmada en CI 50244842668 (9 entradas, 474.39 KiB, 4 moderadas build, 0 altas/críticas/producción). Se extrae verificación de identidad a script Python reutilizable y se amplían pruebas de reinicio real de Chromium con perfil persistente, catálogo offline, fetch desde página, primera visita sin red, HTTP 503 con navigator.onLine y cancelación de cargas. Se resolverá Playwright como devDependency exacta en runner aislado, conservando lockfile para aplicar después de validar. No se certifica recuperación de caché expulsada, suspensión Android ni audio offline por estas pruebas.

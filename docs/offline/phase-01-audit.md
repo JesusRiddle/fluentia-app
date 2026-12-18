@@ -39,3 +39,5 @@ Riesgo adicional de actualización: un controlador con inventario válido no acr
 Segunda CI 2.06 (50243994538) alcanzó la prueba de almacenamiento denegado y falló; persistía escritura directa del idioma en App.jsx. Corregida con helper existente; verificar nueva CI. Búsqueda, expulsión detectada y preferencias corruptas/TTS ausente ya superaron los pasos anteriores.
 
 Cierre 2.06: CI 50244360994 aprobó conectividad, reintentos de mazo/índice, detección de expulsión, preferencias corruptas/denegadas y ausencia TTS. 2.07 elige activación natural sin recargas forzadas, aviso de espera y fallo; prueba dos builds pendiente. No se afirma recuperación de caché expulsada ni audio local.
+
+Cierre 2.07: CI 50244842668 aprobó dos builds reales, fallo de instalación, espera, posposición, estudio/temporizador activos, dos clientes, activación natural, preferencias y caché ajena. Shell 474.39 KiB. En 2.08 se fija Playwright y se amplía cobertura; recuperación real de caché eliminada y suspensión física siguen abiertas.
