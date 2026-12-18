@@ -1,8 +1,8 @@
 # Fase 5 — Aprendizaje manos libres
 
-Estado: 5.01–5.05 implementadas; 5.06 en validación acumulativa. CI de referencia antes de auditoría: 8ea47ac, push 50378573191 y PR 50378576709 exitosos. Baseline técnica F4 decb6c0, CI push 50369490360 y PR 50369495407 aprobadas. Android físico y deuda focalizada F3 pendientes.
+Estado: 6/6 etapas aprobadas técnicamente en cc0205f ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50380564362) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50380572147)). CI de referencia antes de auditoría: 8ea47ac, push 50378573191 y PR 50378576709 exitosos. Baseline técnica F4 decb6c0, CI push 50369490360 y PR 50369495407 aprobadas. Android físico y deuda focalizada F3 pendientes.
 
-## Etapas propuestas
+## Etapas cerradas técnicamente
 
 | Etapa | Entregable |
 |---|---|
@@ -32,16 +32,16 @@ Pruebas acumulativas al cierre, no por etapa; auditorías intermedias a solicitu
 
 Aceptación: inicio explícito, secuencia ordenada, pausas configurables, fin seguro, ausencia de avance por cancelación/error, aislamiento de otros modos, navegación y cambio de idioma seguros, recuperación textual y web online. Validación acumulativa en 5.06.
 
-5.02: `ttsEngine.speak` admite `onComplete` exclusivamente para fin natural; `handsFreeSequence.js` construye segmentos y pausas configurables; `handsFreeSession.js` ejecuta secuencialmente, verifica voces locales y detiene ante interrupciones. Sin integración visual todavía; validación acumulativa pendiente.
+5.02: `ttsEngine.speak` admite `onComplete` exclusivamente para fin natural; `handsFreeSequence.js` construye segmentos y pausas configurables; `handsFreeSession.js` ejecuta secuencialmente, verifica voces locales y detiene ante interrupciones. Integración visual realizada en 5.03–5.04.
 
-5.03: controlador con inicio, pausa, reanudación y detención; deadline de 1–60 minutos (10 por defecto, incluye pausas). `HandsFreeMode.jsx` ofrece configuración y controles independientes, con limpieza al desmontar. Pendiente conectar la vista a App y navegación en 5.04. Validación acumulativa en 5.06.
+5.03: controlador con inicio, pausa, reanudación y detención; deadline de 1–60 minutos (10 por defecto, incluye pausas). `HandsFreeMode.jsx` ofrece configuración y controles independientes, con limpieza al desmontar. Vista conectada en 5.04; validación acumulativa aprobada en 5.06.
 
-5.04: Home y App ofrecen manos libres como tercer modo, con carga de mazo compartida, limpieza al salir o cambiar idioma y retorno directo a Flashcards. Sin cambios de almacenamiento. Aislamiento funcional pendiente de validación acumulativa.
+5.04: Home y App ofrecen manos libres como tercer modo, con carga de mazo compartida, limpieza al salir o cambiar idioma y retorno directo a Flashcards. Sin cambios de almacenamiento. Aislamiento funcional verificado en 5.06.
 
 5.05: pausa preventiva al ocultar el documento o recibir pagehide; reanudación explícita, sin reproducción automática al volver. Pantalla encendida recomendada. La comprobación física de llamadas, Bluetooth y bloqueo sigue diferida.
 
 5.05 adicional: pausa nativa TTS cancela el segmento sin avanzar; deadline comprobado antes del avance. Protocolo físico pendiente: iniciar sesión en Android, bloquear/desbloquear, recibir llamada, desconectar/reconectar Bluetooth y cambiar de aplicación; comprobar ausencia de avance indebido, reanudación explícita o salida textual y conservación de preferencias. No afirmar continuidad con pantalla bloqueada. Ejecutar junto con validación física diferida.
 
-5.06: corregida carrera entre publicación idle y finalización natural (invalidar generación antes de programar el siguiente segmento); interrupción por otro propietario durante la pausa; entradas numéricas vacías y explicación del ciclo de vida. Añadido verificador de secuencia/sesión y ampliada regresión Chromium de aprendizaje: reproducción completa, pausa/reanudación, pagehide, voces ausentes, retorno textual, persistencia de repaso y Práctica. Suite acumulativa F1–F5 pendiente de CI push/PR. No se modifican mazos, catálogo, despliegue ni dependencias.
+5.06: corregida carrera entre publicación idle y finalización natural (invalidar generación antes de programar el siguiente segmento); interrupción por otro propietario durante la pausa; entradas numéricas vacías y explicación del ciclo de vida. Añadido verificador de secuencia/sesión y ampliada regresión Chromium de aprendizaje: reproducción completa, pausa/reanudación, pagehide, voces ausentes, retorno textual, persistencia de repaso y Práctica. Suite acumulativa F1–F5 aprobada en cc0205f ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50380564362) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50380572147)). Ambos jobs completaron todos los pasos: unidad TTS/manos libres, lint, build, integridad de shell/contenido, buscador, npm audit (umbral alto), identidad y trece suites Chromium. Web Speech simulado, no evidencia de audio físico. No se modifican mazos, catálogo, despliegue ni dependencias.
 
-Siguiente: verificar CI del HEAD de cierre, corregir únicamente fallos confirmados y registrar evidencia. No iniciar F6.
+Cierre técnico completo. F6 pendiente de autorización. Verificar CI del commit exclusivamente documental de cierre al retomar; no repetir auditoría F5 salvo fallo confirmado. Protocolo físico Android diferido, incluido bloqueo, llamadas y Bluetooth; riesgos focalizados F3 permanecen abiertos.
