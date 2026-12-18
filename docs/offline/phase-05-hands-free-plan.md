@@ -1,6 +1,6 @@
 # Fase 5 — Aprendizaje manos libres
 
-Estado: preparada; implementación pendiente. Baseline técnica F4 decb6c0, CI push 50369490360 y PR 50369495407 aprobadas. Android físico y deuda focalizada F3 pendientes.
+Estado: 5.01 completada; 5.02 pendiente. Baseline técnica F4 decb6c0, CI push 50369490360 y PR 50369495407 aprobadas. Android físico y deuda focalizada F3 pendientes.
 
 ## Etapas propuestas
 
@@ -19,4 +19,17 @@ Una sola base de código. No exigir instalación, descarga, almacenamiento persi
 
 Pruebas acumulativas al cierre, no por etapa; auditorías intermedias a solicitud. Resolver solo bloqueos. No merge ni publicación.
 
-Siguiente: 5.01, validar contrato contra implementación real antes de desarrollar.
+## Contrato 5.01 — aprobado para implementación
+
+- App selecciona el modo y carga el mismo mazo; manos libres será una vista opcional independiente, con propietario TTS propio. Salir, cambiar idioma o mazo cancela sesión y pausas. Flashcards y Práctica conservan sus flujos.
+- StudyMode usa traducciones, ejemplos y filtros existentes; PracticeMode usa preguntas propias. La sesión manos libres toma una instantánea de tarjetas válidas del mazo, sin alterar marcas ni respuestas. Secuencia: español, pausa de evocación, traducción, pausa entre tarjetas. Ejemplos opcionales solo si existen.
+- StudyTimer es una alarma global independiente basada en deadline; no reutilizar su alarma como controlador de sesión. Duración configurable hasta 60 minutos, con deadline propio; detener al agotarse o completar la secuencia.
+- ttsEngine es el único motor. Actualmente idle también representa cancelación/interrupción; 5.02 debe exponer finalización natural inequívoca por solicitud, sin romper consumidores actuales. Solo finalización natural permite avanzar; error, interrupción o pérdida de propietario detienen o pausan sin saltar contenido.
+- Estados de sesión: lista, reproduciendo, pausada, terminada, error. Una sola solicitud y una sola espera activas; invalidar generación antes de cancelar. Reanudar repite el segmento interrumpido, sin duplicar avance. No iniciar automáticamente al montar.
+- Verificar voces locales de ambos idiomas antes de iniciar; si faltan, mostrar explicación y regreso al estudio textual. No requerir instalación ni descarga para mazos disponibles online.
+- Visibilidad y suspensión: pausa conservadora cuando se detecte pérdida de continuidad; no recuperar reproducciones atrasadas en ráfaga. Bloqueo, llamadas y Bluetooth requieren comprobación física. No garantizar continuidad con pantalla apagada.
+- Sin persistir progreso pedagógico nuevo ni modificar almacenamiento de estudio. Configuración de sesión en memoria inicialmente; F6 conserva su alcance.
+
+Aceptación: inicio explícito, secuencia ordenada, pausas configurables, fin seguro, ausencia de avance por cancelación/error, aislamiento de otros modos, navegación y cambio de idioma seguros, recuperación textual y web online. Validación acumulativa en 5.06.
+
+Siguiente: 5.02, implementar secuencia y señal inequívoca de finalización TTS.
