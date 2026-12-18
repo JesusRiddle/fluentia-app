@@ -1118,3 +1118,23 @@ html, body {
     line-height: 1.5;
     color: var(--muted);
 }
+
+/* PWA installation: home only, outside the compact header. */
+.pwa-install {
+    max-width: 850px;
+    margin: 10px auto 0;
+    padding: 0 16px;
+    text-align: center;
+}
+
+.pwa-install .pill-btn { min-height: 44px; }
+.pwa-install .pill-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.pwa-install .pill-btn:disabled { opacity: .65; cursor: wait; }
+.pwa-install-help, .pwa-install-message {
+    max-width: 560px;
+    margin: 8px auto;
+    color: var(--muted);
+    font-size: .85rem;
+    line-height: 1.5;
+}
+.pwa-install-help p { margin: 6px 0; }

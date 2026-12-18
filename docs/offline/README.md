@@ -20,14 +20,14 @@ Rama: feature/offline-learning. Producción: main (base verificada 5a8092730e009
 - [x] 2.02 Identidad PWA: manifiesto, iconos y metadatos.
 - [x] 2.03 Integración: dependencias definitivas y build.
 - [x] 2.04 Service Worker: shell offline verificado en Chromium.
-- [ ] 2.05 Instalación: UX, evento de instalación y alternativas.
+- [ ] 2.05 Instalación: implementada; validación CI pendiente.
 - [ ] 2.06 Conectividad: estados, errores, recuperación y arranque robusto.
 - [ ] 2.07 Actualizaciones: coordinación, versiones, sesiones y temporizador.
 - [ ] 2.08 Pruebas: Playwright fijado en lockfile, cobertura automatizada.
 - [ ] 2.09 Auditoría: seguridad, accesibilidad, rendimiento y regresiones.
 - [ ] 2.10 Cierre: PR sin merge y Android físico.
 
-**Siguiente acción:** ejecutar 2.05 con autorización. 2.04 aprobada por CI 50242357397. La app base funciona offline en Chromium después de la instalación del SW; los mazos, índices, TTS y bloqueo no están certificados offline. La reapertura comprobada es de página dentro del mismo contexto, no reinicio del navegador ni del dispositivo.
+**Siguiente acción:** comprobar CI de 2.05 y cerrar si pasa; después 2.06. Shell 2.04 aprobado en Chromium; contenido y audio offline no certificados.
 
 ## Prompt para retomar en un chat nuevo
 
@@ -58,3 +58,6 @@ Rama: feature/offline-learning. Producción: main (base verificada 5a8092730e009
 - 2.08: fijar Playwright (ahora temporal), comprobar navegación real del catálogo, reinicio de navegador con perfil persistente, fetch de mazo desde página al reconectar, índice offline, navegación fuera de scope y otros casos pendientes. Revisar advertencias de Actions v4/Node 20, actualizar acciones compatibles y probar; no confundir con Node 22 del proyecto.
 - 2.10: Android físico con origen HTTPS aislado; no publicar SW experimental bajo scope de producción.
 - F3: inventario de imágenes y recursos externos pendiente. Consistencia entre mazos sin hash, índices con hash y catálogo. Medir cuota para dos versiones durante descarga atómica.
+
+## Implementación 2.05
+Control de instalación solo en inicio, fuera del header compacto. Captura temprana de beforeinstallprompt, store externo compatible con StrictMode, consumo único por gesto, manejo de rechazo/aceptación/error, appinstalled y standalone. Fallback Chrome/Edge/Safari con instrucciones y aclaración de que instalar no descarga contenido. Prueba Chromium con eventos sintéticos y viewport 320 px añadida a CI shell; instalación nativa física pendiente para 2.10. Sin nuevas dependencias. Pendiente resultado CI.

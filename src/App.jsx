@@ -3,6 +3,7 @@ import Home from './components/Home';
 import StudyMode from './components/StudyMode';
 import PracticeMode from './components/PracticeMode';
 import StudyTimer from './components/StudyTimer';
+import InstallControl from './components/InstallControl';
 import './index.css';
 
 function App() {
@@ -116,7 +117,10 @@ function App() {
       </header>
 
       {currentView === 'home' && (
-        <Home onSelectModule={handleSelectModule} targetLang={targetLang} />
+        <>
+          <InstallControl />
+          <Home onSelectModule={handleSelectModule} targetLang={targetLang} />
+        </>
       )}
 
       {(currentView === 'study' || currentView === 'practice') && activeModule && !languageAvailable && (

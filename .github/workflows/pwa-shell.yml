@@ -42,3 +42,4 @@ jobs:
             sleep 1
           done
           node scripts/verify-pwa-shell.mjs
+          node scripts/verify-pwa-install.mjs
