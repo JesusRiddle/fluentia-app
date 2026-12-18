@@ -1205,3 +1205,10 @@ html, body {
 .recall-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .recall-actions .pill-btn { min-height: 44px; }
 .recall-actions .pill-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+.learning-selection { text-align: center; margin: 0 0 12px; }
+.learning-selection .hint, .learning-card-status { margin: 0 0 6px; text-align: center; }
+.learning-order { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px 0; }
+.learning-order .pill-btn { min-height: 44px; }
+.learning-order .pill-btn[aria-pressed="true"] { background: var(--primary); color: #fff; border-color: var(--primary); }
+.learning-order .pill-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }

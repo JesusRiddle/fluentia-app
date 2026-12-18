@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import NumberRangeFilter from './NumberRangeFilter';
 import { useLearningProgress } from '../utils/useLearningProgress.js';
 import { isId } from '../utils/learningProgress.js';
+import { buildLearningPlan, orderLearningCards } from '../utils/learningSelection.js';
 import { filterCardsByNumberRange, isNumbersModule } from '../utils/numberRanges';
 
 const missingImages = new Set(optionalMissingImages);
@@ -25,6 +26,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
     const [speechRate, setSpeechRate] = useState(1.0);
     const [range, setRange] = useState('all');
     const [reviewOnly, setReviewOnly] = useState(false);
+    const [selection, setSelection] = useState(null);
     const [reviews, setReviews] = useState(() => readReviews() ?? {});
     const localReviewsOnly = useRef(false);
     const originalIndexRef = useRef(initialIndex);
@@ -55,12 +57,20 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
     const markedIds = Array.isArray(reviews[moduleKey]) ? reviews[moduleKey] : [];
     const markedSet = new Set(markedIds.map(String));
     const allCards = filterCardsByNumberRange(moduleData, range);
-    const cards = reviewOnly
+    const scopedCards = reviewOnly
         ? allCards.filter(card => markedSet.has(String(card.id)))
         : allCards;
+    const plan = buildLearningPlan(scopedCards, {
+        moduleId: moduleData.moduleId, targetLang, snapshot: learning.snapshot,
+        markedIds: markedSet, now: learning.now
+    });
+    const { counts } = plan;
+    const cardsById = selection ? new Map(scopedCards.map(card => [card.id, card])) : null;
+    const cards = selection ? selection.ids.map(id => cardsById.get(id)).filter(Boolean) : scopedCards;
     const totalCards = cards.length;
     const currentCard = cards[currentIndex];
     const assessment = learning.attempts.get(currentCard?.id);
+    const currentEntry = plan.entries.find(entry => entry.card.id === currentCard?.id);
     const canAssess = Boolean(isId(moduleData.moduleId) && isId(currentCard?.id) &&
         typeof currentCard.es === 'string' && currentCard.es.trim() &&
         typeof currentCard.translations?.[targetLang] === 'string' && currentCard.translations[targetLang].trim());
@@ -82,8 +92,24 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
     };
 
 
+    const changeLearningOrder = kind => {
+        cancelAudio();
+        setIsFlipped(false);
+        setCurrentIndex(0);
+        if (kind === 'catalog') {
+            setSelection(null);
+            return;
+        }
+        const notice = counts.unavailable
+            ? (counts.unavailable === plan.entries.length ? 'Ordenado sin historial disponible.' : 'Ordenado con historial parcial.')
+            : kind === 'review' && counts.review === 0
+                ? 'No hay repaso pendiente en los datos disponibles; se incluye repaso libre.' : null;
+        setSelection({ kind, ids: orderLearningCards(plan, kind).map(card => card.id), notice });
+    };
+
     const changeRange = newRange => {
         cancelAudio();
+        setSelection(null);
         setIsFlipped(false);
         setCurrentIndex(0);
         originalIndexRef.current = 0;
@@ -93,12 +119,13 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
 
     const toggleReviewOnly = () => {
         cancelAudio();
+        setSelection(null);
         setIsFlipped(false);
         if (reviewOnly) {
             setReviewOnly(false);
             setCurrentIndex(Math.min(originalIndexRef.current, Math.max(0, allCards.length - 1)));
         } else {
-            originalIndexRef.current = currentIndex;
+            originalIndexRef.current = Math.max(0, allCards.findIndex(card => card.id === currentCard?.id));
             const markedIndex = allCards
                 .filter(card => markedSet.has(String(card.id)))
                 .findIndex(card => card.id === currentCard?.id);
@@ -124,6 +151,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
             cancelAudio();
             setIsFlipped(false);
             if (cards.length === 1) {
+                setSelection(null);
                 setReviewOnly(false);
                 setCurrentIndex(Math.min(originalIndexRef.current, Math.max(0, allCards.length - 1)));
             } else {
@@ -244,7 +272,34 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                 </label>
             </div>
 
+            <section className="learning-selection" aria-label="Evocación y selección de tarjetas">
+                {learning.snapshot.status === 'loading' ? <p className="hint">Consultando historial…</p>
+                    : learning.snapshot.status === 'ok' ? (
+                        <p className="hint">
+                            Evocación: {counts.unassessed} sin evaluar · {counts.due} pendientes · {counts.scheduled} programadas
+                            {counts.unavailable > 0 && ` · ${counts.unavailable} sin historial disponible`}
+                        </p>
+                    ) : <p className="hint">Evocación: historial no disponible</p>}
+                <div className="learning-order" role="group" aria-label="Orden de tarjetas">
+                    {[['catalog', 'Orden del mazo'], ['vocabulary', 'Vocabulario'], ['review', 'Repaso prioritario']].map(([kind, label]) => (
+                        <button key={kind} type="button" className="pill-btn"
+                            aria-pressed={(selection?.kind ?? 'catalog') === kind}
+                            onClick={() => changeLearningOrder(kind)}>{label}</button>
+                    ))}
+                </div>
+                {selection?.notice && <p className="hint" role="status">{selection.notice}</p>}
+                {plan.clockSkew && <p className="hint" role="status">Hay resultados con fecha futura. Comprueba la hora del dispositivo.</p>}
+            </section>
+
             {learning.warning && <p className="hint" role="status">{learning.warning}</p>}
+            {currentEntry && learning.snapshot.status !== 'loading' && (
+                <p className="hint learning-card-status">
+                    {currentEntry.status === 'unassessed' ? 'Sin evaluar' :
+                        currentEntry.status === 'due' ? 'Repaso pendiente' :
+                        currentEntry.status === 'scheduled' ? `Próxima revisión: ${new Date(currentEntry.record.dueAt).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })}` :
+                        'Historial no disponible para esta tarjeta'}
+                </p>
+            )}
 
             {!currentCard ? (
                 <div className="review-empty card">
