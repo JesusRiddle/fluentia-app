@@ -75,3 +75,7 @@ Integración StudyMode (5d0b622), PracticeMode (6a73bdc) y App (0659730): motor 
 ## Resultado 4.07
 
 VoiceControl (d1893aa) integrado en App (02682b2): sección independiente de pronunciación, selección automática o explícita por seis idiomas, actualización manual y por voiceschanged, mensajes de API ausente, voces locales ausentes/no locales, timeout, gesto requerido y fallo genérico. Reintento mediante controles existentes; alternativa textual preservada. Español configurable para el motor, sin añadirlo al catálogo de idiomas objetivo ni incorporar nuevos contenidos hablados. Validación accesible y visual pendiente de suites 4.08. Siguiente 4.08: pruebas acumulativas y regresiones.
+
+## Validación 4.08 en curso
+
+Prueba unitaria del motor 3403d37, mock Chromium con voces explícitas e1d880d y CI acumulativa 16f3426. Pendiente comprobar resultados push/PR, corregir fallos y ampliar cobertura de timeout, diagnóstico visual y riesgos residuales F3 antes de cerrar 4.08. No avanzar 4.09 sin evidencia.
