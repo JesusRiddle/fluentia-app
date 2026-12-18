@@ -10,30 +10,53 @@ permissions:
 jobs:
   compatibility:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify registry metadata
+      - name: Baseline and security reports
         run: |
+          mkdir -p "$RUNNER_TEMP/pwa-audit"
           node -v
           npm -v
-          npm view vite-plugin-pwa@2.0.0 version engines peerDependencies --json
-          npm view workbox-build@7.4.1 version engines --json
-          npm view workbox-window@7.4.1 version engines --json
-      - name: Baseline
-        run: |
           npm ci
           npm run lint
           npm run build
-      - name: Resolve candidate dependencies in disposable runner
+          npm audit --json > "$RUNNER_TEMP/pwa-audit/baseline.json" || test "$?" = 1
+          npm audit --omit=dev --json > "$RUNNER_TEMP/pwa-audit/baseline-production.json" || test "$?" = 1
+      - name: Remediate existing dependencies without force
+        run: |
+          npm audit fix --audit-level=high || test "$?" = 1
+          npm ci
+          npm run lint
+          npm run build
+          npm audit --json > "$RUNNER_TEMP/pwa-audit/remediated-baseline.json" || test "$?" = 1
+          cp package.json package-lock.json "$RUNNER_TEMP/pwa-audit/"
+      - name: Resolve and remediate PWA candidate
         run: |
           npm install --save-dev --save-exact vite-plugin-pwa@2.0.0 workbox-build@7.4.1 workbox-window@7.4.1 workbox-precaching@7.4.1 workbox-routing@7.4.1
+          npm audit --json > "$RUNNER_TEMP/pwa-audit/candidate-before.json" || test "$?" = 1
+          npm audit fix --audit-level=high || test "$?" = 1
           npm ci
           npm ls vite vite-plugin-pwa workbox-build workbox-window workbox-precaching workbox-routing
+          node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("package-lock.json")); for(const [name,version] of Object.entries({"vite-plugin-pwa":"2.0.0","workbox-build":"7.4.1","workbox-window":"7.4.1","workbox-precaching":"7.4.1","workbox-routing":"7.4.1"})) if(p.packages["node_modules/"+name]?.version!==version) throw Error(name+" changed"); if(!p.packages["node_modules/vite"].version.startsWith("8.")) throw Error("Vite major changed");'
           npm run lint
           npm run build
-      - name: Audit candidate dependency tree
-        run: npm audit --audit-level=high
+          mkdir -p "$RUNNER_TEMP/pwa-audit/candidate"
+          cp package.json package-lock.json "$RUNNER_TEMP/pwa-audit/candidate/"
+      - name: Final security gate
+        run: |
+          npm audit --json > "$RUNNER_TEMP/pwa-audit/candidate-after.json" || test "$?" = 1
+          npm audit --omit=dev --json > "$RUNNER_TEMP/pwa-audit/candidate-production.json" || test "$?" = 1
+          node --input-type=module -e 'import fs from "node:fs"; import path from "node:path"; for(const name of ["baseline","baseline-production","remediated-baseline","candidate-before","candidate-after","candidate-production"]){const j=JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP,"pwa-audit",name+".json"))); if(!j.metadata?.vulnerabilities) throw Error("Invalid audit report: "+name); console.log(name,JSON.stringify(j.metadata.vulnerabilities)); for(const [pkg,v] of Object.entries(j.vulnerabilities??{})) console.log(pkg,v.severity,v.range); if(["remediated-baseline","candidate-after","candidate-production"].includes(name)&&(j.metadata.vulnerabilities.high||j.metadata.vulnerabilities.critical)) process.exitCode=1;}'
+      - name: Preserve audit evidence and lockfiles
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pwa-security-evidence
+          path: ${{ runner.temp }}/pwa-audit/
+          retention-days: 7
