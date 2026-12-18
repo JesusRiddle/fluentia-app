@@ -22,7 +22,7 @@ No descargar voces desde Fluentia, no añadir servicios remotos ni dependencias 
 
 ## Deuda técnica F3 (origen histórico)
 
-Revisar con pruebas focalizadas la cancelación mientras se espera el lock de lectores y la apertura de otra ventana durante limpieza de versiones anteriores. Son riesgos potenciales, no defectos confirmados; no bloquean inicio F4 según decisión del usuario. La auditoría transversal F1–F5 aplica correcciones focalizadas y conserva los límites residuales en el seguimiento.
+Revisar con pruebas focalizadas la cancelación mientras se espera el lock de lectores y la apertura de otra ventana durante limpieza de versiones anteriores. Son riesgos potenciales, no defectos confirmados; no bloquean inicio F4 según decisión del usuario. La auditoría transversal F1–F5 corrigió y verificó ambos escenarios focalizados en 69cc574 ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50393659612) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50393668859)). Persiste el límite posterior al último censo de clientes, además de suspensión física; ver seguimiento.
 
 ## Ejecución
 

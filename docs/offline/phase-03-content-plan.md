@@ -1,6 +1,6 @@
 # Fase 3 — Descarga y aprendizaje sin conexión
 
-Estado: 9/9 etapas aprobadas en CI; Android físico diferido y dos riesgos focalizados pendientes. Ver [seguimiento](README.md) y [cierre y evidencia](phase-03-content-contract.md#resultado-309). La integración/publicación sigue condicionada a evidencia física y autorización.
+Estado: 9/9 etapas aprobadas en CI; Android físico diferido; dos riesgos focalizados mitigados y probados en auditoría F1–F5 (69cc574), con límite residual de ventana que aparece después del último censo de clientes y suspensión física. Ver [seguimiento](README.md) y [cierre y evidencia](phase-03-content-contract.md#resultado-309). La integración/publicación sigue condicionada a evidencia física y autorización.
 
 ## Objetivo y alcance
 
