@@ -21,13 +21,13 @@ Rama: feature/offline-learning. Producción: main (base verificada 5a8092730e009
 - [x] 2.03 Integración: dependencias definitivas y build.
 - [x] 2.04 Service Worker: shell offline verificado en Chromium.
 - [x] 2.05 Instalación: UX y eventos simulados aprobados en Chromium.
-- [ ] 2.06 Conectividad: implementada; pendiente CI.
+- [ ] 2.06 Conectividad: implementación lista; primer CI falló por selector ambiguo; corrección en validación.
 - [ ] 2.07 Actualizaciones: coordinación, versiones, sesiones y temporizador.
 - [ ] 2.08 Pruebas: Playwright fijado en lockfile, cobertura automatizada.
 - [ ] 2.09 Auditoría: seguridad, accesibilidad, rendimiento y regresiones.
 - [ ] 2.10 Cierre: PR sin merge y Android físico.
 
-**Siguiente acción:** verificar CI 2.06, corregir hallazgos y cerrar antes de 2.07. Instalación física y audio offline pendientes.
+**Siguiente acción:** confirmar CI tras corregir selector de búsqueda en 2.06; cerrar solo si todas las pruebas pasan. Después 2.07. Instalación física y audio offline pendientes.
 
 ## Prompt para retomar en un chat nuevo
 
@@ -48,11 +48,12 @@ Rama: feature/offline-learning. Producción: main (base verificada 5a8092730e009
 | 2.01 | [CI remediación](https://github.com/JesusRiddle/fluentia-app/actions/runs/50239723301) y [aplicación](https://github.com/JesusRiddle/fluentia-app/actions/runs/50240323997), commit b452750. Baseline 0 alertas después de corregir Vite, cross-spawn, zod, ESLint, minimatch y semver. |
 | 2.02 | [CI identidad](https://github.com/JesusRiddle/fluentia-app/actions/runs/50241033286), commit faca6c4. Manifiesto, HTML español, favicon Fluentia, PNG 192/512, maskable 512, Apple 180; integridad y zona segura verificadas. |
 | 2.03 | [CI integración](https://github.com/JesusRiddle/fluentia-app/actions/runs/50241549162), [aplicación](https://github.com/JesusRiddle/fluentia-app/actions/runs/50241889916), commit 552d38e. Build 9 entradas, 465.93 KiB; dependencias permanentes. Fallo previo de checkout superficial corregido con fetch-depth: 0. Workflows temporales retirados. |
+| 2.05 | [CI instalación](https://github.com/JesusRiddle/fluentia-app/actions/runs/50243212155), commit 1fee967. Eventos sintéticos, fallback y standalone aprobados; instalación física pendiente. |
 | 2.04 | [CI shell](https://github.com/JesusRiddle/fluentia-app/actions/runs/50242357397), commit ce0c363. npm ci/lint/build, verificador de artefactos, auditoría y Chromium exitosos; 9 entradas, 466.15 KiB. Recarga, reapertura de página, query, exclusión de JSON, caché ajena y reconexión probadas. |
 
 ## Seguridad y pendientes transversales
 - Auditoría 2.04: 4 moderadas de build (glob/minimatch propagadas a workbox-build y vite-plugin-pwa); 0 altas/críticas y 0 producción. No significa ausencia absoluta de riesgo. Advisories GHSA-3g3m-2fjr-6pw4, GHSA-c6wh-w8c3-cv3g, GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4. Mitigar con patrones/rutas confiables, CI aislada y sin credenciales persistentes. Reevaluar en 2.09 o al cambiar lockfile.
-- 2.05: capturar beforeinstallprompt antes del montaje React; gesto explícito, consumir evento una sola vez, appinstalled y display-mode standalone; ausencia de evento no equivale a instalada. Evitar saturar encabezado.
+- 2.05 cerrada; mantener control discreto y validar instalación real en 2.10.
 - 2.06: proteger JSON corrupto/storage bloqueado y ausencia de speechSynthesis; cancelar cargas obsoletas; mostrar error/reintento de mazos y conservar manejo existente del buscador. Distinguir conectividad, control SW y shell verificado; no confundir con contenido descargado.
 - 2.07: comprobar coherencia durante actualización, cliente suspendido y hashes retirados. Considerar sesión, alarma y temporizador. Evitar borrar cachés ajenas.
 - 2.08: fijar Playwright (ahora temporal), comprobar navegación real del catálogo, reinicio de navegador con perfil persistente, fetch de mazo desde página al reconectar, índice offline, navegación fuera de scope y otros casos pendientes. Revisar advertencias de Actions v4/Node 20, actualizar acciones compatibles y probar; no confundir con Node 22 del proyecto.
@@ -63,4 +64,11 @@ Rama: feature/offline-learning. Producción: main (base verificada 5a8092730e009
 Control de instalación solo en inicio, fuera del header compacto. Captura temprana de beforeinstallprompt, store externo compatible con StrictMode, consumo único por gesto, manejo de rechazo/aceptación/error, appinstalled y standalone. Fallback Chrome/Edge/Safari con instrucciones y aclaración de que instalar no descarga contenido. Prueba Chromium con eventos sintéticos y viewport 320 px añadida a CI shell; instalación nativa física pendiente para 2.10. Sin nuevas dependencias. CI 50243212155 exitosa; etapa cerrada.
 
 ## Implementación 2.06
-Indicador de conexión orientativo, verificación de shell por mensaje al SW y comprobación de cada entrada real de precache; diferencia de contenido no descargado. Registro expone resultado; errores visibles de mazo y reintentos, abort de solicitudes obsoletas, manejo existente de buscador conservado. Preferencias y navegación toleran storage bloqueado/corrupto; guardas TTS sin adelantar motor F4. Pruebas Chromium añadidas a CI. Pendiente aprobación; recuperación automática del caché expulsado y coordinación de actualizaciones se revisan en 2.07–2.08.
+Indicador de conexión orientativo, verificación de shell por mensaje al SW y comprobación de cada entrada real de precache; diferencia de contenido no descargado. Registro expone resultado; errores visibles de mazo y reintentos, abort de solicitudes obsoletas, manejo existente de buscador conservado. Preferencias y navegación toleran storage bloqueado/corrupto; guardas TTS sin adelantar motor F4. Pruebas Chromium añadidas a CI. CI inicial 50243641554: lint/build/audit, shell, instalación y reintento de mazo exitosos; prueba del buscador interrumpida por selector ambiguo. Corregido con getByRole('searchbox'); pendiente repetir la suite completa. Detección de expulsión no equivale a recuperación; esta última queda en 2.07–2.08.
+
+## Reauditoría previa a 2.07
+- Preferir activación natural al cerrar todas las instancias como opción segura inicial; informar de versión en espera, no ofrecer actualización inmediata si no se puede garantizar coherencia entre clientes. No usar skipWaiting hasta probar protocolo y carreras con clientes nuevos/suspendidos.
+- Verificar versión del controlador y del documento: comprobar inventario de caché no demuestra que el JS de la página pertenezca al mismo build. En 2.07 probar dos builds reales, instalación fallida, revisión de activos y preservación de preferencias, sesiones y temporizador.
+- La conectividad navigator.onLine es orientativa. Añadir casos de red aparentemente disponible con HTTP fallido y solicitudes concurrentes; verificar cancelación en cambios de búsqueda, página, idioma y navegación, incluyendo señales abortadas del buscador. No dar por aprobados casos no ejecutados.
+- El estado offline se comprueba al iniciar, recuperar foco, cambiar visibilidad, conexión o controlador; no es monitor continuo. Distinguir verificación fallida/pendiente de caché ausente. Recuperación tras expulsión y timeout de instalación quedan como criterios explícitos para 2.07–2.08. 
+- En 2.08 fijar Playwright y consolidar workflows para evitar validaciones duplicadas; conservar cobertura de identidad, instalación, shell y conectividad. Eliminar dependencias temporales no reproducibles y revisar runtimes Actions.

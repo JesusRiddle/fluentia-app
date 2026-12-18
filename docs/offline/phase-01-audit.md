@@ -14,9 +14,9 @@ Estado: completada y reauditable. Esta revisión separa inventario original, cam
 |---|---|---|
 | Identidad y base | Manifiesto, iconos y metadatos validados; scope propio | 2.05 UX instalación aprobada en CI; Android pendiente |
 | Vite/Workbox | injectManifest y dependencias fijadas, CI aprobada | Mantener inventario y pruebas |
-| SW | Registro producción, precache de shell, fallback raíz/index, sin skipWaiting; Chromium aprobado | 2.06 estado y recuperación; 2.07 actualizaciones |
-| App.jsx | fetch mazos, error normal en consola; carga directa sin cancelación propia | 2.06 mensajes, reintentos y carreras |
-| Preferencias | JSON.parse y localStorage sin protección; speechSynthesis directo | 2.06 arranque robusto; preservar claves |
+| SW | Shell aprobado; 2.06 verifica entradas de precache por mensaje al controlador | Verificar expulsión y coherencia documento/controlador; 2.07 actualizaciones |
+| App.jsx | 2.06 añade mensajes, reintento y AbortController; reintento de mazo pasó CI inicial | Completar pruebas de carreras y navegación en 2.06/2.08 |
+| Preferencias | 2.06 añade lectura/escritura protegida, validación de idioma/tema y guardas TTS | Confirmar pruebas de storage corrupto/denegado y TTS ausente |
 | CardSearch | Índices ?url&no-inline, caché de promesas y manejo de errores/reintentos existente | 2.06 conservar lógica; F3 incluir índices versionados |
 | StudyMode/PracticeMode | TTS duplicado, errores y avance automático; marcas en fluentia:review-cards:v1 | F4 motor común; F6 progreso |
 | StudyTimer | Plazo absoluto, estado y alarma internos, Web Audio/vibración | 2.07 exponer estado ocupado; F5 probar suspensión |
@@ -32,4 +32,6 @@ Estado: completada y reauditable. Esta revisión separa inventario original, cam
 - GitHub Pages puede retirar hashes antiguos. No activar actualizaciones forzadas hasta verificar coherencia de versiones y sesiones; gestionar cachés exclusivamente propias.
 - Seguridad y evidencia de CI se mantienen en el [seguimiento](README.md), sin duplicar registros históricos.
 
-Revisión 2.06: se implementaron guardas de almacenamiento y TTS, errores/reintentos y cancelación de mazos, y verificación de inventario del shell mediante SW. Pendiente comprobar CI antes de marcar hallazgos resueltos.
+Revisión 2.06: se implementaron guardas de almacenamiento y TTS, errores/reintentos y cancelación de mazos, y verificación de inventario del shell mediante SW. CI inicial 50243641554 aprobó compilación, seguridad, shell, instalación y reintento de mazo. Selector ambiguo detuvo la prueba del buscador y las posteriores; corregido, pendiente CI completa.
+
+Riesgo adicional de actualización: un controlador con inventario válido no acredita que el documento y sus recursos correspondan al mismo build. Preferir activación natural, probar dos builds reales, clientes suspendidos y nuevas pestañas; no recargar durante estudio, alarma o temporizador. Mantener recuperación de caché expulsada como requisito abierto, no confundir detección con reparación.

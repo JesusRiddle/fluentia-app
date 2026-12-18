@@ -1,6 +1,6 @@
 # Fase 2 — Plan técnico PWA
 
-Estado: 2.01–2.05 completadas; 2.06 implementada, pendiente CI. Leer [auditoría](phase-01-audit.md) y [seguimiento](README.md).
+Estado: 2.01–2.05 completadas; 2.06 en validación tras corregir selector ambiguo de Playwright. Leer [auditoría](phase-01-audit.md) y [seguimiento](README.md).
 
 ## Objetivo y límites
 Instalación en Chrome Android, shell offline, actualizaciones controladas, conectividad y errores claros. Conservar React/Vite, GitHub Pages, UI, 112 mazos, catálogo, claves de preferencias y lógica de aprendizaje. F3 descarga completa de contenido e índices; F4 voz offline; F5 manos libres; F6 pedagogía; F7 auditoría integral. No afirmar que todo funciona offline en F2.
@@ -41,7 +41,7 @@ vite.config.js, package.json y lockfile, index.html, eslint.config.js (override 
 | 2.09 | Auditoría | seguridad, rendimiento, accesibilidad, regresiones, código compacto |
 | 2.10 | Cierre | docs, PR sin merge y validación Android real |
 
-## Matriz de aceptación (actualizada al cierre de 2.04)
+## Matriz de aceptación (actualizada durante 2.06)
 Automatizar lo reproducible con Playwright como devDependency; separar comprobaciones manuales. Usar producción compilada, origen limpio y subruta /fluentia-app/; simulación offline más reapertura real. No declarar instalación física por emulación.
 
 ### Instalación (5)
@@ -52,7 +52,7 @@ Automatizar lo reproducible con Playwright como devDependency; separar comprobac
 - [x] Detección de aplicación instalada mediante eventos simulados (CI 2.05); Android físico pendiente.
 
 ### Offline (6)
-- [x] Primera visita online y shell controlado con inventario de caché (CI 2.04; indicador UX pendiente).
+- [x] Primera visita online y shell controlado con inventario de caché (CI 2.04; indicador UX implementado y alcanzado en prueba inicial 2.06).
 - [ ] Cierre completo y reapertura offline (reapertura de página en mismo contexto aprobada; reinicio del navegador pendiente).
 - [x] Recarga offline (Chromium, CI 2.04).
 - [ ] Navegación del catálogo.
@@ -96,5 +96,11 @@ npm ci, lint, build y pruebas deben pasar; CI ampliada. Verificar artefacto real
 - 2.08: pruebas de preferencias corruptas/denegadas, API TTS ausente, solicitudes concurrentes, búsqueda ya abierta sin red, indicador de conectividad falso positivo, primera visita offline (fallo esperado), y shell expulsado (recuperación online). Añadir checks a los 31 originales como subcasos, no duplicar criterios.
 - 2.10: planificar pronto un entorno de prueba HTTPS con origen o scope distinto de producción; localhost es útil para automatización pero no sustituye prueba física real.
 
+## Requisitos reforzados para 2.07–2.08
+- Preferir actualización natural: informar versión en espera y pedir cierre de todas las instancias; evitar activación forzada si no hay protocolo verificable. No confundir registroType con lógica de actualización implementada.
+- Probar dos builds reales, fallo parcial de descarga, documento y controlador de versiones distintas, nuevas pestañas durante coordinación, clientes suspendidos y conservación de preferencias. Considerar estudio, práctica, carga pendiente, temporizador y alarma.
+- Verificar recuperación de caché expulsada (no solo indicador), timeout de instalación y red con navigator.onLine verdadero pero HTTP fallido. Conservar respuesta JSON separada de fallback HTML.
+- Añadir pruebas deterministas de carreras y navegación (incluyendo paginación/limpieza de búsqueda y cambio de idioma); fijar Playwright en 2.08 y consolidar CI sin perder cobertura.
+
 ## Evidencia y próximas acciones
-Consultar [seguimiento](README.md) para commits y ejecuciones de 2.01–2.04. CI 2.04 aprobada: 9 entradas, 466.15 KiB, Chromium real. No confundir reapertura de página con reinicio del navegador. En 2.05 capturar beforeinstallprompt temprano antes de React, conservarlo hasta gesto del usuario, invalidarlo tras consumo, manejar appinstalled y display-mode; no prometer instalación cuando el evento no existe. En 2.08 fijar Playwright y reforzar comprobaciones de navegación real, reinicio persistente y fetch desde página; en 2.10 Android físico aislado.
+Consultar [seguimiento](README.md) para commits y ejecuciones de 2.01–2.06. La primera CI 2.06 falló por selector de búsqueda ambiguo; corregido, nueva ejecución pendiente. CI 2.04 aprobada: 9 entradas, 466.15 KiB, Chromium real. No confundir reapertura de página con reinicio del navegador. En 2.05 capturar beforeinstallprompt temprano antes de React, conservarlo hasta gesto del usuario, invalidarlo tras consumo, manejar appinstalled y display-mode; no prometer instalación cuando el evento no existe. En 2.08 fijar Playwright y reforzar comprobaciones de navegación real, reinicio persistente y fetch desde página; en 2.10 Android físico aislado.

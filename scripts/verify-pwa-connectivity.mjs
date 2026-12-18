@@ -20,7 +20,7 @@ try {
   await page.getByRole('button', { name: '← Regresar', exact: true }).click()
   await page.getByRole('button', { name: 'Palabras y frases', exact: true }).click()
   await context.setOffline(true)
-  await page.getByLabel('Buscar palabras y frases').fill('hola')
+  await page.getByRole('searchbox', { name: 'Buscar palabras y frases' }).fill('hola')
   await page.getByRole('alert').filter({ hasText: 'sin conexión' }).waitFor()
   await context.setOffline(false)
   await page.getByRole('button', { name: 'Reintentar', exact: true }).click()
