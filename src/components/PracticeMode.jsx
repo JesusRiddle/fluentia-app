@@ -1,3 +1,4 @@
+import { speechAvailable } from '../utils/browserSafety';
 import { prepareSpeechText } from '../utils/prepareSpeechText';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -90,12 +91,12 @@ export default function PracticeMode({
         : totalCards === 1 ? 100 : 0;
 
     const playAudio = useCallback((card = currentCorrectCard) => {
-        if (!card) return;
+        if (!card || !speechAvailable()) return;
 
         const text = card.translations?.[targetLang];
         if (!text) return;
 
-        window.speechSynthesis.cancel();
+        window.speechSynthesis?.cancel();
 
         const utterance = new SpeechSynthesisUtterance(prepareSpeechText(text));
         utterance.lang = ttsVoices[targetLang] || 'en-US';
@@ -114,7 +115,7 @@ export default function PracticeMode({
 
         return () => {
             clearTimeout(timer);
-            window.speechSynthesis.cancel();
+            window.speechSynthesis?.cancel();
         };
     }, [currentCorrectCard, playAudio]);
 
@@ -122,13 +123,13 @@ export default function PracticeMode({
     const changeCard = newIndex => {
         if (newIndex < 0 || newIndex >= totalCards) return;
 
-        window.speechSynthesis.cancel();
+        window.speechSynthesis?.cancel();
         setCurrentIndex(newIndex);
     };
 
     // Al cambiar el rango, iniciar una práctica nueva.
     const changeRange = newRange => {
-        window.speechSynthesis.cancel();
+        window.speechSynthesis?.cancel();
 
         setRange(newRange);
         setQuestions(createPracticeQuestions(moduleData, newRange));

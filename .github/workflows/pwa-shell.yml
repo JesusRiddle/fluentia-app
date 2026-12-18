@@ -43,3 +43,4 @@ jobs:
           done
           node scripts/verify-pwa-shell.mjs
           node scripts/verify-pwa-install.mjs
+          node scripts/verify-pwa-connectivity.mjs

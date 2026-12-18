@@ -8,7 +8,7 @@ Rama: feature/offline-learning. Producción: main (base verificada 5a8092730e009
 | Fase | Estado | Alcance |
 |---|---|---|
 | 1 | Completada y reauditable | [Auditoría](phase-01-audit.md) |
-| 2 | En ejecución: 4/10 etapas | [Plan PWA](phase-02-pwa-plan.md) |
+| 2 | En ejecución: 5/10 etapas | [Plan PWA](phase-02-pwa-plan.md) |
 | 3 | Pendiente | Descarga completa, inventario, versiones, integridad y cuota |
 | 4 | Pendiente | TTS común, voces locales verificadas y errores |
 | 5 | Pendiente | Manos libres, duración, pausas, bloqueo y alternativas |
@@ -20,14 +20,14 @@ Rama: feature/offline-learning. Producción: main (base verificada 5a8092730e009
 - [x] 2.02 Identidad PWA: manifiesto, iconos y metadatos.
 - [x] 2.03 Integración: dependencias definitivas y build.
 - [x] 2.04 Service Worker: shell offline verificado en Chromium.
-- [ ] 2.05 Instalación: implementada; validación CI pendiente.
-- [ ] 2.06 Conectividad: estados, errores, recuperación y arranque robusto.
+- [x] 2.05 Instalación: UX y eventos simulados aprobados en Chromium.
+- [ ] 2.06 Conectividad: implementada; pendiente CI.
 - [ ] 2.07 Actualizaciones: coordinación, versiones, sesiones y temporizador.
 - [ ] 2.08 Pruebas: Playwright fijado en lockfile, cobertura automatizada.
 - [ ] 2.09 Auditoría: seguridad, accesibilidad, rendimiento y regresiones.
 - [ ] 2.10 Cierre: PR sin merge y Android físico.
 
-**Siguiente acción:** comprobar CI de 2.05 y cerrar si pasa; después 2.06. Shell 2.04 aprobado en Chromium; contenido y audio offline no certificados.
+**Siguiente acción:** verificar CI 2.06, corregir hallazgos y cerrar antes de 2.07. Instalación física y audio offline pendientes.
 
 ## Prompt para retomar en un chat nuevo
 
@@ -60,4 +60,7 @@ Rama: feature/offline-learning. Producción: main (base verificada 5a8092730e009
 - F3: inventario de imágenes y recursos externos pendiente. Consistencia entre mazos sin hash, índices con hash y catálogo. Medir cuota para dos versiones durante descarga atómica.
 
 ## Implementación 2.05
-Control de instalación solo en inicio, fuera del header compacto. Captura temprana de beforeinstallprompt, store externo compatible con StrictMode, consumo único por gesto, manejo de rechazo/aceptación/error, appinstalled y standalone. Fallback Chrome/Edge/Safari con instrucciones y aclaración de que instalar no descarga contenido. Prueba Chromium con eventos sintéticos y viewport 320 px añadida a CI shell; instalación nativa física pendiente para 2.10. Sin nuevas dependencias. Pendiente resultado CI.
+Control de instalación solo en inicio, fuera del header compacto. Captura temprana de beforeinstallprompt, store externo compatible con StrictMode, consumo único por gesto, manejo de rechazo/aceptación/error, appinstalled y standalone. Fallback Chrome/Edge/Safari con instrucciones y aclaración de que instalar no descarga contenido. Prueba Chromium con eventos sintéticos y viewport 320 px añadida a CI shell; instalación nativa física pendiente para 2.10. Sin nuevas dependencias. CI 50243212155 exitosa; etapa cerrada.
+
+## Implementación 2.06
+Indicador de conexión orientativo, verificación de shell por mensaje al SW y comprobación de cada entrada real de precache; diferencia de contenido no descargado. Registro expone resultado; errores visibles de mazo y reintentos, abort de solicitudes obsoletas, manejo existente de buscador conservado. Preferencias y navegación toleran storage bloqueado/corrupto; guardas TTS sin adelantar motor F4. Pruebas Chromium añadidas a CI. Pendiente aprobación; recuperación automática del caché expulsado y coordinación de actualizaciones se revisan en 2.07–2.08.

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { loadErrorMessage } from "../utils/loadError";
 import { MODULES } from "../data/modules";
 import { cardSearchPage, normalizeCardSearch, prepareCardSearch } from "../utils/cardSearch";
 
@@ -43,7 +44,7 @@ export default function CardSearch({ targetLang, query, page, onQuery, onPage, o
         let ignore = false;
         loadIndex(targetLang).then(
             (index) => { if (!ignore) setLoaded({ language: targetLang, attempt, index }); },
-            () => { if (!ignore) setLoaded({ language: targetLang, attempt, error: true }); },
+            (error) => { if (!ignore) setLoaded({ language: targetLang, attempt, error: loadErrorMessage("la búsqueda", error) }); },
         );
         return () => { ignore = true; };
     }, [targetLang, readyToSearch, attempt]);
@@ -81,9 +82,9 @@ export default function CardSearch({ targetLang, query, page, onQuery, onPage, o
         setOpenError("");
         try {
             await onSelectModule(result.module, "study", result.id, controller.signal);
-        } catch {
+        } catch (error) {
             if (!controller.signal.aborted) {
-                setOpenError("No se pudo abrir la tarjeta. Vuelve a intentarlo.");
+                setOpenError(loadErrorMessage("la tarjeta", error));
             }
         } finally {
             if (pendingCard.current === controller) {
@@ -123,7 +124,7 @@ export default function CardSearch({ targetLang, query, page, onQuery, onPage, o
             {openError && <p role="alert" className="home-empty">{openError}</p>}
             {readyToSearch && status?.error && (
                 <div className="home-empty">
-                    <p role="alert">No se pudo cargar la búsqueda.</p>
+                    <p role="alert">{status.error}</p>
                     <button className="secondary-btn" type="button" onClick={() => setAttempt(attempt + 1)}>
                         Reintentar
                     </button>

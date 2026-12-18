@@ -12,7 +12,7 @@ Estado: completada y reauditable. Esta revisión separa inventario original, cam
 ## Hallazgos y tratamiento
 | Área | Estado actual | Siguiente acción |
 |---|---|---|
-| Identidad y base | Manifiesto, iconos y metadatos validados; scope propio | 2.05 UX instalación |
+| Identidad y base | Manifiesto, iconos y metadatos validados; scope propio | 2.05 UX instalación aprobada en CI; Android pendiente |
 | Vite/Workbox | injectManifest y dependencias fijadas, CI aprobada | Mantener inventario y pruebas |
 | SW | Registro producción, precache de shell, fallback raíz/index, sin skipWaiting; Chromium aprobado | 2.06 estado y recuperación; 2.07 actualizaciones |
 | App.jsx | fetch mazos, error normal en consola; carga directa sin cancelación propia | 2.06 mensajes, reintentos y carreras |
@@ -31,3 +31,5 @@ Estado: completada y reauditable. Esta revisión separa inventario original, cam
 - F4: localService es indicio, verificar síntesis offline real para cada voz; no asumir que lang implica voz local. F5: Android puede suspender audio/temporizador; probar pantalla bloqueada, Bluetooth, llamadas y retorno. Alternativa de pantalla encendida.
 - GitHub Pages puede retirar hashes antiguos. No activar actualizaciones forzadas hasta verificar coherencia de versiones y sesiones; gestionar cachés exclusivamente propias.
 - Seguridad y evidencia de CI se mantienen en el [seguimiento](README.md), sin duplicar registros históricos.
+
+Revisión 2.06: se implementaron guardas de almacenamiento y TTS, errores/reintentos y cancelación de mazos, y verificación de inventario del shell mediante SW. Pendiente comprobar CI antes de marcar hallazgos resueltos.

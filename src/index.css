@@ -1138,3 +1138,8 @@ html, body {
     line-height: 1.5;
 }
 .pwa-install-help p { margin: 6px 0; }
+
+.pwa-status, .pwa-load { max-width: 850px; margin: 8px auto; padding: 0 16px; text-align: center; color: var(--muted); font-size: .8rem; }
+.pwa-status { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
+.pwa-load p { margin: 8px 0; }
+.pwa-load .pill-btn { min-height: 44px; margin: 4px; }

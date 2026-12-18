@@ -1,3 +1,4 @@
+import { speechAvailable } from '../utils/browserSafety';
 import { prepareSpeechText } from '../utils/prepareSpeechText';
 import { useEffect, useRef, useState } from 'react';
 import NumberRangeFilter from './NumberRangeFilter';
@@ -35,7 +36,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
 
     useEffect(() => () => {
         window.clearTimeout(audioTimeoutRef.current);
-        window.speechSynthesis.cancel();
+        window.speechSynthesis?.cancel();
     }, []);
 
     useEffect(() => {
@@ -53,7 +54,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
         moduleData.module || '',
         targetLang
     ]);
-    const markedIds = reviews[moduleKey] || [];
+    const markedIds = Array.isArray(reviews[moduleKey]) ? reviews[moduleKey] : [];
     const markedSet = new Set(markedIds.map(String));
     const allCards = filterCardsByNumberRange(moduleData, range);
     const cards = reviewOnly
@@ -77,7 +78,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
         audioSourceRef.current = null;
         setAudioSource(null);
         window.clearTimeout(audioTimeoutRef.current);
-        window.speechSynthesis.cancel();
+        window.speechSynthesis?.cancel();
         setIsSpeaking(false);
         setIsPaused(false);
     };
@@ -134,7 +135,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
     };
 
     const playAudio = (source = 'word') => {
-        if (!currentCard) return;
+        if (!currentCard || !speechAvailable()) return;
 
         const text = source === 'example'
             ? (hasExample ? example.text : null)
@@ -188,10 +189,10 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
         if (audioSourceRef.current !== source || !isSpeaking) {
             playAudio(source);
         } else if (isPaused) {
-            window.speechSynthesis.resume();
+            window.speechSynthesis?.resume();
             setIsPaused(false);
         } else {
-            window.speechSynthesis.pause();
+            window.speechSynthesis?.pause();
             setIsPaused(true);
         }
     };

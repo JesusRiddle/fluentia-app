@@ -1,19 +1,22 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Home from './components/Home';
 import StudyMode from './components/StudyMode';
 import PracticeMode from './components/PracticeMode';
 import StudyTimer from './components/StudyTimer';
 import InstallControl from './components/InstallControl';
+import PwaStatus from './components/PwaStatus';
+import { readPreference, writePreference, speechAvailable } from './utils/browserSafety';
+import { loadErrorMessage } from './utils/loadError';
 import './index.css';
 
 function App() {
   const [theme, setTheme] = useState(() => {
-    const saved = localStorage.getItem('fluentia_settings_v1');
-    return saved ? JSON.parse(saved).theme : 'light';
+    try { return JSON.parse(readPreference('fluentia_settings_v1'))?.theme === 'dark' ? 'dark' : 'light'; }
+    catch { return 'light'; }
   });
-
   const [targetLang, setTargetLang] = useState(() => {
-    return localStorage.getItem('fluentia_target_lang') || 'en';
+    const value = readPreference('fluentia_target_lang');
+    return ['en', 'fr', 'it', 'pt', 'de'].includes(value) ? value : 'en';
   });
 
   // Auto-Play habilitado por defecto.
@@ -22,10 +25,18 @@ function App() {
   const [currentView, setCurrentView] = useState('home');
   const [activeModule, setActiveModule] = useState(null);
   const [initialStudyIndex, setInitialStudyIndex] = useState(0);
+  const pending = useRef(null);
+  const [loadState, setLoadState] = useState(null);
+
+  const cancelLoad = () => {
+    pending.current?.abort();
+    pending.current = null;
+    setLoadState(null);
+  };
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('fluentia_settings_v1', JSON.stringify({ theme }));
+    writePreference('fluentia_settings_v1', JSON.stringify({ theme }));
   }, [theme]);
 
   useEffect(() => {
@@ -37,7 +48,7 @@ function App() {
   const languageAvailable = Boolean(activeModule?.cards?.[0]?.translations?.[targetLang]?.trim());
 
   useEffect(() => {
-    window.speechSynthesis.cancel();
+    window.speechSynthesis?.cancel();
   }, [targetLang]);
 
   const toggleTheme = () => {
@@ -45,27 +56,40 @@ function App() {
   };
 
   const navigateTo = (view) => {
-    window.speechSynthesis.cancel();
+    cancelLoad();
+    window.speechSynthesis?.cancel();
     setCurrentView(view);
   };
 
   const handleSelectModule = async (module, mode, cardId, signal) => {
+    cancelLoad();
+    if (signal?.aborted) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    const abort = () => controller.abort();
+    signal?.addEventListener('abort', abort, { once: true });
+    const direct = cardId === undefined;
+    if (direct) setLoadState({ module, mode, loading: true });
     try {
-      const response = await fetch(`${import.meta.env.BASE_URL}data/${module.file}`, { signal });
+      const response = await fetch(`${import.meta.env.BASE_URL}data/${module.file}`, { signal: controller.signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
-      if (signal?.aborted) return;
-      const index = cardId === undefined ? 0 : data.cards.findIndex(card => card.id === cardId);
-      if (index < 0) throw new Error('Tarjeta no encontrada en el módulo');
+      if (controller.signal.aborted || pending.current !== controller) return;
+      if (!Array.isArray(data.cards) || !data.cards.length) throw new Error('Mazo inválido');
+      const index = direct ? 0 : data.cards.findIndex(card => card.id === cardId);
+      if (index < 0) throw new Error('Tarjeta no encontrada');
       setInitialStudyIndex(index);
-
-      // Keep data.module as the stable identity for review marks.
       setActiveModule((module.level === 'A2' || module.useCatalogTitle) ? { ...data, displayTitle: module.title } : data);
       setCurrentView(mode);
-      if (cardId !== undefined) window.scrollTo(0, 0);
+      setLoadState(null);
+      if (!direct) window.scrollTo(0, 0);
     } catch (error) {
-      if (cardId !== undefined) throw error;
-      console.error("Error cargando el módulo:", error);
+      if (controller.signal.aborted || pending.current !== controller) return;
+      if (!direct) throw error;
+      setLoadState({ module, mode, error: loadErrorMessage('el mazo', error) });
+    } finally {
+      signal?.removeEventListener('abort', abort);
+      if (pending.current === controller) pending.current = null;
     }
   };
 
@@ -88,7 +112,7 @@ function App() {
             className="pill-btn header-language"
             aria-label="Idioma objetivo"
             value={targetLang}
-            onChange={(e) => setTargetLang(e.target.value)}
+            onChange={(e) => { cancelLoad(); setTargetLang(e.target.value); }}
           >
             <option value="en">🇬🇧 Inglés</option>
             <option value="fr">🇫🇷 Francés</option>
@@ -115,11 +139,20 @@ function App() {
           </button>
         </div>
       </header>
+      <PwaStatus />
+      {!speechAvailable() && <p className="pwa-status">Pronunciación no disponible en este navegador.</p>}
 
       {currentView === 'home' && (
         <>
           <InstallControl />
-          <Home onSelectModule={handleSelectModule} targetLang={targetLang} />
+          {loadState && <section className="pwa-load" aria-label="Carga del mazo">
+            {loadState.loading ? <p role="status">Cargando {loadState.module.title}…</p> : <>
+              <p role="alert">{loadState.error}</p>
+              <button className="pill-btn" onClick={() => handleSelectModule(loadState.module, loadState.mode)}>Reintentar mazo</button>
+            </>}
+            <button className="pill-btn" onClick={cancelLoad}>Cancelar</button>
+          </section>}
+          <Home onSelectModule={handleSelectModule} targetLang={targetLang} onNavigationChange={cancelLoad} />
         </>
       )}
 
