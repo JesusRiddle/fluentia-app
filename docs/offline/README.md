@@ -18,7 +18,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 ## Seguimiento de fase 2
 - [x] 2.01 Preparación: compatibilidad confirmada, baseline corregido y aplicado, cero alertas altas/críticas; riesgo moderado candidato documentado.
 - [x] 2.02 Identidad PWA: manifiesto, iconos y metadatos validados en CI.
-- [ ] 2.03 Integración.
+- [ ] 2.03 Integración: configuración y prueba de build creadas; resolución y commit permanente de dependencias pendientes.
 - [ ] 2.04 Service Worker.
 - [ ] 2.05 Instalación.
 - [ ] 2.06 Conectividad.
@@ -27,7 +27,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 - [ ] 2.09 Auditoría.
 - [ ] 2.10 Cierre.
  
-Último trabajo: 2.02 aprobada por CI. Próxima acción: integrar Vite/Workbox en 2.03, validar dependencias y artefactos sin registrar SW todavía. No hacer merge ni avanzar de fase sin autorización.
+Último trabajo: 2.02 cerrada; integración 2.03 preparada en rama. Próxima acción: comprobar CI 50241549162, incorporar package.json y package-lock.json exactos del artefacto validado de forma conjunta, comprobar npm ci/lint/build/audit en rama y cerrar 2.03. Hasta entonces el checkout de rama requiere resolver dependencias PWA antes de build; no publicar ni hacer merge.
 
 ## Prompt para retomar en un chat nuevo
 
@@ -83,3 +83,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 
 ### Cierre 2.02
 - CI https://github.com/JesusRiddle/fluentia-app/actions/runs/50241033286: success; npm ci, lint, build, validación de identidad compilada y auditoría aprobados. Instalación física sigue pendiente para 2.10. Siguiente etapa 2.03.
+
+### Integración 2.03 — en curso
+- Commit c0d4ff77c1e866b55041d2fb16fd59f9fe8dc0b4: VitePWA injectManifest, manifest:false, injectRegister:false, scope por base existente; SW mínimo de checkpoint sin caché ni listeners, override ESLint y verificador del build (shell presente, índices/mazos excluidos, sin registro automático ni manifiesto duplicado).
+- CI https://github.com/JesusRiddle/fluentia-app/actions/runs/50241549162 resuelve vite-plugin-pwa 2.0.0 y workbox-build/window 7.4.1 en runner aislado, valida y guarda ambos archivos npm. No instalar módulos workbox-precaching/routing hasta utilizarlos en 2.04. Pendiente confirmar ejecución y aplicar manifiesto/lockfile atómicamente; reevaluar auditoría residual y retirar workflow temporal al cierre. No afirmar build de checkout limpio hasta incorporar dependencias.
