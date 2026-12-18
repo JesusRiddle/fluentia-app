@@ -1,6 +1,6 @@
 # Fase 2 — Plan técnico PWA
 
-Estado: 2.01–2.08 cerradas; 2.09 en validación. Ver [seguimiento](README.md).
+Estado: 2.01–2.09 cerradas en su alcance automatizado; 2.10 pendiente de prueba física. Ver [seguimiento](README.md).
 
 ## Objetivo y límites
 Instalación en Chrome Android, shell offline, actualizaciones controladas, conectividad y errores claros. Conservar React/Vite, GitHub Pages, UI, 112 mazos, catálogo, claves de preferencias y lógica de aprendizaje. F3 descarga completa de contenido e índices; F4 voz offline; F5 manos libres; F6 pedagogía; F7 auditoría integral. No afirmar que todo funciona offline en F2.
@@ -25,7 +25,7 @@ Política implementada y validada en 2.07: activación natural al cerrar todos l
 - Mantener tema, accesibilidad, responsive, foco y anuncios de estado; evitar saturar header. No introducir pantallas nuevas innecesarias.
 
 ## Archivos y pruebas
-vite.config.js, package.json/lock, index.html, eslint.config.js, public/manifest.webmanifest e iconos, src/sw.js, src/pwa/{install,register}.js, componentes InstallControl/PwaStatus/UpdateNotice, App/Home/CardSearch, guardas browserSafety/loadError, CSS existente. Verificadores scripts/verify-pwa-* (identidad Python, build Node y suites Chromium). CI permanente consolidada en ci.yml; aprobada en CI 50246671892. No modificar JSON editorial ni despliegue sin autorización.
+vite.config.js, package.json/lock, index.html, eslint.config.js, public/manifest.webmanifest e iconos, src/sw.js, src/pwa/{install,register}.js, componentes InstallControl/PwaStatus/UpdateNotice, App/Home/CardSearch, guardas browserSafety/loadError, CSS existente. Verificadores scripts/verify-pwa-* (identidad Python, build Node y suites Chromium). CI permanente en ci.yml, nueve suites Chromium, CI final 50249198486 aprobada. No modificar JSON editorial ni despliegue sin autorización.
 
 ## Etapas secuenciales
 | ID | Entregable | Criterio de salida |
@@ -41,7 +41,7 @@ vite.config.js, package.json/lock, index.html, eslint.config.js, public/manifest
 | 2.09 | Auditoría | seguridad, rendimiento, accesibilidad, regresiones, código compacto |
 | 2.10 | Cierre | docs, PR sin merge y validación Android real |
 
-## Matriz de aceptación (31 criterios; evidencia acumulada durante 2.09)
+## Matriz de aceptación (31 criterios; 28 aprobados en CI, 3 manuales pendientes)
 Automatizar lo reproducible con Playwright como devDependency; separar comprobaciones manuales. Usar producción compilada, origen limpio y subruta /fluentia-app/; simulación offline más reapertura real. No declarar instalación física por emulación.
 
 ### Instalación (5)
@@ -69,13 +69,13 @@ Automatizar lo reproducible con Playwright como devDependency; separar comprobac
 - [x] Preferencias y repasos conservados (CI 2.07).
 
 ### Regresiones (8)
-- [ ] Cinco idiomas probados en saludos (CI 50247788927); caso de idioma no disponible simulado pendiente CI; todos los mazos disponibles tienen alemán en primera tarjeta.
+- [x] Cinco idiomas en saludos e idioma ausente simulado, recuperación al cambiar idioma (CI 50247788927 y 50249198486).
 - [x] Flashcards: navegación, teclado, marcas y TTS simulado (CI 50247788927).
 - [x] Práctica: pista, respuesta y avance (CI 50247788927).
-- [ ] Buscador global (carga/reintento probados; regresión completa pendiente).
+- [x] Buscador global: reintento, apertura exacta y retorno a consulta (CI 50249198486).
 - [ ] Pronunciación física online (API simulada aprobada; verificar en 2.10).
 - [x] Tema claro/oscuro y persistencia (CI 50247788927).
-- [ ] Temporizador (activo durante actualización probado; alarma y controles pendientes).
+- [x] Temporizador: controles, plazo, vencimiento/fin de alarma y vibración simulada (CI 50247788927 y 50249198486); física pendiente.
 - [x] Móvil/escritorio: inicio sin overflow a 320/390/1280 px (CI 50247788927); revisión física pendiente.
 
 ### Seguridad y almacenamiento (5)
@@ -88,13 +88,15 @@ Automatizar lo reproducible con Playwright como devDependency; separar comprobac
 ## Calidad y cierre
 npm ci, lint, build y pruebas deben pasar; CI ampliada. Verificar artefacto real: scope, referencias, tamaños, hashes y exclusiones. Código compacto, sin redundancias, sin errores normales de consola, accesible, sin nuevas vulnerabilidades altas/críticas sin resolver. Validación física en Android (modo avión, cierre y reapertura) mediante entorno HTTPS de pruebas aislado o instalación local segura, sin publicar main ni permitir un SW experimental con el mismo scope de producción. Es obligatoria para cierre definitivo; si no se dispone de dispositivo, marcar pendiente y no dar fase por cerrada. La reproducción con pantalla bloqueada se investiga después; no prometerla. PR sin merge automático. No implementar F3+ en este PR.
 
-## Pendientes para 2.09 y 2.10
-- Recuperación de caché y cuota aprobadas; timeout de instalación y suspensión requieren validación adicional. No borrar datos ni cachés ajenas.
-- Regresiones de cinco idiomas, flashcards, práctica, búsqueda, TTS online, tema, temporizador y responsive. Verificar carreras adicionales (paginación, cambio de idioma, clientes nuevos/suspendidos) y exclusión de JSON del fallback HTML.
-- Seguridad: reevaluar advisories de build, licencias y dependencias; medir tamaño de shell y rendimiento, accesibilidad de foco/estados, mantener código compacto y CI reproducible.
-- Android físico en origen HTTPS aislado: instalación, standalone, modo avión, cierre/reapertura. No desplegar a producción para probar ni dar por cerrada la fase sin esa prueba.
-- Evidencias, commits, pasos de cierre de 2.08 y prompt de reanudación: [seguimiento](README.md).
+## 2.10 — Protocolo de cierre físico
 
-2.09: integridad SHA-256 por recurso y reparación explícita del shell, sin activación forzada. Prueba expulsión/corrupción aprobada en CI 50247267086. Suite de aprendizaje y rechazo de reparación incompatible aprobados en CI 50247788927. Cuota real, limpieza de hashes, presupuesto e integridad aprobados en CI 50248191670. Suite final de alemán parcial, buscador, foco y alarma añadida; pendiente CI. Actions actualizadas por SHA; despliegue intacto.
+- Preparar build del HEAD aprobado, origen HTTPS aislado o scope exclusivo de pruebas. No publicar en producción ni reutilizar SW de main. Registrar commit y navegador/dispositivo. Acordar método de acceso antes de desplegar un entorno de pruebas.
+- Instalar en Chrome Android; comprobar icono y standalone. Esperar shell verificado. Activar modo avión y desactivar Wi-Fi; recargar, cerrar completamente y reabrir. Navegar catálogo; abrir un mazo/índice no descargado y comprobar error claro. Reconectar y reintentar.
+- Comprobar pronunciación online real y alarma/vibración físicas; foco, legibilidad, controles, accesibilidad básica y comportamiento al suspender/reanudar. No afirmar reproducción bloqueada (F5). Comprobar recuperación ante fallo/timeout de instalación si puede reproducirse, sin borrar datos ajenos.
+- Registrar resultados y limitaciones por criterio; completar tres casillas manuales solo con evidencia física. No considerar el resto de casos físicos cubiertos por las casillas CI. Si algo falla, corregir y repetir. Si no hay dispositivo o entorno aislado, dejar fase 2 abierta.
+- Preparar PR hacia main sin merge; verificar CI, diff y ausencia de cambios de contenido/despliegue. No iniciar F3 sin autorización y cierre de 2.10.
 
-CI 50248802943: prueba final falló antes de abrir navegador por inexistencia de mazo disponible sin alemán en primera tarjeta. Fixture de red aislada sustituye esa premisa; pendiente CI.
+## Riesgos residuales
+- Cuatro moderadas de build, reevaluadas en CI 50249198486; sin altas/críticas ni producción. Mantener actualización compatible y revisar metadatos de licencias, no aplicar --force. No se ha realizado auditoría legal de licencias ni WCAG completa.
+- Casos adicionales de carrera (paginación, cambios de idioma, clientes suspendidos), timeout de instalación, almacenamiento real y suspensión Android. Pruebas de dos builds y cuota CDP no equivalen a todas las condiciones del teléfono.
+- Evidencias y prompt: [seguimiento](README.md). F3 debe inventariar y versionar contenido; F4 voz local, F5 manos libres y bloqueo, F6 pedagogía, F7 auditoría integral.

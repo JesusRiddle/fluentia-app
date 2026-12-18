@@ -6,7 +6,7 @@ Practica vocabulario y expresiones desde el español con tarjetas y ejercicios. 
 
 ## Cómo usarla
 
-1. Elige un idioma: inglés, francés, italiano, portugués o alemán. El alemán se incorpora por módulo, así que todavía no está disponible en todos los temas.
+1. Elige un idioma: inglés, francés, italiano, portugués o alemán. La disponibilidad de idiomas depende del contenido de cada módulo.
 2. Usa **Buscar tema** para encontrar un mazo o **Buscar palabras y frases** para encontrar tarjetas en todos los mazos. Prueba con «coladera baño» y abre la tarjeta que te interese.
 3. En **Flashcards**, voltea las tarjetas, escucha la pronunciación y marca las que quieras repasar. En los módulos que ya incluyen ejemplos, puedes leer y escuchar la frase en el reverso y ver su traducción al español.
 4. En **Práctica**, escucha la palabra o expresión y elige su equivalente en español.
@@ -26,7 +26,7 @@ Abre la URL que indique Vite. Antes de abrir un PR, ejecuta `npm run lint` y `np
 
 ## Evolución offline (rama feature/offline-learning)
 
-Consulta el [seguimiento técnico y prompt de reanudación](docs/offline/README.md), la [auditoría](docs/offline/phase-01-audit.md) y el [plan PWA](docs/offline/phase-02-pwa-plan.md). Esta rama es experimental: no representa la versión publicada. Para comprobar el Service Worker, usa `npm run build` y `npm run preview` en un origen local; `npm run dev` no lo registra. Ejecuta `node scripts/verify-pwa-build.mjs` tras compilar. Las pruebas de navegador se ejecutan en CI; Playwright 1.66.1 está fijado en el lockfile. La CI permanente usa npm ci, verificadores de identidad/build y seis suites de Chromium. La CI consolidada está aprobada; consulta el seguimiento para el estado de la auditoría 2.09. No se certifica todavía el contenido educativo ni el audio offline.
+Consulta el [seguimiento técnico y prompt de reanudación](docs/offline/README.md), la [auditoría](docs/offline/phase-01-audit.md) y el [plan PWA](docs/offline/phase-02-pwa-plan.md). Esta rama es experimental: no representa la versión publicada. Para comprobar el Service Worker, usa `npm run build` y `npm run preview` en un origen local; `npm run dev` no lo registra. Ejecuta `node scripts/verify-pwa-build.mjs` tras compilar. Las pruebas de navegador se ejecutan en CI; Playwright 1.66.1 está fijado en el lockfile. La CI permanente usa npm ci, verificadores de identidad/build y nueve suites de Chromium. La auditoría automatizada 2.09 está aprobada; la instalación y validación física Android (2.10) siguen pendientes. Consulta el seguimiento para reanudar. No se certifica todavía el contenido educativo ni el audio offline.
 
 ## Editar contenido
 
