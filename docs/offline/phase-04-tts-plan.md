@@ -1,6 +1,6 @@
 # Fase 4 — Motor TTS y voces locales
 
-Estado: 4.01 cerrada por revisión estática; 4.02–4.07 implementadas, validación acumulativa pendiente; 4.08 siguiente. Pruebas acumulativas diferidas al cierre. Baseline F3 d8686de6ff0fe86c3a6cff7b7fc43ee8f249c338, CI push 50358958936 y PR 50358967745 exitosas. F2/F3 Android físico diferido; no merge ni publicación.
+Estado: 4.01–4.07 implementadas; 4.08 suites base aprobadas en 141925f, cobertura adicional pendiente de CI; 4.09 protocolo y cierre documental preparados. Android físico diferido; no merge ni publicación.
 
 ## Etapas y aceptación
 
@@ -83,3 +83,15 @@ Prueba unitaria del motor 3403d37, mock Chromium con voces explícitas e1d880d y
 ## Auditoría intermedia 4.01–4.07 durante 4.08
 
 HEAD revisado 9b68037. CI anterior 50367200772: unidad TTS aprobada, lint falló por refs durante render; propietarios corregidos con estado estable (5642323, 9b68037). Revisión estática del motor y modos: retención de utterance nativa, guardia de inicio cancelado y prioridad de API ausente (6334b0f); restablecimiento de preferencia sin voces y simplificación de diagnóstico (e325242). Contrato F1–F3 preservado por alcance de cambios; no implica regresiones aprobadas. Pendiente CI del nuevo HEAD, cobertura timeout y diagnóstico visual, riesgos residuales F3. No avanzar 4.09 hasta validar.
+
+## Cierre candidato 4.08–4.09
+
+CI push 50368581385 y PR 50368591628 exitosas en 141925f (unidad, lint, build, auditoría de dependencias y 13 suites Chromium). Timeout virtual añadido en aa98c45; diagnóstico de selección/reset añadido a regresión Chromium. Los dos riesgos focalizados F3 siguen sin evidencia específica; conservar como deuda explícita, no como pruebas aprobadas. Cierre técnico condicionado a CI verde del HEAD final.
+
+### Protocolo Android físico (diferido)
+
+1. Registrar modelo, Android, navegador, versión instalada y motor de voz. Descargar contenido y voces desde ajustes del sistema con conexión.
+2. Activar modo avión, desactivar Wi-Fi y reabrir PWA. Confirmar shell y contenido disponibles por separado.
+3. Para en-US, fr-FR, it-IT, pt-BR y de-DE: elegir voz local, reproducir palabra y ejemplo, repetir en práctica; comprobar sonido audible, pausa, reanudación, cancelación y navegación. Para es-MX comprobar voz del sistema offline y detección/selección en Fluentia; no existe todavía reproducción educativa española en UI.
+4. Retirar una voz o elegir idioma sin voz local; comprobar diagnóstico y alternativa escrita, sin fallback remoto. Restaurar voz y reintentar por gesto.
+5. Registrar aprobado/fallido/no probado por idioma, modo y dispositivo. No inferir audio físico de localService o Chromium. Bloqueo de pantalla, llamadas y Bluetooth pertenecen a F5.
