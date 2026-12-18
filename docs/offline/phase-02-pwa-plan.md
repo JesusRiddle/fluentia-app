@@ -1,6 +1,6 @@
 # Fase 2 — Plan técnico PWA
 
-Estado: 2.01–2.09 cerradas en su alcance automatizado; 2.10 en preparación, PR #56 borrador y prueba física pendiente. Ver [seguimiento](README.md).
+Estado: 2.01–2.09 cerradas en su alcance automatizado; 2.10 con protocolo listo, PR #56 borrador y prueba física diferida por decisión del usuario. F3 autorizada sin cerrar 2.10; ver [plan F3](phase-03-content-plan.md). Ver [seguimiento](README.md).
 
 ## Objetivo y límites
 Instalación en Chrome Android, shell offline, actualizaciones controladas, conectividad y errores claros. Conservar React/Vite, GitHub Pages, UI, 112 mazos, catálogo, claves de preferencias y lógica de aprendizaje. F3 descarga completa de contenido e índices; F4 voz offline; F5 manos libres; F6 pedagogía; F7 auditoría integral. No afirmar que todo funciona offline en F2.
@@ -86,7 +86,7 @@ Automatizar lo reproducible con Playwright como devDependency; separar comprobac
 - [x] Recursos no disponibles: HTTP 503, offline, instalación fallida y reparación incompatible (CI 2.06–2.09).
 
 ## Calidad y cierre
-npm ci, lint, build y pruebas deben pasar; CI ampliada. Verificar artefacto real: scope, referencias, tamaños, hashes y exclusiones. Código compacto, sin redundancias, sin errores normales de consola, accesible, sin nuevas vulnerabilidades altas/críticas sin resolver. Validación física en Android (modo avión, cierre y reapertura) mediante entorno HTTPS de pruebas aislado o instalación local segura, sin publicar main ni permitir un SW experimental con el mismo scope de producción. Es obligatoria para cierre definitivo; si no se dispone de dispositivo, marcar pendiente y no dar fase por cerrada. La reproducción con pantalla bloqueada se investiga después; no prometerla. PR sin merge automático. No implementar F3+ en este PR.
+npm ci, lint, build y pruebas deben pasar; CI ampliada. Verificar artefacto real: scope, referencias, tamaños, hashes y exclusiones. Código compacto, sin redundancias, sin errores normales de consola, accesible, sin nuevas vulnerabilidades altas/críticas sin resolver. Validación física en Android (modo avión, cierre y reapertura) mediante entorno HTTPS de pruebas aislado o instalación local segura, sin publicar main ni permitir un SW experimental con el mismo scope de producción. Es obligatoria para cierre definitivo; si no se dispone de dispositivo, marcar pendiente y no dar fase por cerrada. La reproducción con pantalla bloqueada se investiga después; no prometerla. PR #56 acumulativo en borrador, sin merge automático. F3 autorizada como siguiente bloque separado de trabajo; conservar baseline F2 para la validación física.
 
 ## 2.10 — Protocolo de cierre físico
 
@@ -96,7 +96,7 @@ Guía ejecutable y registro: [validación física Android](phase-02-android-vali
 - Instalar en Chrome Android; comprobar icono y standalone. Esperar shell verificado. Activar modo avión y desactivar Wi-Fi; recargar, cerrar completamente y reabrir. Navegar catálogo; abrir un mazo/índice no descargado y comprobar error claro. Reconectar y reintentar.
 - Comprobar pronunciación online real y alarma/vibración físicas; foco, legibilidad, controles, accesibilidad básica y comportamiento al suspender/reanudar. No afirmar reproducción bloqueada (F5). Comprobar recuperación ante fallo/timeout de instalación si puede reproducirse, sin borrar datos ajenos.
 - Registrar resultados y limitaciones por criterio; completar tres casillas manuales solo con evidencia física. No considerar el resto de casos físicos cubiertos por las casillas CI. Si algo falla, corregir y repetir. Si no hay dispositivo o entorno aislado, dejar fase 2 abierta.
-- Preparar PR hacia main sin merge; verificar CI, diff y ausencia de cambios de contenido/despliegue. No iniciar F3 sin autorización y cierre de 2.10.
+- Preparar PR hacia main sin merge; verificar CI, diff y ausencia de cambios de contenido/despliegue. Por decisión del usuario del 18/12/2026, F3 puede avanzar con 2.10 pendiente; no cerrar F2, integrar ni publicar sin evidencia física y autorización.
 
 ## Riesgos residuales
 - Cuatro moderadas de build, reevaluadas en CI 50249198486; sin altas/críticas ni producción. Mantener actualización compatible y revisar metadatos de licencias, no aplicar --force. No se ha realizado auditoría legal de licencias ni WCAG completa.

@@ -9,8 +9,8 @@ Rama de trabajo: `feature/offline-learning`. Base de producción `main`: 5a80927
 | Fase | Estado | Alcance |
 |---|---|---|
 | 1 | Completada y reauditable | [Auditoría técnica](phase-01-audit.md) |
-| 2 | 9/10 etapas cerradas; 2.10 pendiente de validación física | [Plan PWA y matriz de aceptación](phase-02-pwa-plan.md) |
-| 3 | Pendiente | Descarga completa, inventario, versiones, integridad y cuota |
+| 2 | 9/10 etapas cerradas (90%); 2.10 diferida, pendiente de validación física | [Plan PWA y matriz de aceptación](phase-02-pwa-plan.md) |
+| 3 | Autorizada; plan listo, 3.01 pendiente | [Descarga completa y aprendizaje offline](phase-03-content-plan.md) |
 | 4 | Pendiente | Motor TTS común, voces locales verificadas y errores |
 | 5 | Pendiente | Manos libres, duración, pausas, bloqueo y alternativas |
 | 6 | Pendiente | Recuperación activa, repetición espaciada y progreso |
@@ -29,19 +29,18 @@ Rama de trabajo: `feature/offline-learning`. Base de producción `main`: 5a80927
 | 2.07 Actualizaciones | Aprobada | [CI](https://github.com/JesusRiddle/fluentia-app/actions/runs/50244842668), a3bebfd |
 | 2.08 Automatización | Aprobada | [CI candidata](https://github.com/JesusRiddle/fluentia-app/actions/runs/50245562925), 840bca8; [aplicación](https://github.com/JesusRiddle/fluentia-app/actions/runs/50246178328), 0f03759; [CI definitiva](https://github.com/JesusRiddle/fluentia-app/actions/runs/50246671892), b9963da |
 | 2.09 Auditoría | Aprobada en CI | [Integridad y reparación](https://github.com/JesusRiddle/fluentia-app/actions/runs/50247267086), [aprendizaje](https://github.com/JesusRiddle/fluentia-app/actions/runs/50247788927), [cuota y seguridad](https://github.com/JesusRiddle/fluentia-app/actions/runs/50248191670), [CI final](https://github.com/JesusRiddle/fluentia-app/actions/runs/50249198486), 7de3cbb |
-| 2.10 Cierre | En preparación; prueba física pendiente | [PR #56 en borrador](https://github.com/JesusRiddle/fluentia-app/pull/56), [protocolo Android](phase-02-android-validation.md) |
+| 2.10 Cierre | Protocolo listo; prueba física diferida por el usuario | [PR #56 en borrador](https://github.com/JesusRiddle/fluentia-app/pull/56), [protocolo Android](phase-02-android-validation.md) |
 
 ## Reanudar: siguiente acción exacta
 
-1. **2.09 cerrada en su alcance automatizado:** CI 50249198486 exitosa, commit 7de3cbb1211ab9a4a01ffd00b3c3d916c1e0eb3c. Nueve suites Chromium, identidad/build, npm ci, lint, auditorías y archivos npm intactos. Matriz: 28/31 criterios automatizados aprobados; tres manuales pendientes. No equivale a auditoría WCAG completa ni certificación física.
-2. **2.10 en preparación:** PR #56 abierto como borrador, sin merge. Método preferente local mediante adb reverse y Chrome localhost, sin publicar ni modificar deploy.yml. Seguir [protocolo Android](phase-02-android-validation.md). Verificar CI del HEAD y registrar SHA.
-3. Ejecutar P01–P10 en dispositivo físico y registrar resultados. Modo avión y Wi-Fi apagado no bastan mientras USB reverse permanezca conectado: desconectar USB para la prueba offline. Si Chrome no ofrece instalación nativa en localhost, acordar origen HTTPS aislado antes de publicar.
-4. Actualizar matriz y PR solo con evidencia física, comprobar CI y diff; mantener fase 2 abierta hasta completar. No merge ni F3 sin autorización.
-5. Después del cierre de 2.10, preparar plan de fase 3 (no implementación hasta autorización): inventario exacto, integridad/versionado de datos, descarga atómica, cuota, expulsión, recuperación, consistencia con shell y cobertura de traducciones. F4/F5/F6/F7 se mantienen separadas.
+1. Fase 2: 2.01–2.09 aprobadas; 28/31 criterios de matriz, nueve suites Chromium. Baseline de F2 ab7ba634dcaa60fb1dc16b687527ed35d4f1c821: [CI push 50249892851](https://github.com/JesusRiddle/fluentia-app/actions/runs/50249892851) y [CI PR 50249902592](https://github.com/JesusRiddle/fluentia-app/actions/runs/50249902592) exitosas. Comparación previa a F3: 49 commits adelante, 0 detrás, sin cambios de contenido, catálogo ni despliegue.
+2. El 18/12/2026 el usuario autorizó continuar sin descargar/instalar por ahora. **2.10 queda diferida, no aprobada:** mantener [protocolo Android](phase-02-android-validation.md), PR #56 acumulativo en borrador y bloqueo de integración/publicación. Validar físicamente F2 en baseline fijada o repetir casos equivalentes en versión acumulada, sin perder P06 (mazo no descargado).
+3. **Siguiente: 3.01 — inventario y contrato**, según [plan F3](phase-03-content-plan.md). Inspeccionar HEAD y CI, build real, cobertura y arquitectura; resolver discrepancias y actualizar plan antes de implementar motor. F3 autorizada; ninguna etapa F3 aprobada todavía. Completar una etapa por vez con evidencia.
+4. Mantener F4–F7 separadas. No merge, despliegue ni inicio de F4 sin autorización. Pruebas físicas acumulativas al disponer de dispositivo; no marcar éxito por emulación.
 
 ## Prompt para retomar en un chat nuevo
 
-> Retomemos la evolución offline de Fluentia en https://github.com/JesusRiddle/fluentia-app, rama feature/offline-learning. Lee README.md, docs/offline/README.md, docs/offline/phase-01-audit.md y docs/offline/phase-02-pwa-plan.md en esa rama. Verifica el HEAD, GitHub Actions y los pendientes reales. Continúa desde «Reanudar: siguiente acción exacta» del seguimiento y solo cierra etapas con evidencia. Conserva arquitectura, identidad visual, código compacto, pruebas y documentación sincronizada. Corrige fallos antes de avanzar; no hagas merge, despliegue ni avances de fase sin autorización. No modifiques contenido educativo sin autorización separada. Responde en español con resumen breve, evidencia, bloqueos y siguiente acción.
+> Retomemos Fluentia en https://github.com/JesusRiddle/fluentia-app, rama feature/offline-learning, PR #56 en borrador. Lee README.md, docs/offline/README.md, phase-01-audit.md, phase-02-pwa-plan.md, phase-02-android-validation.md y phase-03-content-plan.md (los archivos phase-* están en docs/offline/). Verifica HEAD, diff con main y GitHub Actions. F2 tiene 2.01–2.09 aprobadas; 2.10 Android físico está diferida por mi decisión, no aprobada. Autorizo iniciar F3: ejecuta 3.01 (inventario y contrato) y actualiza las guías con resultados, evidencia, riesgos y siguiente etapa. Mantén las pruebas existentes, arquitectura, identidad visual, código compacto y UX accesible; corrige fallos antes de avanzar. No modifiques contenido educativo, no inicies F4, no hagas merge ni despliegue sin autorización. No declares pruebas físicas ejecutadas sin evidencia. Responde en español, breve y con luz verde solo cuando corresponda.
 
 ## Decisiones y límites vigentes
 

@@ -1,6 +1,6 @@
 # Fase 1 — Auditoría técnica
 
-Estado: completada y reauditable; actualización al cierre automatizado de 2.09. Estado operativo y evidencias en [seguimiento](README.md). No certifica todo el producto offline.
+Estado: completada y reauditable; actualización al cierre automatizado de 2.09 y preparación de [F3](phase-03-content-plan.md). La prueba física 2.10 se difiere por decisión del usuario; sigue siendo requisito de cierre definitivo e integración. Estado operativo y evidencias en [seguimiento](README.md). No certifica todo el producto offline.
 
 ## Inventario de referencia
 
@@ -30,6 +30,6 @@ Estado: completada y reauditable; actualización al cierre automatizado de 2.09.
 
 - No reescribir. Separar shell, contenido, voz y preferencias. Conservar claves de localStorage/sessionStorage y cachés de otros proyectos. No prometer permanencia ante expulsión.
 - Activación natural al cerrar clientes; sin skipWaiting ni recarga programática. SHA-256 permite reparar solo bytes de la versión activa. La prueba de dos builds no reproduce suspensión real ni toda carrera entre clientes. Timeout de instalación y recuperación bajo Android se revisan en 2.10.
-- F3: descargar los mazos multilingües una vez; incluir índices con hash y mazos sin hash coherentes con catálogo. Verificar inventario e integridad antes de marcar completo; preservar versión anterior hasta commit de metadatos. Medir coexistencia temporal, cuota, recursos externos (image_url) y cobertura real por idioma. Evitar caché de errores y mezclar versiones.
+- F3 (ver [plan y etapas](phase-03-content-plan.md)): descargar los mazos multilingües una vez; incluir índices con hash y mazos sin hash coherentes con catálogo. Verificar inventario e integridad antes de marcar completo; preservar versión anterior hasta commit de metadatos. Medir coexistencia temporal, cuota, recursos externos (image_url) y cobertura real por idioma. Evitar caché de errores y mezclar versiones.
 - F4: localService es indicio, comprobar síntesis offline real de español y cinco idiomas objetivo. F5: bloqueo, suspensión, llamadas, Bluetooth, retorno y alternativa pantalla encendida. F6: progreso pedagógico, no confundir marcas con repetición espaciada.
 - F2 no certifica audio ni mazos offline. CI 2.09 valida comportamiento automatizado; instalación, standalone y pronunciación física requieren usuario/dispositivo en 2.10. Evidencias y punto de reanudación en [seguimiento](README.md).

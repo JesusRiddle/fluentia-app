@@ -1,6 +1,6 @@
 # 2.10 — Validación física Android
 
-Estado: pendiente de ejecución en dispositivo. [PR #56](https://github.com/JesusRiddle/fluentia-app/pull/56) en borrador; no merge ni publicación.
+Estado: pendiente de ejecución en dispositivo, diferida por decisión del usuario el 18/12/2026; F3 autorizada sin dar por aprobada 2.10. [PR #56](https://github.com/JesusRiddle/fluentia-app/pull/56) en borrador; no merge ni publicación.
 
 ## Entorno local aislado (preferente)
 
@@ -11,6 +11,7 @@ En computadora, clonar en una carpeta nueva para no alterar trabajo existente:
 ```bash
 git clone --branch feature/offline-learning https://github.com/JesusRiddle/fluentia-app.git fluentia-pwa-test
 cd fluentia-pwa-test
+git checkout --detach ab7ba634dcaa60fb1dc16b687527ed35d4f1c821
 git rev-parse HEAD
 npm ci
 npm run lint
@@ -19,7 +20,7 @@ node scripts/verify-pwa-build.mjs
 npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-Anotar SHA y confirmar CI aprobada para el código correspondiente antes de probar. Mantener el servidor en ejecución. En el Samsung, habilitar opciones de desarrollador y depuración USB temporalmente. Conectar al equipo propio y autorizar su huella RSA. En otra terminal:
+La baseline F2 fijada tiene [CI aprobada](https://github.com/JesusRiddle/fluentia-app/actions/runs/50249902592). Así P06 sigue comprobando ausencia de descarga aunque F3 ya avance en la rama. Si se utiliza un build acumulativo, adaptar P03/P06 al estado sin paquete descargado y probar también el paquete completo según el plan F3. Anotar SHA y confirmar CI aprobada para el código correspondiente antes de probar. Mantener el servidor en ejecución. En el Samsung, habilitar opciones de desarrollador y depuración USB temporalmente. Conectar al equipo propio y autorizar su huella RSA. En otra terminal:
 
 ```bash
 adb devices
@@ -60,4 +61,4 @@ No probar el bloqueo como garantía de voz offline: F4/F5 lo estudian. Si se qui
 
 Desinstalar solo la app de prueba si se desea, quitar el mapeo con `adb reverse --remove tcp:4173`, detener preview y deshabilitar depuración USB/revocar autorización si ya no se usa. No borrar datos de Fluentia publicada.
 
-Tras evidencia física, actualizar matriz y seguimiento, revisar PR/CI y cerrar 2.10 únicamente si cumple. F3 requiere autorización separada.
+Tras evidencia física, actualizar matriz y seguimiento, revisar PR/CI y cerrar 2.10 únicamente si cumple. F3 ya autorizada; ampliar protocolo en 3.09 y validar acumulativamente sin dar por cumplida ninguna comprobación física. No integrar ni publicar sin evidencia y autorización.
