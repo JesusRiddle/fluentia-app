@@ -100,6 +100,9 @@ try {
   await page.getByLabel('Pausa entre tarjetas (segundos)').fill('0')
   const beforeHandsFree = await page.evaluate(() => window.spoken.length)
   await page.getByRole('button', { name: 'Iniciar', exact: true }).click()
+  // F6: even with both pauses set to zero, the same deck repeats until the deadline.
+  await page.getByRole('status').filter({ hasText: /Ronda 2\b/ }).waitFor()
+  await page.getByRole('button', { name: 'Detener', exact: true }).click()
   await page.getByRole('status').filter({ hasText: 'Sesión terminada' }).waitFor()
   const played = await page.evaluate(count => window.spoken.slice(count), beforeHandsFree)
   assert.deepEqual(played.slice(0, 2).map(item => item.lang), ['es-MX', 'de-DE'])

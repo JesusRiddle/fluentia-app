@@ -100,6 +100,8 @@ export function readProgress(moduleId, targetLang) {
 const sessionKey = value => isId(value?.moduleId) && isLanguage(value.targetLang) && value.mode === 'hands-free'
   ? [value.moduleId, value.targetLang, value.mode] : null
 const inRange = (value, min, max) => Number.isFinite(value) && value >= min && value <= max
+const validCardIds = (ids, next) => Array.isArray(ids) && ids.length > 0 &&
+  ids.every(isId) && new Set(ids).size === ids.length && ids.includes(next)
 
 function validCheckpoint(value) {
   const settings = value?.settings
@@ -108,14 +110,17 @@ function validCheckpoint(value) {
     inRange(settings.betweenSeconds, 0, 60) && typeof settings.includeExamples === 'boolean' &&
     isTime(value.updatedAt) && isTime(value.deadline) && value.deadline > value.updatedAt &&
     value.deadline - value.updatedAt <= Math.ceil(settings.minutes * 60000) &&
-    Number.isSafeInteger(value.round) && value.round >= 1 && isId(value.nextCardId))
+    Number.isSafeInteger(value.round) && value.round >= 1 && isId(value.nextCardId) &&
+    (settings.range === undefined || isId(settings.range)) &&
+    (value.cardIds === undefined || validCardIds(value.cardIds, value.nextCardId)))
 }
 
 function cleanCheckpoint(value) {
   const { moduleId, targetLang, mode, sessionId, kind, deadline, round, nextCardId, updatedAt } = value
-  const { minutes, recallSeconds, betweenSeconds, includeExamples } = value.settings
+  const { minutes, recallSeconds, betweenSeconds, includeExamples, range = 'all' } = value.settings
   return { moduleId, targetLang, mode, sessionId, kind, deadline, round, nextCardId, updatedAt,
-    settings: { minutes, recallSeconds, betweenSeconds, includeExamples } }
+    settings: { minutes, recallSeconds, betweenSeconds, includeExamples, range },
+    ...(value.cardIds ? { cardIds: [...value.cardIds] } : {}) }
 }
 
 export function readCheckpoint(scope, now = Date.now()) {
@@ -159,10 +164,32 @@ export function advanceCheckpoint(scope, sessionId, { round, nextCardId, updated
       if (!validCheckpoint(previous) || previous.sessionId !== sessionId) {
         done({ status: previous && !validCheckpoint(previous) ? 'corrupt' : 'superseded' }); return
       }
-      if (updatedAt <= previous.updatedAt || round < previous.round || updatedAt >= previous.deadline) {
+      if (updatedAt < previous.updatedAt || round < previous.round || updatedAt >= previous.deadline ||
+          (previous.cardIds && (!previous.cardIds.includes(nextCardId) ||
+            (round === previous.round && previous.cardIds.indexOf(nextCardId) < previous.cardIds.indexOf(previous.nextCardId))))) {
         done({ status: 'stale' }); return
       }
       const record = cleanCheckpoint({ ...previous, round, nextCardId, updatedAt })
+      store.put(record)
+      done({ status: 'saved', record })
+    })
+  })
+}
+
+// A recovered session claims the exact checkpoint it read, never a newer owner's state.
+export function claimCheckpoint(scope, expected, sessionId, now = Date.now()) {
+  const key = sessionKey(scope)
+  if (!key || !isId(expected?.sessionId) || !isTime(expected.updatedAt) || !isId(sessionId) || !isTime(now)) {
+    return Promise.resolve({ status: 'invalid' })
+  }
+  return transact('sessions', 'readwrite', (store, on, done) => {
+    on(store.get(key), previous => {
+      if (!validCheckpoint(previous) || previous.sessionId !== expected.sessionId ||
+          previous.updatedAt !== expected.updatedAt || previous.round !== expected.round ||
+          previous.nextCardId !== expected.nextCardId) { done({ status: 'superseded' }); return }
+      if (now >= previous.deadline) { done({ status: 'expired' }); return }
+      if (now < previous.updatedAt) { done({ status: 'stale' }); return }
+      const record = cleanCheckpoint({ ...previous, sessionId, updatedAt: now })
       store.put(record)
       done({ status: 'saved', record })
     })

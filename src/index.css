@@ -1212,3 +1212,6 @@ html, body {
 .learning-order .pill-btn { min-height: 44px; }
 .learning-order .pill-btn[aria-pressed="true"] { background: var(--primary); color: #fff; border-color: var(--primary); }
 .learning-order .pill-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+.hands-free-recovery { height: auto; min-height: 0; display: grid; gap: 8px; padding: 14px; text-align: left; }
+.hands-free-view select { max-width: 100%; min-height: 44px; }

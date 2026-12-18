@@ -185,7 +185,7 @@ function App() {
       )}
 
       {currentView === 'hands-free' && languageAvailable && (
-        <HandsFreeMode key={targetLang} cards={activeModule.cards} targetLang={targetLang}
+        <HandsFreeMode key={JSON.stringify([activeModule.moduleId, targetLang])} moduleData={activeModule} targetLang={targetLang}
           onBack={() => navigateTo('home')} onStudy={() => navigateTo('study')} />
       )}
 
