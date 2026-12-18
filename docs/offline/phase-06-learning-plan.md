@@ -1,6 +1,6 @@
 # Fase 6 — Recuperación activa, repetición espaciada y progreso
 
-Estado: 6.01–6.06 completadas (6/7; 86% de etapas; validación acumulativa pendiente). Baseline técnica: [F1–F5 aprobadas](README.md#evidencia-técnica-consolidada). Aplican las [reglas transversales](README.md#requisito-transversal-continuidad-web) y la [guía editorial](../../GUIA_EDITORIAL.md). Este plan contiene el contrato de 6.01 y el estado de implementación de F6; no implica validación física.
+Estado: 6.01–6.07 completadas (7/7; 100% técnico; Android físico diferido). Baseline técnica: [F1–F5 aprobadas](README.md#evidencia-técnica-consolidada). Aplican las [reglas transversales](README.md#requisito-transversal-continuidad-web) y la [guía editorial](../../GUIA_EDITORIAL.md). Este plan contiene el contrato de 6.01 y el estado de implementación de F6; no implica validación física.
 
 ## Objetivo
 
@@ -16,7 +16,7 @@ Que Fluentia ayude a recordar lo aprendido, vuelva a presentar lo que necesita r
 | 6.04 ✅ | Repetición espaciada: selección de pendientes y próxima revisión según algoritmo simple y determinista; priorizar palabras difíciles según evidencia, distinguir nuevas/aprendidas/pendientes sin categorías engañosas. |
 | 6.05 ✅ | Práctica: resolver distractores ambiguos sin alterar traducciones, manejar pocos candidatos y no contar aciertos asistidos como recuerdo independiente. Conservar funcionamiento textual e independencia de Manos libres. |
 | 6.06 ✅ | Presentación y navegación de progreso/repaso: métricas útiles, sesiones de vocabulario/repaso recuperables y continuación manos libres según contrato, feedback claro, UX compacta y compatible con los tres modos. |
-| 6.07 | Auditoría final y CI acumulativa F1–F6: unidad, integración, regresiones Chromium, lint/build, integridad, seguridad, actualización, persistencia y recuperación. Guías/PR sincronizados. |
+| 6.07 ✅ | Auditoría final y CI acumulativa F1–F6: unidad, integración, regresiones Chromium, lint/build, integridad, seguridad, actualización, persistencia y recuperación. Guías/PR sincronizados. |
 
 ## Invariantes y aceptación
 
@@ -112,11 +112,14 @@ Corrección CI de 6.04: los handlers de gesto usan el timestamp de sus eventos (
 - Recuperación explícita en dos pasos: reclamar la sesión y pulsar continuar (gesto de voz), con el plazo original; si vence o se reemplaza no se recupera. Si falla IDB, permitir estudio/continuación en memoria con advertencia. Detener/finalizar elimina solo el checkpoint propio cuando storage lo permite; regresar, cambiar de modo/idioma o cerrar cancela audio, conserva checkpoint hasta el plazo, no reanuda automáticamente. El estado de aprendizaje de Flashcards/Práctica permanece independiente.
 - Se actualiza la regresión del navegador de fin de primera ronda a repetición y detención explícita, sin ejecutar suites manualmente. En 6.07 añadir/verificar casos de deadline, mazos cortos, checkpoints, propietario, recuperación, cuota y selección; validación Android sigue diferida y audio con bloqueo no certificado.
 
-## Auditoría 6.07 (en curso)
+## Auditoría 6.07 — cierre técnico
 
-- CI de 6.06: lint, build, integridad, unidades TTS/manos libres y primeras regresiones Chromium aprobadas; la regresión de aprendizaje agotó el tiempo esperando la segunda ronda. No se declara resuelto hasta verificar el CI acumulativo.
+- CI de 6.06: lint, build, integridad, unidades TTS/manos libres y primeras regresiones Chromium aprobadas; la regresión de aprendizaje agotó el tiempo esperando la segunda ronda. Bloqueo resuelto en la regresión; no requirió cambiar el motor.
 - Se refuerza la regresión de ronda con pestaña visible, verificación de pausas y diagnóstico del estado/audio ante fallo; conserva el mazo real. El diagnóstico de bf551c0 confirmó ronda 17 y 3400 emisiones simuladas sin errores JS; el timeout se debía al selector de estado agregado. Se verifica ahora el párrafo de ronda directamente, sin reloj simulado en la regresión UI (reloj controlado en unidades). Se amplían unidades para mazo de una tarjeta, pausa positiva, deadline y restauración de ronda; pasan localmente junto con el modelo de intervalos, primeras evidencias, selección y ambigüedad.
-- Nueva regresión IndexedDB con módulos reales: concurrencia/duplicados, claves por idioma/dirección, corrupción aislada, checkpoint obsoleto/reclamación/expiración, denegación y separación de caché y datos. Pendiente de ejecución Chromium en CI.
+- Nueva regresión IndexedDB con módulos reales: concurrencia/duplicados, claves por idioma/dirección, corrupción aislada, checkpoint obsoleto/reclamación/expiración, denegación y separación de caché y datos. Aprobada en Chromium.
 - Android físico y pantalla bloqueada siguen sin certificación. No se modifica despliegue, catálogo, mazos ni main.
 
-Siguiente: verificar las suites acumulativas de 6.07 y registrar evidencia de cierre si pasan. La fuente de estado general es el [seguimiento](README.md).
+- Cierre técnico: `60a3638`, [push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50409828653) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50409836947) aprobados. Tres unidades, lint (0 errores, dos avisos de refs usados como contadores de generación), build, integridad, identidad, búsqueda, auditoría de dependencias y 14 suites Chromium. Shell 576 042 bytes de 1 MiB; cuatro vulnerabilidades moderadas de desarrollo, cero en producción. No se modificaron dependencias.
+- Límites: la recuperación de checkpoint se verifica en storage real y reproducción/restauración de ronda en unidades; la ruta completa de recuperación en interfaz, cuota específica de la DB de progreso y sesión física de 60 min siguen como comprobaciones de aceptación integral, no certificadas por esta suite. Persisten riesgo de pérdida de datos del sitio, reloj local, sinonimia y voces offline dependientes del dispositivo. No se introducen correcciones especulativas.
+
+F6 cerrada técnicamente. F7 requiere autorización; no iniciada. La fuente de estado general es el [seguimiento](README.md).
