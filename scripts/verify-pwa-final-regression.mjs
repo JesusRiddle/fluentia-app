@@ -3,11 +3,13 @@ import { chromium } from 'playwright'
 import { readFileSync } from 'node:fs'
 import { MODULES } from '../src/data/modules.js'
 const base = 'http://127.0.0.1:4173/fluentia-app/'
-const unavailable = MODULES.find(module => module.available && !JSON.parse(readFileSync('public/data/' + module.file, 'utf8')).cards[0]?.translations?.de?.trim())
-assert.ok(unavailable, 'Expected a module without German translations')
+const unavailable = MODULES.find(module => module.available && module.id === 'a1_saludos_despedidas')
+assert.ok(unavailable)
+const fixture = JSON.parse(readFileSync('public/data/' + unavailable.file, 'utf8'))
+for (const card of fixture.cards) delete card.translations.de
 const browser = await chromium.launch()
 try {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
@@ -15,8 +17,9 @@ try {
     window.vibrations = []
     Object.defineProperty(navigator, 'vibrate', { value: pattern => { window.vibrations.push(pattern); return true } })
   })
+  await page.route('**/data/' + unavailable.file, route => route.fulfill({ json: fixture }))
   await page.goto(base)
-  await page.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor()
+  await page.locator('.brand h1').waitFor()
   await page.getByLabel('Idioma objetivo').selectOption('de')
   await page.getByLabel('Buscar tema').fill(unavailable.title)
   await page.getByRole('button', { name: 'Flashcards: ' + unavailable.title, exact: true }).click()
@@ -24,6 +27,7 @@ try {
   await page.getByLabel('Idioma objetivo').selectOption('en')
   await page.locator('.flashcard-container').waitFor()
   await page.getByRole('button', { name: '← Regresar', exact: true }).click()
+  await page.unroute('**/data/' + unavailable.file)
   await page.getByRole('button', { name: 'Palabras y frases', exact: true }).click()
   const search = page.getByRole('searchbox', { name: 'Buscar palabras y frases' })
   await search.fill('hola')
@@ -55,5 +59,5 @@ try {
   await page.getByText('¡Tiempo de estudio cumplido!', { exact: true }).waitFor({ state: 'detached' })
   assert.ok(await page.evaluate(() => window.vibrations.at(-1) === 0))
   assert.deepEqual(errors, [])
-  console.log('Final regression verified: partial German availability, exact global-search card, keyboard focus, deadline, alarm state and simulated vibration')
+  console.log('Final regression verified: simulated missing German translation, exact global-search card, keyboard focus, deadline, alarm state and simulated vibration')
 } finally { await browser.close() }

@@ -40,3 +40,5 @@ CI 50247267086 aprobó reparación de shell expulsado/corrupto y recarga offline
 CI 50247788927 aprobó regresiones de cinco idiomas en saludos, teclado, repaso, práctica, tema, temporizador, responsive y rechazo de reparación incompatible. Se añade cuota real mediante CDP, limpieza de hashes obsoletos y presupuesto de shell; pendiente CI. Actions CI Node24 fijadas por SHA; no se modifica despliegue.
 
 CI 50248191670 aprobó cuota real, recuperación, limpieza de hashes obsoletos, integridad de 486742 bytes de shell y Actions Node24 fijadas. Suite final de alemán parcial, buscador, foco y alarma pendiente CI; pruebas físicas no sustituidas.
+
+Corrección de inventario: CI 50248802943 inspeccionó las primeras tarjetas de todos los mazos disponibles y encontró alemán en todas. Esto no certifica todas las traducciones de cada mazo. Se conserva prueba de idioma ausente con fixture, sin tocar contenido editorial.

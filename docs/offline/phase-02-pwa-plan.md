@@ -69,7 +69,7 @@ Automatizar lo reproducible con Playwright como devDependency; separar comprobac
 - [x] Preferencias y repasos conservados (CI 2.07).
 
 ### Regresiones (8)
-- [ ] Cinco idiomas probados en saludos (CI 50247788927); falta caso de alemán no disponible.
+- [ ] Cinco idiomas probados en saludos (CI 50247788927); caso de idioma no disponible simulado pendiente CI; todos los mazos disponibles tienen alemán en primera tarjeta.
 - [x] Flashcards: navegación, teclado, marcas y TTS simulado (CI 50247788927).
 - [x] Práctica: pista, respuesta y avance (CI 50247788927).
 - [ ] Buscador global (carga/reintento probados; regresión completa pendiente).
@@ -96,3 +96,5 @@ npm ci, lint, build y pruebas deben pasar; CI ampliada. Verificar artefacto real
 - Evidencias, commits, pasos de cierre de 2.08 y prompt de reanudación: [seguimiento](README.md).
 
 2.09: integridad SHA-256 por recurso y reparación explícita del shell, sin activación forzada. Prueba expulsión/corrupción aprobada en CI 50247267086. Suite de aprendizaje y rechazo de reparación incompatible aprobados en CI 50247788927. Cuota real, limpieza de hashes, presupuesto e integridad aprobados en CI 50248191670. Suite final de alemán parcial, buscador, foco y alarma añadida; pendiente CI. Actions actualizadas por SHA; despliegue intacto.
+
+CI 50248802943: prueba final falló antes de abrir navegador por inexistencia de mazo disponible sin alemán en primera tarjeta. Fixture de red aislada sustituye esa premisa; pendiente CI.
