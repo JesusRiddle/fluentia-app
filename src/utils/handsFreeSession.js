@@ -3,24 +3,30 @@ import { ttsEngine } from './ttsEngine.js';
 export function createHandsFreeSession(engine = ttsEngine, onChange = () => {}) {
     const owner = Symbol('hands-free');
     let sequence = [], index = 0, generation = 0, timer, unsubscribe;
-    let status = 'ready';
+    let status = 'ready', deadline = 0, limitTimer;
 
     function publish(next, error = null) {
         status = next;
         onChange({ status, index, total: sequence.length, error });
     }
 
-    function stop(next = 'finished', error = null) {
+    function cancelSegment() {
         generation++;
         clearTimeout(timer);
         unsubscribe?.();
         unsubscribe = undefined;
         engine.cancel(owner);
+    }
+
+    function stop(next = 'finished', error = null) {
+        cancelSegment();
+        clearTimeout(limitTimer);
         publish(next, error);
     }
 
     function play() {
         if (status !== 'playing') return;
+        if (Date.now() >= deadline) return stop();
         const step = sequence[index];
         if (!step) return stop();
         const id = ++generation;
@@ -59,7 +65,7 @@ export function createHandsFreeSession(engine = ttsEngine, onChange = () => {}) 
     }
 
     return {
-        start(steps) {
+        start(steps, minutes = 10) {
             stop('ready');
             sequence = Array.isArray(steps) ? steps.slice() : [];
             index = 0;
@@ -68,6 +74,20 @@ export function createHandsFreeSession(engine = ttsEngine, onChange = () => {}) 
                 !engine.getVoiceAvailability(step.locale).local.length)) {
                 return publish('error', 'local-voice-unavailable');
             }
+            const duration = Number.isFinite(minutes) ? Math.max(1, Math.min(60, minutes)) : 10;
+            deadline = Date.now() + duration * 60000;
+            limitTimer = setTimeout(() => stop(), duration * 60000);
+            publish('playing');
+            play();
+        },
+        pause() {
+            if (status !== 'playing') return;
+            cancelSegment();
+            publish('paused');
+        },
+        resume() {
+            if (status !== 'paused') return;
+            if (Date.now() >= deadline) return stop();
             publish('playing');
             play();
         },
