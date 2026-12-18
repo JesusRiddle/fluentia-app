@@ -1,6 +1,6 @@
 # Fase 3 — Descarga y aprendizaje sin conexión
 
-Estado: 3.01–3.05 aprobadas, incluida revisión retroactiva en 01dccb7; 3.06 aprobada en e7edca0; 3.07–3.09 ejecutadas (9/9, 100% de implementación). El usuario autorizó CI acumulativa; las nueve etapas quedan aprobadas automáticamente solo si push y PR del HEAD final son exitosas. Ver [cierre y evidencia](phase-03-content-contract.md#resultado-309) y [protocolo Android F3](phase-03-android-validation.md), aún pendiente. El usuario autorizó avanzar sin ejecutar todavía 2.10 (Android físico). El cierre definitivo de F2 y la integración/publicación siguen bloqueados por esa evidencia. Ver [seguimiento](README.md).
+Estado: 9/9 etapas aprobadas en CI; Android físico diferido y dos riesgos focalizados pendientes. Ver [seguimiento](README.md) y [cierre y evidencia](phase-03-content-contract.md#resultado-309). La integración/publicación sigue condicionada a evidencia física y autorización.
 
 ## Objetivo y alcance
 
