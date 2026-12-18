@@ -1,20 +1,12 @@
-import { speechAvailable } from '../utils/browserSafety';
-import { prepareSpeechText } from '../utils/prepareSpeechText';
+import { ttsEngine, TTS_LOCALES } from '../utils/ttsEngine';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef, useSyncExternalStore } from 'react';
 import NumberRangeFilter from './NumberRangeFilter';
 import {
     filterCardsByNumberRange,
     isNumbersModule
 } from '../utils/numberRanges';
 
-const ttsVoices = {
-    en: 'en-US',
-    fr: 'fr-FR',
-    it: 'it-IT',
-    pt: 'pt-BR',
-    de: 'de-DE',
-};
 
 // Barajado Fisher-Yates sin modificar el arreglo original.
 function shuffle(items) {
@@ -66,7 +58,12 @@ export default function PracticeMode({
     const [answers, setAnswers] = useState({});
     const [speechRate, setSpeechRate] = useState(1.0);
     const [showWrittenQuestion, setShowWrittenQuestion] = useState(false);
-    const audioAvailable = speechAvailable();
+    const owner = useRef(Symbol('practice')).current;
+    const speech = useSyncExternalStore(ttsEngine.subscribe, ttsEngine.getState);
+    const [, refreshVoices] = useState(0);
+    useEffect(() => ttsEngine.subscribeVoices(() => refreshVoices(n => n + 1)), []);
+    const audioAvailable = ttsEngine.available && ttsEngine.getVoiceAvailability(TTS_LOCALES[targetLang]).local.length > 0;
+    const audioFailed = speech.owner === owner && speech.status === 'error';
 
     const totalCards = questions.length;
     const currentQuestion = questions[currentIndex];
@@ -93,19 +90,9 @@ export default function PracticeMode({
         : totalCards === 1 ? 100 : 0;
 
     const playAudio = useCallback((card = currentCorrectCard) => {
-        if (!card || !speechAvailable()) return;
-
-        const text = card.translations?.[targetLang];
-        if (!text) return;
-
-        window.speechSynthesis?.cancel();
-
-        const utterance = new SpeechSynthesisUtterance(prepareSpeechText(text));
-        utterance.lang = ttsVoices[targetLang] || 'en-US';
-        utterance.rate = speechRate;
-
-        window.speechSynthesis.speak(utterance);
-    }, [currentCorrectCard, targetLang, speechRate]);
+        const text = card?.translations?.[targetLang];
+        if (text) ttsEngine.speak({ owner, text, locale: TTS_LOCALES[targetLang], rate: speechRate });
+    }, [currentCorrectCard, targetLang, speechRate, owner]);
 
     // Reproduce la pregunta actual automáticamente.
     useEffect(() => {
@@ -117,21 +104,21 @@ export default function PracticeMode({
 
         return () => {
             clearTimeout(timer);
-            window.speechSynthesis?.cancel();
+            ttsEngine.cancel(owner);
         };
-    }, [currentCorrectCard, playAudio]);
+    }, [currentCorrectCard, playAudio, owner]);
 
     // Navegación sin generar preguntas nuevas.
     const changeCard = newIndex => {
         if (newIndex < 0 || newIndex >= totalCards) return;
 
-        window.speechSynthesis?.cancel();
+        ttsEngine.cancel(owner);
         setCurrentIndex(newIndex);
     };
 
     // Al cambiar el rango, iniciar una práctica nueva.
     const changeRange = newRange => {
-        window.speechSynthesis?.cancel();
+        ttsEngine.cancel(owner);
 
         setRange(newRange);
         setQuestions(createPracticeQuestions(moduleData, newRange));
@@ -294,7 +281,7 @@ export default function PracticeMode({
                                 {showWrittenQuestion ? "Ocultar pregunta escrita" : "Ver pregunta escrita"}
                             </button>
                         )}
-                        {!hasAnswered && (!audioAvailable || showWrittenQuestion) && (
+                        {!hasAnswered && (!audioAvailable || audioFailed || showWrittenQuestion) && (
                             <p className="practice-written-question" lang={targetLang}>
                                 {currentCorrectCard?.translations?.[targetLang]}
                             </p>
