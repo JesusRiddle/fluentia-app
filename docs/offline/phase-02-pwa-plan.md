@@ -1,6 +1,6 @@
 # Fase 2 — Plan técnico PWA
 
-Estado: preparación 2.01 en curso; integración funcional no iniciada. Leer [auditoría](phase-01-audit.md) y [seguimiento](README.md).
+Estado: preparación 2.01 completada; siguiente etapa 2.02 (identidad PWA); integración funcional no iniciada. Leer [auditoría](phase-01-audit.md) y [seguimiento](README.md).
 
 ## Objetivo y límites
 Instalación en Chrome Android, shell offline, actualizaciones controladas, conectividad y errores claros. Conservar React/Vite, GitHub Pages, UI, 112 mazos, catálogo, claves de preferencias y lógica de aprendizaje. F3 descarga completa de contenido e índices; F4 voz offline; F5 manos libres; F6 pedagogía; F7 auditoría integral. No afirmar que todo funciona offline en F2.
@@ -95,3 +95,6 @@ npm ci, lint, build y pruebas deben pasar; CI ampliada. Verificar artefacto real
 - 2.07: probar versión antigua mientras se publica nueva con hashes anteriores retirados, concurrencia, espera y cierre de pestañas; evitar limpieza global y pérdida de datos. Exponer estado de StudyTimer sin acoplarlo al SW. Si falla coordinación, ofrecer cerrar y reabrir todas las instancias.
 - 2.08: pruebas de preferencias corruptas/denegadas, API TTS ausente, solicitudes concurrentes, búsqueda ya abierta sin red, indicador de conectividad falso positivo, primera visita offline (fallo esperado), y shell expulsado (recuperación online). Añadir checks a los 31 originales como subcasos, no duplicar criterios.
 - 2.10: planificar pronto un entorno de prueba HTTPS con origen o scope distinto de producción; localhost es útil para automatización pero no sustituye prueba física real.
+
+## Resultado de preparación 2.01
+Compatibilidad y seguridad verificadas; baseline corregido aplicado a la rama en b4527501218bb81aca0a23859bc71f3565c2075d, CI 50240323997 exitoso. Vite 8.4.4. Riesgo moderado residual de Workbox documentado en README; reevaluar al instalar en 2.03. No instalar dependencias PWA durante 2.02.
