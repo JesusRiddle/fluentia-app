@@ -95,7 +95,7 @@ Catálogo: 153 IDs únicos, 41 entradas no disponibles. 112 archivos únicos en 
 
 ## Revisión retroactiva 3.01–3.05
 
-Baseline e6e2d84, ambas CI verdes; main intacta (5a809273); no se alteró ningún mazo, catálogo, índice fuente editorial ni deploy.yml. Avance 5/9 (55.6%), sin añadir etapas ni ejecutar 3.06. El CI del nuevo HEAD es el gate para continuar.
+Baseline e6e2d84, ambas CI verdes; main intacta (5a809273); no se alteró ningún mazo, catálogo, índice fuente editorial ni deploy.yml. Avance 5/9 (55.6%), sin añadir etapas ni ejecutar 3.06. La revisión fue aprobada en 01dccb786ffe06eb5808925a2f819ce86188583b: [CI push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50350744667) y [CI PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50350755393) exitosas.
 
 | Etapa | Hallazgo y corrección |
 |---|---|
@@ -108,3 +108,12 @@ Baseline e6e2d84, ambas CI verdes; main intacta (5a809273); no se alteró ningú
 Pruebas añadidas: traducción parcial en fixture, categorías de imagen solapadas, cancelación de stream detenido, lock exclusivo externo impidiendo estado ready, fallback legacy con header falso, eliminación con buscador abierto y recuperación tras nueva descarga. Se mantienen diez suites Chromium. Local: lint, build, determinismo/inventario, identidad, payload correctos; shell 10 entradas y 536,696 bytes (menos de 1 MiB); ningún payload precacheado. Chromium se ejecuta en CI; no afirmar nueva validación hasta verificar runs. Las cifras de inventario no equivalen a revisión lingüística.
 
 Pendientes: cuotas reales, metadatos destruidos y diarios incompletos (3.06); dos builds con bytes educativos distintos, política de retención y sesiones concurrentes (3.07); mediciones y auditoría ampliada (3.08); protocolo físico (3.09). Ver [prioridades ajustadas](phase-03-content-plan.md#prioridades-ajustadas-tras-la-revisión-retroactiva). Android 2.10 diferida; sin merge ni despliegue.
+
+
+## Resultado 3.06
+
+- El paquete exacto sigue siendo 12,491,554 bytes; descargar/reparar requiere ese mínimo adicional de staging, además de overhead de Cache Storage/IndexedDB no cuantificable con exactitud. Se muestra espacio libre orientativo del origen (cuota menos uso), no del dispositivo ni exclusivo de Fluentia. Una estimación baja o desconocida no deshabilita descarga/reintento; la cuota real decide. No se borra automáticamente una publicación previa para hacer espacio.
+- Persistencia opcional del origen únicamente desde el botón de contenido listo. Consulta de `persisted()` no solicita permisos; `persist()` se llama por gesto y distingue concesión, rechazo o fallo. No garantiza conservación indefinida ni evita borrado manual; no se solicita automáticamente ni se condiciona el aprendizaje.
+- Separar puntero inválido de error de acceso a IndexedDB: solo el primero se clasifica como contenido incompleto; error de almacenamiento queda verificable/reintentable, sin afirmar datos dañados. Validar nombre de caché antes de consultar/retirar generación. Recuperar mediante nueva generación exacta, nunca adoptar cachés sin registro. Tras pérdida de toda la DB, pueden quedar huérfanos no atribuibles con seguridad; el usuario puede gestionar datos del origen desde el navegador, lo que también puede borrar sus preferencias/repasos y otros proyectos. No se hace automáticamente.
+- Suite independiente `verify-content-quota.mjs`: cuota real CDP con prueba de escritura, descarga inicial sin puntero, reparación fallida preservando puntero/caché, estimación baja/desconocida sin bloqueo, persistencia por gesto (rechazo simulado y decisión real en reintento), pérdida independiente de Cache Storage y DB, puntero malformado, diario deleting interrumpido y eliminación exacta. Mantiene otras versiones, cachés huérfanas, shell, preferencias y marcas; reabre shell offline. Once suites Chromium en CI, las nueve de F2 intactas. Lint, build, determinismo, payload e identidad locales correctos; shell <1 MiB y 117 payloads fuera de precache. Chromium local no disponible: confirmar CI del HEAD antes de aprobar.
+- Siguiente **3.07**: dos builds con cambio de payload aislado, sesiones y concurrencia, conservación de versión previa, política de retención segura y crecimiento real. No se adelanta limpieza automática de versiones retiradas. Android 2.10 continúa diferida; sin merge ni deploy.

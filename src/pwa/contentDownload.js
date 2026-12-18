@@ -1,5 +1,5 @@
 import { ContentError, fetchContentPayload, verifyContentCache } from './contentPayload.js'
-import { CONTENT_LOCK, openContentDB, getPublished, createStaging, publishContent, discardStaging, removeContent, finishContentDeletion, contentMetadata } from './contentStorage.js'
+import { CONTENT_LOCK, InvalidPublication, openContentDB, getPublished, createStaging, publishContent, discardStaging, removeContent, finishContentDeletion, contentMetadata } from './contentStorage.js'
 
 const CONCURRENCY = 3
 let active = null, checking = null
@@ -12,7 +12,7 @@ const supported = () => Boolean(self.navigator?.locks && typeof indexedDB !== 'u
 
 async function publication(db, root, descriptor, signal) {
   let record
-  try { record = await getPublished(db, descriptor.contentId) } catch { return { state: 'incomplete' } }
+  try { record = await getPublished(db, descriptor.contentId) } catch (error) { if (error instanceof InvalidPublication) return { state: 'incomplete' }; throw error }
   if (!record) return { state: 'not-downloaded' }
   if (!(await caches.has(record.cacheName))) return { state: 'incomplete' }
   const cache = await caches.open(record.cacheName)

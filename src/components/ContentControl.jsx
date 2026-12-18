@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { useContentSpace } from '../pwa/useContentSpace.js'
 import { contentBusy, useContentControl } from '../pwa/useContentControl.js'
 
 const decimal = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 })
@@ -26,6 +27,7 @@ export default function ContentControl({ hidden }) {
   const dialog = useRef(null)
   const confirmed = useRef(null)
   const { state, descriptor, online, owned, notice } = view
+  const { free, persistence, persist, canPersist } = useContentSpace(state, descriptor?.contentId)
   const busy = contentBusy(state)
   const canDownload = ['not-downloaded', 'incomplete'].includes(state) && descriptor
   const canRemove = ['ready', 'incomplete', 'cleanup-pending'].includes(state)
@@ -39,6 +41,15 @@ export default function ContentControl({ hidden }) {
       <p role="status">{labels[state] || labels.error}</p>
       {descriptor && <p className="content-meta">{descriptor.catalog.decks} mazos · {descriptor.catalog.cards.toLocaleString('es-MX')} tarjetas · 5 idiomas · {size(descriptor.payloadBytes)}</p>}
       {descriptor && state === 'not-downloaded' && view.previousVersion && <p className="content-meta">Hay contenido de una versión anterior; descarga el de esta versión.</p>}
+      {canDownload && <p className="content-meta">
+        {size(descriptor.payloadBytes)} adicionales como mínimo, más espacio de gestión. {free === null
+          ? 'Espacio libre estimado no disponible.'
+          : `Espacio libre estimado del origen: ${size(free)}.`}
+        {free !== null && free < descriptor.payloadBytes && ' Puede faltar espacio; puedes intentar la descarga.'}
+      </p>}
+      {state === 'ready' && persistence === 'granted' && <p className="content-meta">Almacenamiento persistente del origen concedido; no garantiza conservación indefinida.</p>}
+      {persistence === 'denied' && <p role="status">El navegador no concedió persistencia. El contenido puede ser eliminado por el sistema.</p>}
+      {persistence === 'unavailable' && <p role="status">No se pudo solicitar persistencia. La descarga sigue disponible.</p>}
       {progress && descriptor && <div className="content-progress">
         <progress aria-label="Progreso de descarga" value={bytes} max={descriptor.payloadBytes} />
         <span>{size(bytes)} / {size(descriptor.payloadBytes)} · {files}/{descriptor.resources.length} archivos</span>
@@ -52,6 +63,7 @@ export default function ContentControl({ hidden }) {
         {state === 'incomplete' ? 'Reparar contenido' : view.retry ? 'Reintentar descarga' : view.previousVersion ? 'Actualizar contenido' : 'Descargar contenido'}
       </button>}
       {owned && ['preparing', 'downloading', 'verifying'].includes(state) && <button type="button" className="pill-btn" onClick={() => action('cancel')}>Cancelar descarga</button>}
+      {state === 'ready' && canPersist && persistence !== 'granted' && <button type="button" className="pill-btn" disabled={persistence === 'requesting'} onClick={persist}>Solicitar almacenamiento persistente</button>}
       {canRemove && <button type="button" className="pill-btn" onClick={() => { confirmed.current = session.current; dialog.current?.showModal() }}>{state === 'cleanup-pending' ? 'Reintentar eliminación' : 'Eliminar contenido'}</button>}
       {['error', 'unavailable', 'unsupported'].includes(state) && <button type="button" className="pill-btn" onClick={() => action('refresh')}>Comprobar contenido</button>}
     </div>

@@ -53,5 +53,6 @@ jobs:
           node scripts/verify-pwa-quota.mjs
           node scripts/verify-pwa-update.mjs
           node scripts/verify-content-download.mjs
+          node scripts/verify-content-quota.mjs
       - name: Confirm npm files unchanged
         run: git diff --exit-code -- package.json package-lock.json

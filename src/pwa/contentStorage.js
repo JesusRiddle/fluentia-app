@@ -52,14 +52,17 @@ function validGeneration(record) {
     && record.cacheName === cacheName(record.contentId, record.generation) && record.key === generationKey(record.cacheName)
 }
 
+export class InvalidPublication extends Error {}
+
 export function getPublished(db, contentId) {
   return transact(db, 'readonly', async store => {
     const pointer = await request(store.get(pointerKey(contentId)))
     if (!pointer) return null
+    if (pointer.kind !== 'pointer' || pointer.contentId !== contentId || typeof pointer.cacheName !== 'string') throw new InvalidPublication('Invalid publication pointer')
     const generation = await request(store.get(generationKey(pointer.cacheName)))
-    if (!validGeneration(generation) || pointer.kind !== 'pointer' || pointer.contentId !== contentId
+    if (!validGeneration(generation)
       || generation.contentId !== contentId || generation.state !== 'published' || pointer.generation !== generation.generation) {
-      throw new Error('Invalid publication metadata')
+      throw new InvalidPublication('Invalid publication metadata')
     }
     return generation
   })
@@ -80,7 +83,7 @@ export function publishContent(db, staging) {
     if (!validGeneration(current) || current.state !== 'staging' || current.cacheName !== staging.cacheName) throw new Error('Staging generation lost')
     const key = pointerKey(staging.contentId)
     const previous = await request(store.get(key))
-    if (previous?.cacheName) {
+    if (typeof previous?.cacheName === 'string') {
       const record = await request(store.get(generationKey(previous.cacheName)))
       // Retain prior generations for live readers; only an exact known record can be retired.
       if (validGeneration(record) && record.contentId === staging.contentId && record.state === 'published') {
