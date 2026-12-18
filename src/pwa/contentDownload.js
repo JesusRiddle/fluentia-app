@@ -1,5 +1,5 @@
 import { ContentError, fetchContentPayload, verifyContentCache } from './contentPayload.js'
-import { CONTENT_LOCK, openContentDB, getPublished, createStaging, publishContent, discardStaging } from './contentStorage.js'
+import { CONTENT_LOCK, openContentDB, getPublished, createStaging, publishContent, discardStaging, removeContent, finishContentDeletion, contentMetadata } from './contentStorage.js'
 
 const CONCURRENCY = 3
 let active = null
@@ -22,11 +22,14 @@ async function publication(db, root, descriptor, signal) {
 
 export async function contentStatus(root, descriptor) {
   if (!supported()) return { state: 'unsupported', contentId: descriptor.contentId }
-  if (active?.contentId === descriptor.contentId) return progress(active)
+  const busy = () => active && (active.contentId === descriptor.contentId ? progress(active) : { state: 'busy' })
+  if (active) return busy()
   let db
   try {
     db = await openContentDB()
-    return { ...await publication(db, root, descriptor), contentId: descriptor.contentId }
+    const metadata = await contentMetadata(db, descriptor.contentId)
+    const result = metadata.deletionPending ? { state: 'cleanup-pending' } : await publication(db, root, descriptor)
+    return { ...(busy() || result), ...metadata, contentId: descriptor.contentId }
   } catch { return { state: 'error', error: 'storage', contentId: descriptor.contentId } }
   finally { db?.close() }
 }
@@ -75,6 +78,7 @@ export async function startContentDownload(root, identity, getDescriptor, notify
       let db, staging
       try {
         db = await openContentDB()
+        await finishContentDeletion(db, descriptor.contentId)
         await discardStaging(db)
         signal.throwIfAborted()
         const previous = await publication(db, root, descriptor, signal)
@@ -106,8 +110,27 @@ export async function startContentDownload(root, identity, getDescriptor, notify
 
 export function cancelContentDownload(identity) {
   if (!active || active.clientId !== identity.clientId || active.operationId !== identity.operationId || active.contentId !== identity.contentId) return { state: 'not-running' }
-  if (active.phase === 'committing') return { state: 'finishing' }
+  if (active.phase === 'committing' || active.phase === 'deleting') return { state: 'finishing' }
   active.cancelled = true
   active.controller.abort()
   return { state: 'cancelling' }
+}
+
+export async function deleteContent(identity, getDescriptor) {
+  if (!supported()) return { state: 'unsupported' }
+  if (active) return { state: 'busy' }
+  active = { ...identity, phase: 'deleting', files: 0, bytes: 0 }
+  try {
+    const descriptor = await getDescriptor()
+    if (!descriptor || descriptor.contentId !== identity.contentId) return { state: 'error', error: 'incompatible' }
+    return await self.navigator.locks.request(CONTENT_LOCK, { ifAvailable: true }, async lock => {
+      if (!lock) return { state: 'busy' }
+      const db = await openContentDB()
+      try {
+        await removeContent(db, descriptor.contentId)
+        return { state: 'not-downloaded' }
+      } finally { db.close() }
+    })
+  } catch { return { state: 'error', error: 'storage' } }
+  finally { active = null }
 }

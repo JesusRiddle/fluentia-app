@@ -5,6 +5,7 @@ import PracticeMode from './components/PracticeMode';
 import StudyTimer from './components/StudyTimer';
 import InstallControl from './components/InstallControl';
 import PwaStatus from './components/PwaStatus';
+import ContentControl from './components/ContentControl';
 import { readPreference, writePreference, speechAvailable } from './utils/browserSafety';
 import { loadContentJson } from './utils/contentJson';
 import { loadErrorMessage } from './utils/loadError';
@@ -139,6 +140,7 @@ function App() {
         </div>
       </header>
       <PwaStatus />
+      <ContentControl hidden={currentView !== 'home'} />
       {!speechAvailable() && <p className="pwa-status">Pronunciación no disponible en este navegador.</p>}
 
       {currentView === 'home' && (

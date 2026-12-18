@@ -1,5 +1,5 @@
 import { currentBundlePath } from './contentProtocol.js'
-// Used by the download UI in 3.05; never initiates work unless start() is explicitly called.
+// Status only inspects; download and deletion require explicit calls from the interface.
 const TIMEOUT = 15000
 function request(controller, message, onProgress, long = false) {
   return new Promise((resolve, reject) => {
@@ -46,6 +46,7 @@ export async function connectContentWorker() {
   return {
     descriptor,
     status: () => send('FLUENTIA_CONTENT_STATUS'),
+    remove: () => send('FLUENTIA_CONTENT_DELETE', crypto.randomUUID(), null, true),
     start(onProgress) {
       const operationId = crypto.randomUUID()
       return {

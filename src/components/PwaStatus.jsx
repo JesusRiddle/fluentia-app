@@ -67,7 +67,7 @@ export default function PwaStatus() {
   return <><div className="pwa-status" role="status" aria-label="Estado de conectividad">
     <span>{online ? 'Conexión detectada' : 'Sin conexión'}</span>
     <span>{text}</span>
-    <span>Mazos y voces: descarga aún no disponible</span>
+    <span>Voces: disponibilidad sin conexión no verificada</span>
   </div>{shell === 'missing' && online && <section className="pwa-update" aria-label="Reparación offline">
     <button type="button" className="pill-btn" disabled={repairing} onClick={repairShell}>{repairing ? 'Reparando…' : 'Reparar aplicación offline'}</button>
     {repairError && <p role="status">No se pudo reparar esta versión. Comprueba la conexión o termina tu sesión y vuelve a abrir Fluentia cuando haya una actualización.</p>}

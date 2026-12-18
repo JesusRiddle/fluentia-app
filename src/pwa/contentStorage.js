@@ -93,11 +93,56 @@ export function publishContent(db, staging) {
 // Must hold CONTENT_LOCK. Never infer ownership from the cache prefix alone.
 export async function discardStaging(db, onlyName = null) {
   const records = await transact(db, 'readonly', store => request(store.getAll()))
-  const referenced = new Set(records.filter(record => record.kind === 'pointer' || record.key?.startsWith('published:')).map(record => record.cacheName))
+  const referenced = new Set(records.filter(record => record.kind === 'pointer' || (typeof record.key === 'string' && record.key.startsWith('published:'))).map(record => record.cacheName))
   for (const record of records) {
     if (!validGeneration(record) || record.state !== 'staging' || referenced.has(record.cacheName)
       || (onlyName !== null && record.cacheName !== onlyName)) continue
     await caches.delete(record.cacheName)
     await transact(db, 'readwrite', store => request(store.delete(record.key)))
   }
+}
+
+// Explicit deletion is restricted to the current content identity, never the shell or another version.
+// Atomically remove the pointer and journal exact generations before touching Cache Storage.
+export async function removeContent(db, contentId) {
+  await transact(db, 'readwrite', async store => {
+    const records = await request(store.getAll())
+    const key = pointerKey(contentId)
+    const protectedNames = new Set(records.filter(record => record.key !== key
+      && (record.kind === 'pointer' || (typeof record.key === 'string' && record.key.startsWith('published:'))))
+      .map(record => record.cacheName))
+    const generations = records.filter(record => validGeneration(record) && record.contentId === contentId)
+    if (generations.some(record => protectedNames.has(record.cacheName))) throw new Error('Content generation referenced by another version')
+    await request(store.delete(key))
+    for (const record of generations) await request(store.put({ ...record, state: 'deleting' }))
+  })
+  await finishContentDeletion(db, contentId)
+}
+
+// Must hold CONTENT_LOCK; a crash after unpublishing leaves a retryable deletion journal.
+export async function finishContentDeletion(db, contentId) {
+  const records = await transact(db, 'readonly', store => request(store.getAll()))
+  const referenced = new Set(records.filter(record => record.kind === 'pointer'
+    || (typeof record.key === 'string' && record.key.startsWith('published:'))).map(record => record.cacheName))
+  for (const record of records) {
+    if (!validGeneration(record) || record.contentId !== contentId || record.state !== 'deleting') continue
+    if (referenced.has(record.cacheName)) throw new Error('Deletion generation still referenced')
+    await caches.delete(record.cacheName)
+    await transact(db, 'readwrite', store => request(store.delete(record.key)))
+  }
+}
+
+export function contentMetadata(db, contentId) {
+  return transact(db, 'readonly', async store => {
+    const records = await request(store.getAll())
+    const generations = new Map(records.filter(validGeneration).map(record => [record.cacheName, record]))
+    return {
+      deletionPending: [...generations.values()].some(record => record.contentId === contentId && record.state === 'deleting'),
+      previousVersion: records.some(record => {
+        const generation = generations.get(record.cacheName)
+        return record.kind === 'pointer' && record.key === pointerKey(record.contentId) && record.contentId !== contentId
+          && generation?.contentId === record.contentId && generation?.generation === record.generation && generation?.state === 'published'
+      }),
+    }
+  })
 }

@@ -19,7 +19,7 @@ export default function InstallControl() {
       {status === 'manual' && expanded && (
         <div id={helpId} className="pwa-install-help">
           <p>En Chrome o Edge, abre el menú del navegador y busca «Instalar aplicación» o «Añadir a pantalla de inicio». En Safari para iPhone, usa Compartir y «Añadir a pantalla de inicio».</p>
-          <p>Si no aparece esa opción, puedes seguir usando Fluentia en el navegador. Instalar la aplicación no descarga todavía los mazos ni las voces.</p>
+          <p>Si no aparece esa opción, puedes seguir usando Fluentia en el navegador. Instalar la aplicación no descarga automáticamente los mazos ni las voces.</p>
         </div>
       )}
       {message && <p className="pwa-install-message" role="status">{message}</p>}

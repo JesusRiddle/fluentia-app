@@ -1160,3 +1160,21 @@ html, body {
   font-weight: 700;
   overflow-wrap: anywhere;
 }
+
+.content-control { max-width: 818px; margin: 12px auto; padding: 14px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--card, var(--bg)); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.content-control[hidden] { display: none; }
+.content-info { flex: 1 1 220px; min-width: 0; }
+.content-info h2, .content-dialog h2 { margin: 0 0 6px; font-size: 1rem; color: var(--text); }
+.content-info p, .content-dialog p { margin: 4px 0; font-size: .85rem; overflow-wrap: anywhere; }
+.content-meta, .content-progress { color: var(--muted); font-size: .8rem; }
+.content-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.content-actions .pill-btn { min-height: 44px; }
+.content-actions .pill-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.content-actions .pill-btn:disabled { opacity: .6; cursor: not-allowed; }
+.content-primary { border-color: var(--primary); color: var(--primary); font-weight: 700; }
+.content-progress { display: grid; gap: 4px; margin-top: 8px; }
+.content-progress progress { width: 100%; accent-color: var(--primary); }
+.content-dialog { max-width: min(420px, calc(100vw - 32px)); padding: 20px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg); color: var(--text); }
+.content-dialog::backdrop { background: #0008; }
+.content-dialog .content-actions { justify-content: flex-end; margin-top: 16px; }
+@media (max-width: 850px) { .content-control { margin-inline: 16px; } }

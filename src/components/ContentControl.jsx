@@ -1,0 +1,66 @@
+import { useRef } from 'react'
+import { contentBusy, useContentControl } from '../pwa/useContentControl.js'
+
+const size = bytes => new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 }).format(bytes / 1e6) + ' MB'
+const labels = {
+  checking: 'Comprobando contenido…',
+  unavailable: 'Contenido sin conexión no disponible todavía.',
+  unsupported: 'Este navegador no admite la descarga segura de contenido.',
+  'not-downloaded': 'Contenido no descargado',
+  incomplete: 'Contenido incompleto o dañado',
+  'cleanup-pending': 'Eliminación pendiente',
+  ready: 'Contenido disponible sin conexión',
+  preparing: 'Preparando descarga…',
+  downloading: 'Descargando contenido…',
+  verifying: 'Verificando contenido…',
+  committing: 'Finalizando descarga…',
+  deleting: 'Eliminando contenido…',
+  cancelling: 'Cancelando descarga…',
+  busy: 'Otra operación de contenido en curso',
+  error: 'No se pudo comprobar el contenido',
+}
+
+export default function ContentControl({ hidden }) {
+  const { view, session } = useContentControl()
+  const dialog = useRef(null)
+  const confirmed = useRef(null)
+  const { state, descriptor, online, owned, notice } = view
+  const busy = contentBusy(state)
+  const canDownload = ['not-downloaded', 'incomplete'].includes(state) && descriptor
+  const canRemove = ['ready', 'incomplete', 'cleanup-pending'].includes(state)
+  const bytes = Math.min(view.bytes ?? 0, descriptor?.payloadBytes ?? 0)
+  const files = Math.min(view.files ?? 0, descriptor?.resources.length ?? 0)
+  const progress = state === 'downloading' || state === 'verifying' || state === 'committing'
+  const action = method => session.current?.[method]()
+  return <section className="content-control" aria-label="Contenido sin conexión" hidden={hidden}>
+    <div className="content-info">
+      <h2>Contenido sin conexión</h2>
+      <p role="status">{labels[state] || labels.error}</p>
+      {descriptor && <p className="content-meta">{descriptor.catalog.decks} mazos · {descriptor.catalog.cards.toLocaleString('es-MX')} tarjetas · 5 idiomas · {size(descriptor.payloadBytes)}</p>}
+      {descriptor && state === 'not-downloaded' && view.previousVersion && <p className="content-meta">Hay contenido de una versión anterior; descarga el de esta versión.</p>}
+      {progress && descriptor && <div className="content-progress">
+        <progress aria-label="Progreso de descarga" value={bytes} max={descriptor.payloadBytes} />
+        <span>{size(bytes)} / {size(descriptor.payloadBytes)} · {files}/{descriptor.resources.length} archivos</span>
+      </div>}
+      {notice && <p role="status">{notice}</p>}
+      {canDownload && !online && <p className="content-meta">Conéctate a internet para descargar o reparar.</p>}
+      {busy && !owned && state !== 'deleting' && state !== 'cancelling' && <p className="content-meta">Espera a que termine la operación.</p>}
+    </div>
+    <div className="content-actions">
+      {canDownload && <button type="button" className="pill-btn content-primary" disabled={!online} onClick={() => action('start')}>
+        {state === 'incomplete' ? 'Reparar contenido' : view.retry ? 'Reintentar descarga' : view.previousVersion ? 'Actualizar contenido' : 'Descargar contenido'}
+      </button>}
+      {owned && ['preparing', 'downloading', 'verifying'].includes(state) && <button type="button" className="pill-btn" onClick={() => action('cancel')}>Cancelar descarga</button>}
+      {canRemove && <button type="button" className="pill-btn" onClick={() => { confirmed.current = session.current; dialog.current?.showModal() }}>{state === 'cleanup-pending' ? 'Reintentar eliminación' : 'Eliminar contenido'}</button>}
+      {['error', 'unavailable', 'unsupported'].includes(state) && <button type="button" className="pill-btn" onClick={() => action('refresh')}>Comprobar contenido</button>}
+    </div>
+    <dialog ref={dialog} className="content-dialog" aria-labelledby="content-delete-title" aria-describedby="content-delete-description">
+      <h2 id="content-delete-title">¿Eliminar contenido descargado?</h2>
+      <p id="content-delete-description">Se eliminará el contenido de esta versión en este dispositivo. Tus repasos, preferencias y aplicación base se conservarán. Podrás descargarlo de nuevo.</p>
+      <form method="dialog" className="content-actions">
+        <button type="submit" className="pill-btn" autoFocus>Conservar</button>
+        <button type="submit" className="pill-btn content-primary" onClick={() => { if (confirmed.current === session.current) action('remove') }}>Eliminar descarga</button>
+      </form>
+    </dialog>
+  </section>
+}
