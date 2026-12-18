@@ -115,7 +115,7 @@ Corrección CI de 6.04: los handlers de gesto usan el timestamp de sus eventos (
 ## Auditoría 6.07 (en curso)
 
 - CI de 6.06: lint, build, integridad, unidades TTS/manos libres y primeras regresiones Chromium aprobadas; la regresión de aprendizaje agotó el tiempo esperando la segunda ronda. No se declara resuelto hasta verificar el CI acumulativo.
-- Se refuerza la regresión de ronda con pestaña visible, reloj simulado, verificación de pausas y diagnóstico del estado/audio ante fallo; conserva el mazo real. Se amplían unidades para mazo de una tarjeta, pausa positiva, deadline y restauración de ronda; pasan localmente junto con el modelo de intervalos, primeras evidencias, selección y ambigüedad.
+- Se refuerza la regresión de ronda con pestaña visible, verificación de pausas y diagnóstico del estado/audio ante fallo; conserva el mazo real. El diagnóstico de bf551c0 confirmó ronda 17 y 3400 emisiones simuladas sin errores JS; el timeout se debía al selector de estado agregado. Se verifica ahora el párrafo de ronda directamente, sin reloj simulado en la regresión UI (reloj controlado en unidades). Se amplían unidades para mazo de una tarjeta, pausa positiva, deadline y restauración de ronda; pasan localmente junto con el modelo de intervalos, primeras evidencias, selección y ambigüedad.
 - Nueva regresión IndexedDB con módulos reales: concurrencia/duplicados, claves por idioma/dirección, corrupción aislada, checkpoint obsoleto/reclamación/expiración, denegación y separación de caché y datos. Pendiente de ejecución Chromium en CI.
 - Android físico y pantalla bloqueada siguen sin certificación. No se modifica despliegue, catálogo, mazos ni main.
 

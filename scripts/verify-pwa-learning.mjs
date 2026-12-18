@@ -103,16 +103,16 @@ try {
   assert.equal(await page.getByLabel('Pausa entre tarjetas (segundos)').inputValue(), '0')
   await page.bringToFront()
   await page.waitForFunction(() => !document.hidden)
-  await page.clock.install()
   const beforeHandsFree = await page.evaluate(() => window.spoken.length)
   await page.getByRole('button', { name: 'Iniciar', exact: true }).click()
   // F6: even with both pauses set to zero, the same deck repeats until the deadline.
   await page.getByRole('status').filter({ hasText: 'Reproduciendo' }).waitFor()
-  // Drive zero-delay timers and the mandatory inter-round pause with virtual time.
-  // Keep the actual deck and verify the second or later round, not a transient label.
+  // Match the round paragraph itself; the status also contains the segment count.
   try {
-    await page.clock.runFor(8000)
-    await page.getByRole('status').filter({ hasText: /Ronda (?:[2-9]|[1-9]\d+)\b/ }).waitFor()
+    await page.waitForFunction(() => [...document.querySelectorAll('.hands-free-view [role="status"] p')].some(p => {
+      const match = p.textContent.match(/Ronda (\d+)$/)
+      return match && Number(match[1]) >= 2
+    }))
   } catch (error) {
     console.error('Hands-free diagnostic:', await page.locator('.hands-free-view').innerText(),
       await page.evaluate(() => ({ hidden: document.hidden, spoken: window.spoken.length, last: window.spoken.at(-1) })), errors)

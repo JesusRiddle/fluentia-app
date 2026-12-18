@@ -16,7 +16,7 @@ Rama: `feature/offline-learning` · [PR #56 en borrador](https://github.com/Jesu
 | 6 — Aprendizaje y progreso | 6/7 (86%); auditoría 6.07 en curso | [Plan F6](phase-06-learning-plan.md) |
 | 7 — Auditoría integral | Pendiente | Continuidad web, validación física acumulativa y preparación de publicación |
 
-**En curso: 6.07**, auditoría técnica y suites acumulativas F1–F6. CI de 6.06 falló esperando ronda 2; pruebas ampliadas, cierre sujeto a CI verde. 6.01–6.06: contrato, persistencia, recuperación activa, selección, reconocimiento separado y continuidad de Manos libres hasta el plazo, con recuperación explícita y fallback textual. No repetir auditorías completas ya aprobadas. F2–F5 no tienen certificación física; los porcentajes distinguen avance técnico de validación Android.
+**En curso: 6.07**, auditoría técnica y suites acumulativas F1–F6. CI de 6.06 falló esperando ronda 2; diagnóstico de 6.07 confirmó reproducción hasta ronda 17, se corrigió el selector de regresión. Cierre sujeto a CI verde. 6.01–6.06: contrato, persistencia, recuperación activa, selección, reconocimiento separado y continuidad de Manos libres hasta el plazo, con recuperación explícita y fallback textual. No repetir auditorías completas ya aprobadas. F2–F5 no tienen certificación física; los porcentajes distinguen avance técnico de validación Android.
 
 ## Requisito transversal: continuidad web
 
