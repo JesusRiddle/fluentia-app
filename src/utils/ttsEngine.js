@@ -5,12 +5,13 @@ export const TTS_LOCALES = Object.freeze({
     es: 'es-MX', en: 'en-US', fr: 'fr-FR', it: 'it-IT', pt: 'pt-BR', de: 'de-DE'
 });
 
-const normalizeLocale = locale => locale.replace(/_/g, '-').toLowerCase();
+const normalizeLocale = locale => typeof locale === 'string' ? locale.trim().replace(/_/g, '-').toLowerCase() : '';
 
 export function matchingVoices(voices, locale) {
     const target = normalizeLocale(locale);
     const language = target.split('-')[0];
-    return voices.filter(voice => typeof voice.lang === 'string' &&
+    if (!language) return [];
+    return voices.filter(voice => typeof voice?.lang === 'string' &&
         normalizeLocale(voice.lang).split('-')[0] === language)
         .sort((a, b) => Number(normalizeLocale(b.lang) === target) -
             Number(normalizeLocale(a.lang) === target));
@@ -20,7 +21,7 @@ export function createWebSpeechAdapter(browser = globalThis) {
     const synthesis = browser.speechSynthesis;
     const Utterance = browser.SpeechSynthesisUtterance;
     return {
-        available: Boolean(synthesis && typeof Utterance === 'function'),
+        available: Boolean(typeof synthesis?.speak === 'function' && typeof synthesis?.cancel === 'function' && typeof Utterance === 'function'),
         getVoices: () => synthesis?.getVoices?.() ?? [],
         subscribeVoices(listener) {
             synthesis?.addEventListener?.('voiceschanged', listener);
@@ -38,14 +39,15 @@ export function createWebSpeechAdapter(browser = globalThis) {
             utterance.onerror = events.error;
             synthesis.speak(utterance);
         },
-        cancel: () => synthesis?.cancel(),
-        pause: () => synthesis?.pause(),
-        resume: () => synthesis?.resume()
+        cancel: () => synthesis?.cancel?.(),
+        pause: () => synthesis?.pause?.(),
+        resume: () => synthesis?.resume?.()
     };
 }
 
 const VOICE_KEY = 'fluentia_tts_voices_v1';
-const voiceId = voice => JSON.stringify([voice.voiceURI || '', voice.lang, voice.name || '']);
+const voiceId = voice => typeof voice?.lang === 'string'
+    ? JSON.stringify([voice.voiceURI || '', normalizeLocale(voice.lang), voice.name || '']) : null;
 const languageKey = locale => normalizeLocale(locale).split('-')[0];
 
 export function createTtsEngine(adapter = createWebSpeechAdapter(), preferences = {
@@ -110,16 +112,19 @@ export function createTtsEngine(adapter = createWebSpeechAdapter(), preferences 
         generation += 1;
         try {
             adapter.cancel();
-        } finally {
-            publish('idle');
+        } catch {
+            publish('error', null, 'speech-failed');
+            return false;
         }
+        publish('idle');
+        return true;
     }
 
     function speak({ owner, text, locale, rate = 1, voice }) {
         if (owner == null || typeof text !== 'string' || !text.trim() ||
             typeof locale !== 'string' || !locale.trim() ||
             !Number.isFinite(rate) || rate < 0.1 || rate > 10) return false;
-        cancel();
+        if (cancel() === false) return false;
         if (!adapter.available) {
             publish('error', owner, 'api-unavailable');
             return false;
@@ -140,7 +145,7 @@ export function createTtsEngine(adapter = createWebSpeechAdapter(), preferences 
         };
         publish('starting', owner);
         try {
-            adapter.speak({ text: prepareSpeechText(text), locale, rate, voice: selected }, {
+            adapter.speak({ text: prepareSpeechText(text), locale: selected.lang, rate, voice: selected }, {
                 start: () => { if (active()) publish('speaking', owner); },
                 pause: () => { if (active()) publish('paused', owner); },
                 resume: () => { if (active()) publish('speaking', owner); },
