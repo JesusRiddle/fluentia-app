@@ -1,33 +1,48 @@
 name: Validate Fluentia
-
 on:
+  push:
+    branches: [feature/offline-learning]
   pull_request:
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
   group: fluentia-ci-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Lint
-        run: npm run lint
-      - name: Build
-        if: ${{ success() || failure() }}
-        run: npm run build
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: node scripts/verify-pwa-build.mjs
+      - run: npm audit --audit-level=high
+      - run: npm audit --omit=dev --audit-level=high
+      - run: python3 scripts/verify-pwa-identity.py
+      - name: Install pinned browser
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Browser regression suite
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > "$RUNNER_TEMP/fluentia-preview.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:4173/fluentia-app/ >/dev/null && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/fluentia-app/ >/dev/null
+          node scripts/verify-pwa-shell.mjs
+          node scripts/verify-pwa-install.mjs
+          node scripts/verify-pwa-connectivity.mjs
+          node scripts/verify-pwa-persistence.mjs
+          node scripts/verify-pwa-edge.mjs
+          node scripts/verify-pwa-update.mjs
