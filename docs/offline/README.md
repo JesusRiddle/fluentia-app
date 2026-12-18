@@ -11,7 +11,7 @@ Rama de trabajo: `feature/offline-learning`. Base de producción `main`: 5a80927
 | 1 | Completada y reauditable | [Auditoría técnica](phase-01-audit.md) |
 | 2 | 9/10 etapas cerradas (90%); 2.10 diferida, pendiente de validación física | [Plan PWA y matriz de aceptación](phase-02-pwa-plan.md) |
 | 3 | 9/9 aprobadas en CI; Android diferido; riesgos residuales trasladados a F4 | [Descarga completa y aprendizaje offline](phase-03-content-plan.md) |
-| 4 | 4.01 cerrada; 4.02–4.07 implementadas; 4.08 pendiente | [Plan TTS y voces locales](phase-04-tts-plan.md) |
+| 4 | 4.01–4.07 implementadas; 4.08–4.09 cierre candidato, CI final pendiente | [Plan TTS y voces locales](phase-04-tts-plan.md) |
 | 5 | Pendiente | Manos libres, duración, pausas, bloqueo y alternativas |
 | 6 | Pendiente | Recuperación activa, repetición espaciada y progreso |
 | 7 | Pendiente | Auditoría integral y validación física |
@@ -35,11 +35,11 @@ Rama de trabajo: `feature/offline-learning`. Base de producción `main`: 5a80927
 
 F3 cerrada en CI: baseline c824a1e, push 50355885184 y PR 50355896012; actualización documental d8686de6ff0fe86c3a6cff7b7fc43ee8f249c338, [push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50358958936) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50358967745) exitosas. Evidencia histórica en el contrato F3 y plan F2. Por decisión del usuario no repetir auditoría exhaustiva adicional; riesgos residuales registrados en plan F4. Android F2/F3 diferido, no aprobado.
 
-Baseline dde431a aprobado en CI push 50360878160 y PR 50360891122. 4.01 documentada en d2fab03. 4.02 implementada en 5d4dbaa. 4.03 implementada en ac5e5d3. 4.04 implementada en 26ad25f. 4.05 implementada en cac2eac. 4.06 implementada hasta 0659730. 4.07 implementada hasta 02682b2. Siguiente: 4.08, pruebas acumulativas y regresiones del [plan F4](phase-04-tts-plan.md). Auditoría estática 4.01–4.04 realizada; correcciones c7c5b35 y detalles en plan F4. Pruebas acumulativas al cierre de F4; auditorías intermedias a solicitud del usuario.
+Baseline dde431a aprobado en CI push 50360878160 y PR 50360891122. 4.01 documentada en d2fab03. 4.02 implementada en 5d4dbaa. 4.03 implementada en ac5e5d3. 4.04 implementada en 26ad25f. 4.05 implementada en cac2eac. 4.06 implementada hasta 0659730. 4.07 implementada hasta 02682b2. Siguiente: verificar CI del cierre candidato 4.08–4.09 y cerrar F4 del [plan F4](phase-04-tts-plan.md). Auditoría estática 4.01–4.04 realizada; correcciones c7c5b35 y detalles en plan F4. Pruebas acumulativas al cierre de F4; auditorías intermedias a solicitud del usuario.
 
 ## Prompt para retomar en un chat nuevo
 
-> Retoma Fluentia en https://github.com/JesusRiddle/fluentia-app, rama feature/offline-learning, PR #56 en borrador. Lee README.md y docs/offline/, especialmente phase-04-tts-plan.md. F3 cerrada en CI; no repetir auditoría completa. Verifica HEAD y continúa 4.08 o la primera etapa pendiente del plan F4; no esperes CI por etapa, aplica KISS y reserva las suites para el cierre de fase. Conserva regresiones F1–F3, revisa deuda técnica focalizada y ejecuta suites completas al cierre. Actualiza guías y PR. Android físico diferido; no modificar mazos, catálogo, despliegue ni integrar main o publicar. No adelantar F5. Responde en español y con evidencia.
+> Retoma Fluentia en https://github.com/JesusRiddle/fluentia-app, rama feature/offline-learning, PR #56 en borrador. Lee README.md y docs/offline/, especialmente phase-04-tts-plan.md. F3 cerrada en CI; no repetir auditoría completa. Verifica HEAD y verifica CI del cierre candidato 4.08–4.09 y continúa la primera etapa pendiente del plan F4; no esperes CI por etapa, aplica KISS y reserva las suites para el cierre de fase. Conserva regresiones F1–F3, revisa deuda técnica focalizada y ejecuta suites completas al cierre. Actualiza guías y PR. Android físico diferido; no modificar mazos, catálogo, despliegue ni integrar main o publicar. No adelantar F5. Responde en español y con evidencia.
 
 ## Decisiones y límites vigentes
 
