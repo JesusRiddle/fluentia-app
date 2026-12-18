@@ -15,7 +15,7 @@ Estado: completada y reauditable; actualizar esta referencia cuando cambie arqui
 |---|---|---|
 | Identidad/instalación | Manifiesto, iconos, alcance y eventos sintéticos aprobados | Android físico 2.10 |
 | Vite/Workbox | Dependencias fijadas, injectManifest, registro explícito | Mantener reproducibilidad |
-| SW | Shell offline, inventario, aislamiento y reinicio Chromium aprobados | Recuperación real tras expulsión, cuota, corrupción |
+| SW | Shell offline, inventario, aislamiento y reinicio Chromium aprobados | Cuota y fallos de reparación con versión incompatible |
 | App/Home/CardSearch | Reintentos, cancelación obsoleta, HTTP 503, catálogo offline y recuperación índice/mazo probados | Regresiones adicionales, consistencia de datos F3 |
 | Preferencias | Storage corrupto/denegado y TTS ausente aprobados; claves conservadas | Regresiones de tema e idioma |
 | Actualizaciones | Dos builds reales; espera, posposición, fallo, sesión y temporizador activos, dos clientes y conservación de preferencias/repasos/caché ajena | Clientes suspendidos y escenarios físicos; coherencia futura con contenido |
@@ -28,9 +28,11 @@ Estado: completada y reauditable; actualizar esta referencia cuando cambie arqui
 
 - No reescribir. Separar shell, contenido, voz y preferencias. Mantener claves de localStorage/sessionStorage; no borrar cachés de otros proyectos. Manejar expulsión y cuota sin prometer persistencia indefinida.
 - Workbox conserva versión activa hasta cierre natural de clientes. Sin skipWaiting ni recarga forzada. Verificar coherencia documento/controlador y hashes retirados; prueba 2.07 cubre dos builds y clientes activos, no suspensión del dispositivo.
-- Verificar inventario no es reparación: 2.06 detecta caché ausente; recuperación efectiva sigue abierta. CI candidata 2.08 prueba reinicio de Chromium con perfil persistente, no cierre/reapertura Android.
+- Verificar inventario no es reparación: 2.06 detecta caché ausente; recuperación efectiva aprobada en CI 50247267086. CI candidata 2.08 prueba reinicio de Chromium con perfil persistente, no cierre/reapertura Android.
 - F3: descarga única de mazos multilingües; incluir índices con hash y mazos sin hash coherentes con catálogo. Validar inventario/integridad antes de marcar completo; conservar versión anterior hasta commit de metadatos. Medir cuota y recursos externos (image_url no inspeccionados exhaustivamente).
 - F4: localService es indicio; comprobar síntesis offline real de cada voz, incluyendo español. F5: probar bloqueo, suspensión, llamadas, Bluetooth y retorno. Alternativa pantalla encendida.
 - F2 no certifica audio ni mazos offline. Evidencias históricas y pendientes operativos en [seguimiento](README.md).
 
 2.09 en curso: integridad SHA-256 y reparación explícita del shell implementadas; pendiente CI. No mezclar bytes de otra compilación ni recargar clientes.
+
+CI 50247267086 aprobó reparación de shell expulsado/corrupto y recarga offline; 475.33 KiB. Nueva suite de aprendizaje y rechazo de versión incompatible pendientes de CI.

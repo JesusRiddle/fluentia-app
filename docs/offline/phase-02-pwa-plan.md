@@ -16,7 +16,7 @@ Implementado: vite-plugin-pwa 2.0.0 + Workbox 7.4.1 con injectManifest, manifest
 - Mantener UI usable sin SW o cuando registro/instalación falle; detectar API, contexto seguro y errores.
 
 ## Ciclo de vida
-Política implementada y validada en 2.07: activación natural al cerrar todos los clientes, sin skipWaiting ni recarga programática. Aviso de instalación/espera/fallo, posponer y reintentar. Instrucciones para terminar sesión y temporizador antes de cerrar todas las instancias. No se fuerza coordinación ni se expone temporizador al SW. Dos builds reales comprueban fallo de instalación, hashes nuevos, clientes activos y conservación de preferencias/repasos/caché ajena. Pendientes: recuperación de caché expulsada, clientes suspendidos, coherencia con datos F3 y pruebas físicas.
+Política implementada y validada en 2.07: activación natural al cerrar todos los clientes, sin skipWaiting ni recarga programática. Aviso de instalación/espera/fallo, posponer y reintentar. Instrucciones para terminar sesión y temporizador antes de cerrar todas las instancias. No se fuerza coordinación ni se expone temporizador al SW. Dos builds reales comprueban fallo de instalación, hashes nuevos, clientes activos y conservación de preferencias/repasos/caché ajena. Pendientes: clientes suspendidos, coherencia con datos F3 y pruebas físicas.
 
 ## UX
 - Instalación discreta: capturar beforeinstallprompt cuando exista, pedir instalación por gesto, manejar appinstalled/rechazo y standalone; si no disponible, instrucciones contextualizadas para navegador compatible. No confundir ausencia del evento con app instalada.
@@ -82,7 +82,7 @@ Automatizar lo reproducible con Playwright como devDependency; separar comprobac
 - [x] Aislamiento inicial de otros proyectos del mismo origen (scope e inventario, caché ajena conservada, CI 2.04 y 2.07).
 - [ ] Limpieza exclusiva de cachés propias (caché ajena conservada; comprobar eliminación de entradas obsoletas).
 - [ ] Cuota insuficiente / fallo de escritura.
-- [ ] Recuperación de caché eliminada.
+- [x] Recuperación de caché eliminada/corrupta y recarga offline (CI 50247267086).
 - [ ] Manejo de recursos no disponibles.
 
 ## Calidad y cierre
@@ -95,4 +95,4 @@ npm ci, lint, build y pruebas deben pasar; CI ampliada. Verificar artefacto real
 - Android físico en origen HTTPS aislado: instalación, standalone, modo avión, cierre/reapertura. No desplegar a producción para probar ni dar por cerrada la fase sin esa prueba.
 - Evidencias, commits, pasos de cierre de 2.08 y prompt de reanudación: [seguimiento](README.md).
 
-2.09: integridad SHA-256 por recurso y reparación explícita del shell, sin activación forzada. Prueba expulsión/corrupción añadida; no marcar matriz hasta CI. Pendientes restantes: cuota, rechazo de versión incompatible, regresiones y accesibilidad.
+2.09: integridad SHA-256 por recurso y reparación explícita del shell, sin activación forzada. Prueba expulsión/corrupción aprobada en CI 50247267086. Suite de aprendizaje y rechazo de reparación incompatible añadidas, pendientes CI. Pendientes restantes: cuota, rechazo de versión incompatible, regresiones y accesibilidad.

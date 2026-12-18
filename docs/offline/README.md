@@ -34,8 +34,8 @@ Rama de trabajo: `feature/offline-learning`. Base de producción `main`: 5a80927
 ## Reanudar: siguiente acción exacta
 
 1. 2.08 cerrada: CI 50246671892 exitosa con npm ci y Playwright 1.66.1; 6 suites Chromium e identidad/build. Los workflows temporales fueron retirados. 
-2. 2.09: comprobar CI del cambio de integridad SHA-256, reparación explícita de shell expulsado/corrupto, foco de flashcards y regresión de conectividad. No cerrar si falla.
-3. Completar pruebas de regresión de aprendizaje, cuota, fallos de reparación con versión distinta, accesibilidad y revisión de Actions. No confundir síntesis simulada con voz física.
+2. 2.09: CI 50247267086 aprobó integridad y reparación tras expulsión/corrupción, reapertura offline y archivos npm intactos.
+3. Verificar nueva CI de regresión de aprendizaje, cinco idiomas, teclado, TTS simulado, repaso, práctica, tema, temporizador, responsive y rechazo de reparación con versión distinta. Completar cuota, accesibilidad y revisión de Actions. No confundir síntesis simulada con voz física.
 4. Solo después de aprobar 2.09, avanzar a 2.10 con autorización. Android físico en origen HTTPS aislado, PR sin merge. No desplegar producción.
 
 ## Prompt para retomar en un chat nuevo
@@ -50,9 +50,9 @@ Rama de trabajo: `feature/offline-learning`. Base de producción `main`: 5a80927
 - Estado de conectividad orientativo; comprobación de entradas de precache mediante SW en arranque, foco, visibilidad, conexión y cambio de controlador. No es monitor continuo ni garantía de persistencia. Reintentos de mazo/índice, cancelación obsoleta, storage corrupto/denegado y ausencia de TTS aprobados.
 - CI candidata y de aplicación 2.08 confirman reinicio real de Chromium con perfil persistente, catálogo offline, fetch desde página al reconectar, primera visita offline (fallo esperado), HTTP 503 con conexión detectada y cancelación de mazo obsoleto. No equivale a Android físico.
 - Seguridad: últimas CI candidatas 4 moderadas de build (glob/minimatch propagadas a workbox-build y vite-plugin-pwa), 0 altas/críticas y 0 producción. GHSA-3g3m-2fjr-6pw4, GHSA-c6wh-w8c3-cv3g, GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4. Reevaluar en 2.09; CI aislada y de lectura, patrones confiables, sin credenciales persistentes. No afirmar riesgo cero.
-- Pendientes: reparación de caché expulsada, cuota/fallo de escritura, clientes suspendidos, regresiones adicionales y validación física. F3 inventario de imágenes/recursos externos y consistencia de versiones de mazos/índices/catálogo. F4 verifica voz española y cinco idiomas; F5 bloqueo, llamadas, Bluetooth y alternativa pantalla encendida.
+- Pendientes: cuota/fallo de escritura, clientes suspendidos, regresiones adicionales y validación física. F3 inventario de imágenes/recursos externos y consistencia de versiones de mazos/índices/catálogo. F4 verifica voz española y cinco idiomas; F5 bloqueo, llamadas, Bluetooth y alternativa pantalla encendida.
 - No guardar secretos ni datos personales. El seguimiento es fuente de estado; historial de commits y CI conserva errores ya resueltos (checkout superficial, selector ambiguo y escritura de idioma sin protección).
 
 
 ## Auditoría 2.09 en curso
-Se añade integridad SHA-256 en manifestTransforms y comprobación de bytes del shell; reparación explícita sin recargar, con fetch integrity y sin mezclar builds. Se prueban expulsión y corrupción. Foco de tarjeta por teclado, contraste de texto secundario y reducción de movimiento. Pendiente CI y regresiones restantes; no se certifica aún reparación, cuota ni audio físico.
+Se añade integridad SHA-256 en manifestTransforms y comprobación de bytes del shell; reparación explícita sin recargar, con fetch integrity y sin mezclar builds. Se prueban expulsión y corrupción. Foco de tarjeta por teclado, contraste de texto secundario y reducción de movimiento. CI 50247267086 aprobada; reparación y reapertura offline verificadas en Chromium. Shell 9 entradas, 475.33 KiB. Se añade suite de aprendizaje y prueba de rechazo de index incompatible mientras sesión/temporizador siguen activos; pendiente CI. Cuota, suspensión y audio físico no certificados.

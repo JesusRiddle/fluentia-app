@@ -76,6 +76,23 @@ try {
   await a.getByRole('button', { name: 'Ver cómo actualizar' }).waitFor()
   await a.locator('.study-timer-btn.is-running').waitFor()
   await a.getByRole('button', { name: '← Regresar', exact: true }).waitFor()
+  // A missing old index must not be repaired with bytes from the new build.
+  await a.evaluate(async () => {
+    const name = (await caches.keys()).find(name => name.startsWith('fluentia-app-'))
+    const cache = await caches.open(name)
+    const keys = (await cache.keys()).filter(key => key.url.includes('/index.html'))
+    // Identify the exact old index by the running document's script hash.
+    const script = document.querySelector('script[type=module][src]').getAttribute('src')
+    for (const key of keys) {
+      const response = await cache.match(key)
+      if ((await response.text()).includes(script)) await cache.delete(key)
+    }
+    window.dispatchEvent(new Event('focus'))
+  })
+  await a.getByText('Almacenamiento offline no verificado', { exact: true }).waitFor()
+  await a.getByRole('button', { name: 'Reparar aplicación offline' }).click()
+  await a.getByText('No se pudo reparar esta versión.', { exact: false }).waitFor({ timeout: 35000 })
+  await a.locator('.study-timer-btn.is-running').waitFor()
   await a.close()
   assert.ok(await b.evaluate(async () => !!(await navigator.serviceWorker.getRegistration()).waiting))
   await b.close()
