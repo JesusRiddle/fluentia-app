@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync, existsSync } from 'node:fs'
+
+const read = (path) => readFileSync(new URL('../dist/' + path, import.meta.url), 'utf8')
+const html = read('index.html')
+const manifest = JSON.parse(read('manifest.webmanifest'))
+const sw = read('sw.js')
+assert.equal(manifest.scope, '/fluentia-app/')
+assert.equal(manifest.start_url, manifest.scope)
+assert.equal(manifest.id, manifest.scope)
+assert.equal((html.match(/rel=["']manifest["']/g) || []).length, 1)
+assert.ok(html.includes('/fluentia-app/manifest.webmanifest'))
+assert.ok(!html.includes('registerSW') && !html.includes('serviceWorker.register'))
+assert.ok(!sw.includes('__WB_MANIFEST'))
+for (const path of ['index.html', 'favicon.svg', 'manifest.webmanifest', ...manifest.icons.map(icon => icon.src), 'icons/apple-touch-icon.png']) {
+  assert.ok(sw.includes(path), 'Missing precache entry: ' + path)
+}
+const assets = readdirSync(new URL('../dist/assets/', import.meta.url))
+for (const asset of assets) {
+  if (/\.(js|css)$/.test(asset)) assert.ok(sw.includes(asset), 'Missing shell asset: ' + asset)
+  if (asset.endsWith('.json')) assert.ok(!sw.includes(asset), 'Unexpected content index: ' + asset)
+}
+assert.ok(!sw.includes('data/'))
+assert.ok(!existsSync(new URL('../dist/registerSW.js', import.meta.url)))
+console.log('PWA build checkpoint passed: shell inventory only, no automatic registration')
