@@ -1,10 +1,30 @@
-import { prepareSpeechText } from './prepareSpeechText';
+import { prepareSpeechText } from './prepareSpeechText.js';
+
+export const TTS_LOCALES = Object.freeze({
+    es: 'es-MX', en: 'en-US', fr: 'fr-FR', it: 'it-IT', pt: 'pt-BR', de: 'de-DE'
+});
+
+const normalizeLocale = locale => locale.replace(/_/g, '-').toLowerCase();
+
+export function matchingVoices(voices, locale) {
+    const target = normalizeLocale(locale);
+    const language = target.split('-')[0];
+    return voices.filter(voice => typeof voice.lang === 'string' &&
+        normalizeLocale(voice.lang).split('-')[0] === language)
+        .sort((a, b) => Number(normalizeLocale(b.lang) === target) -
+            Number(normalizeLocale(a.lang) === target));
+}
 
 export function createWebSpeechAdapter(browser = globalThis) {
     const synthesis = browser.speechSynthesis;
     const Utterance = browser.SpeechSynthesisUtterance;
     return {
         available: Boolean(synthesis && typeof Utterance === 'function'),
+        getVoices: () => synthesis?.getVoices?.() ?? [],
+        subscribeVoices(listener) {
+            synthesis?.addEventListener?.('voiceschanged', listener);
+            return () => synthesis?.removeEventListener?.('voiceschanged', listener);
+        },
         speak(request, events) {
             const utterance = new Utterance(request.text);
             utterance.lang = request.locale;
@@ -27,6 +47,22 @@ export function createTtsEngine(adapter = createWebSpeechAdapter()) {
     let state = { status: 'idle', owner: null, error: null };
     let generation = 0;
     const listeners = new Set();
+
+    function getVoices() {
+        try {
+            return Array.from(adapter.getVoices?.() ?? []);
+        } catch {
+            return [];
+        }
+    }
+
+    function getVoiceAvailability(locale) {
+        const voices = matchingVoices(getVoices(), locale);
+        return {
+            local: voices.filter(voice => voice.localService === true),
+            other: voices.filter(voice => voice.localService !== true)
+        };
+    }
 
     function publish(status, owner = null, error = null) {
         state = { status, owner, error };
@@ -52,6 +88,16 @@ export function createTtsEngine(adapter = createWebSpeechAdapter()) {
             publish('error', owner, 'api-unavailable');
             return false;
         }
+        const { local } = getVoiceAvailability(locale);
+        const selected = voice
+            ? local.find(candidate => candidate === voice ||
+                (voice.voiceURI && candidate.voiceURI === voice.voiceURI &&
+                    candidate.lang === voice.lang))
+            : local[0];
+        if (!selected) {
+            publish('error', owner, 'local-voice-unavailable');
+            return false;
+        }
         const id = ++generation;
         const active = () => id === generation;
         const finish = error => {
@@ -61,7 +107,7 @@ export function createTtsEngine(adapter = createWebSpeechAdapter()) {
         };
         publish('starting', owner);
         try {
-            adapter.speak({ text: prepareSpeechText(text), locale, rate, voice }, {
+            adapter.speak({ text: prepareSpeechText(text), locale, rate, voice: selected }, {
                 start: () => { if (active()) publish('speaking', owner); },
                 pause: () => { if (active()) publish('paused', owner); },
                 resume: () => { if (active()) publish('speaking', owner); },
@@ -78,6 +124,11 @@ export function createTtsEngine(adapter = createWebSpeechAdapter()) {
     return {
         available: adapter.available,
         getState: () => state,
+        getVoices,
+        getVoiceAvailability,
+        subscribeVoices(listener) {
+            return adapter.subscribeVoices?.(listener) ?? (() => {});
+        },
         subscribe(listener) {
             listeners.add(listener);
             return () => listeners.delete(listener);
