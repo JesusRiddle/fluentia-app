@@ -10,9 +10,9 @@ Rama de trabajo: `feature/offline-learning`. Base de producción `main`: 5a80927
 |---|---|---|
 | 1 | Completada y reauditable | [Auditoría técnica](phase-01-audit.md) |
 | 2 | 9/10 etapas cerradas (90%); 2.10 diferida, pendiente de validación física | [Plan PWA y matriz de aceptación](phase-02-pwa-plan.md) |
-| 3 | 9/9 aprobadas en CI; Android diferido; riesgos residuales trasladados a F4 | [Descarga completa y aprendizaje offline](phase-03-content-plan.md) |
+| 3 | 9/9 aprobadas en CI; Android diferido; riesgos residuales pendientes de validación focalizada | [Descarga completa y aprendizaje offline](phase-03-content-plan.md) |
 | 4 | 9/9 cierre técnico en CI; Android diferido y deuda F3 pendiente | [Plan TTS y voces locales](phase-04-tts-plan.md) |
-| 5 | Pendiente | Manos libres, duración, pausas, bloqueo y alternativas |
+| 5 | Plan preparado; 5.01 siguiente | [Manos libres](phase-05-hands-free-plan.md) |
 | 6 | Pendiente | Recuperación activa, repetición espaciada y progreso |
 | 7 | Pendiente | Auditoría integral y validación física |
 
@@ -35,11 +35,11 @@ Rama de trabajo: `feature/offline-learning`. Base de producción `main`: 5a80927
 
 F3 cerrada en CI: baseline c824a1e, push 50355885184 y PR 50355896012; actualización documental d8686de6ff0fe86c3a6cff7b7fc43ee8f249c338, [push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50358958936) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50358967745) exitosas. Evidencia histórica en el contrato F3 y plan F2. Por decisión del usuario no repetir auditoría exhaustiva adicional; riesgos residuales registrados en plan F4. Android F2/F3 diferido, no aprobado.
 
-Baseline dde431a aprobado en CI push 50360878160 y PR 50360891122. 4.01 documentada en d2fab03. 4.02 implementada en 5d4dbaa. 4.03 implementada en ac5e5d3. 4.04 implementada en 26ad25f. 4.05 implementada en cac2eac. 4.06 implementada hasta 0659730. 4.07 implementada hasta 02682b2. F4 cerrada técnicamente en decb6c0 (push 50369490360, PR 50369495407). Siguiente: F5 del [plan F4](phase-04-tts-plan.md). Auditoría estática 4.01–4.04 realizada; correcciones c7c5b35 y detalles en plan F4. Pruebas acumulativas al cierre de F4; auditorías intermedias a solicitud del usuario.
+Baseline dde431a aprobado en CI push 50360878160 y PR 50360891122. 4.01 documentada en d2fab03. 4.02 implementada en 5d4dbaa. 4.03 implementada en ac5e5d3. 4.04 implementada en 26ad25f. 4.05 implementada en cac2eac. 4.06 implementada hasta 0659730. 4.07 implementada hasta 02682b2. F4 cerrada técnicamente en decb6c0 (push 50369490360, PR 50369495407). Siguiente: 5.01 del [plan F5](phase-05-hands-free-plan.md). Auditoría estática 4.01–4.04 realizada; correcciones c7c5b35 y detalles en plan F4. Pruebas acumulativas al cierre de cada fase; auditorías intermedias a solicitud del usuario.
 
 ## Prompt para retomar en un chat nuevo
 
-> Retoma Fluentia en https://github.com/JesusRiddle/fluentia-app, rama feature/offline-learning, PR #56 en borrador. Lee README.md y docs/offline/, especialmente phase-04-tts-plan.md. F3 cerrada en CI; no repetir auditoría completa. Verifica HEAD y verifica baseline F4 aprobado y prepara F5 del plan F4; no esperes CI por etapa, aplica KISS y reserva las suites para el cierre de fase. Conserva regresiones F1–F3, revisa deuda técnica focalizada y ejecuta suites completas al cierre. Actualiza guías y PR. Android físico diferido; no modificar mazos, catálogo, despliegue ni integrar main o publicar. No adelantar F6. Responde en español y con evidencia.
+> Retoma Fluentia en https://github.com/JesusRiddle/fluentia-app, rama feature/offline-learning, PR #56 en borrador. Lee README.md y todas las guías docs/offline/, especialmente README.md y phase-05-hands-free-plan.md. Verifica conexión GitHub, HEAD y CI pendientes; F4 cerrada técnicamente en decb6c0. Comienza 5.01 y continúa por etapas con KISS; corrige solo bloqueos y ejecuta suites acumulativas al cierre de fase. Manos libres opcional: web online, Flashcards y Práctica deben seguir operativas ante fallos offline; conserva progreso, alternativas textuales y recuperación selectiva. Android físico y riesgos focalizados F3 pendientes, no certificados. No repetir auditorías completas, no modificar mazos, catálogo, despliegue ni main, no merge ni publicación ni adelantar F6. Actualiza guías y PR con evidencia y avance.
 
 ## Requisito transversal: continuidad web
 
