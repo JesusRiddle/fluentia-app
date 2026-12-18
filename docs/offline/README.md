@@ -27,7 +27,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 - [ ] 2.09 Auditoría.
 - [ ] 2.10 Cierre.
  
-Último trabajo: CI de integración 2.03 aprobada; workflow de aplicación atómica iniciado. Próxima acción: comprobar su resultado, verificar package.json y package-lock.json en rama, retirar workflows temporales y cerrar 2.03 antes de 2.04. No hacer merge.
+Último trabajo: CI de integración 2.03 aprobada; primer workflow de aplicación falló por checkout superficial (bad object), corregido con fetch-depth: 0. Próxima acción: comprobar CI 50241889916, verificar ambos archivos npm en rama, retirar workflows temporales y cerrar 2.03 antes de 2.04. No hacer merge.
 
 ## Prompt para retomar en un chat nuevo
 
@@ -91,3 +91,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 ### Validación de integración 2.03
 - CI https://github.com/JesusRiddle/fluentia-app/actions/runs/50241549162: success; Vite 8.4.4, vite-plugin-pwa 2.0.0, workbox-build/window 7.4.1; 9 entradas precache (465.93 KiB), sin mazos/índices ni registro automático; lint/build y auditorías aprobados (4 moderadas conocidas de build, 0 altas/críticas y 0 producción).
 - Artefacto pwa-integration-lock 17201789436 de ejecución anterior. Workflow temporal de aplicación commit 58269d6065823d0bf08325f71c501c84df2fc181 valida archivos exactos con npm ci/lint/build/verificador/audit en job de solo lectura; segundo job aplica ambos archivos en un commit, comprobando blobs originales y configuración, sin ejecutar npm con permisos de escritura. Pendiente confirmación de ejecución y commit. No publicar.
+
+### Corrección de aplicación 2.03
+- CI 50241719106: validate exitoso; apply falló con fatal: bad object c0d4ff77... porque checkout fetch-depth: 1 omitía el commit de comparación. No hubo escritura de dependencias.
+- Commit c1232c17d2a91621489f8c16c77e5b6f9fee2263: fetch-depth: 0 solo en job apply, mantiene comprobaciones y push no forzado. Nueva ejecución https://github.com/JesusRiddle/fluentia-app/actions/runs/50241889916 pendiente de confirmación.
