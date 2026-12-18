@@ -308,6 +308,14 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                     <div className="review-card-shell">
                         <div
                             className="flashcard-container"
+                            tabIndex={0}
+                            aria-label="Voltear tarjeta"
+                            onKeyDown={event => {
+                                if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+                                    event.preventDefault();
+                                    handleFlip();
+                                }
+                            }}
                             onClick={handleFlip}
                             onTouchStart={handleTouchStart}
                             onTouchEnd={handleTouchEnd}

@@ -1,6 +1,6 @@
 # Fase 2 — Plan técnico PWA
 
-Estado: 2.01–2.07 cerradas; candidato y aplicación 2.08 aprobados, CI definitiva pendiente. El estado y siguiente acción están en [seguimiento](README.md).
+Estado: 2.01–2.08 cerradas; 2.09 en validación. Ver [seguimiento](README.md).
 
 ## Objetivo y límites
 Instalación en Chrome Android, shell offline, actualizaciones controladas, conectividad y errores claros. Conservar React/Vite, GitHub Pages, UI, 112 mazos, catálogo, claves de preferencias y lógica de aprendizaje. F3 descarga completa de contenido e índices; F4 voz offline; F5 manos libres; F6 pedagogía; F7 auditoría integral. No afirmar que todo funciona offline en F2.
@@ -25,7 +25,7 @@ Política implementada y validada en 2.07: activación natural al cerrar todos l
 - Mantener tema, accesibilidad, responsive, foco y anuncios de estado; evitar saturar header. No introducir pantallas nuevas innecesarias.
 
 ## Archivos y pruebas
-vite.config.js, package.json/lock, index.html, eslint.config.js, public/manifest.webmanifest e iconos, src/sw.js, src/pwa/{install,register}.js, componentes InstallControl/PwaStatus/UpdateNotice, App/Home/CardSearch, guardas browserSafety/loadError, CSS existente. Verificadores scripts/verify-pwa-* (identidad Python, build Node y seis suites Chromium). CI permanente consolidada en ci.yml; pendiente su primera ejecución. No modificar JSON editorial ni despliegue sin autorización.
+vite.config.js, package.json/lock, index.html, eslint.config.js, public/manifest.webmanifest e iconos, src/sw.js, src/pwa/{install,register}.js, componentes InstallControl/PwaStatus/UpdateNotice, App/Home/CardSearch, guardas browserSafety/loadError, CSS existente. Verificadores scripts/verify-pwa-* (identidad Python, build Node y seis suites Chromium). CI permanente consolidada en ci.yml; aprobada en CI 50246671892. No modificar JSON editorial ni despliegue sin autorización.
 
 ## Etapas secuenciales
 | ID | Entregable | Criterio de salida |
@@ -41,7 +41,7 @@ vite.config.js, package.json/lock, index.html, eslint.config.js, public/manifest
 | 2.09 | Auditoría | seguridad, rendimiento, accesibilidad, regresiones, código compacto |
 | 2.10 | Cierre | docs, PR sin merge y validación Android real |
 
-## Matriz de aceptación (31 criterios; evidencia acumulada hasta candidato 2.08)
+## Matriz de aceptación (31 criterios; evidencia acumulada hasta 2.08)
 Automatizar lo reproducible con Playwright como devDependency; separar comprobaciones manuales. Usar producción compilada, origen limpio y subruta /fluentia-app/; simulación offline más reapertura real. No declarar instalación física por emulación.
 
 ### Instalación (5)
@@ -94,3 +94,5 @@ npm ci, lint, build y pruebas deben pasar; CI ampliada. Verificar artefacto real
 - Seguridad: reevaluar advisories de build, licencias y dependencias; medir tamaño de shell y rendimiento, accesibilidad de foco/estados, mantener código compacto y CI reproducible.
 - Android físico en origen HTTPS aislado: instalación, standalone, modo avión, cierre/reapertura. No desplegar a producción para probar ni dar por cerrada la fase sin esa prueba.
 - Evidencias, commits, pasos de cierre de 2.08 y prompt de reanudación: [seguimiento](README.md).
+
+2.09: integridad SHA-256 por recurso y reparación explícita del shell, sin activación forzada. Prueba expulsión/corrupción añadida; no marcar matriz hasta CI. Pendientes restantes: cuota, rechazo de versión incompatible, regresiones y accesibilidad.

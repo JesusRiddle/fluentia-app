@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import UpdateNotice from './UpdateNotice.jsx'
 import { getRegistrationState, subscribeRegistration } from '../pwa/register.js'
 
-function checkShell(controller) {
+function checkShell(controller, repair = false) {
   return new Promise(resolve => {
     if (!controller) return resolve(false)
     const channel = new MessageChannel()
@@ -11,9 +11,9 @@ function checkShell(controller) {
       channel.port1.close()
       resolve(value === true)
     }
-    const timer = setTimeout(() => finish(false), 2500)
+    const timer = setTimeout(() => finish(false), repair ? 30000 : 5000)
     channel.port1.onmessage = event => finish(event.data)
-    try { controller.postMessage({ type: 'FLUENTIA_CHECK_SHELL' }, [channel.port2]) }
+    try { controller.postMessage({ type: repair ? 'FLUENTIA_REPAIR_SHELL' : 'FLUENTIA_CHECK_SHELL' }, [channel.port2]) }
     catch { finish(false) }
   })
 }
@@ -22,6 +22,16 @@ export default function PwaStatus() {
   const registration = useSyncExternalStore(subscribeRegistration, getRegistrationState)
   const [online, setOnline] = useState(navigator.onLine)
   const [shell, setShell] = useState('checking')
+  const [repairing, setRepairing] = useState(false)
+  const [repairError, setRepairError] = useState(false)
+  async function repairShell() {
+    setRepairing(true)
+    setRepairError(false)
+    const ready = await checkShell(navigator.serviceWorker?.controller, true)
+    setShell(ready ? 'ready' : 'missing')
+    setRepairError(!ready)
+    setRepairing(false)
+  }
   useEffect(() => {
     let generation = 0
     let alive = true
@@ -58,5 +68,8 @@ export default function PwaStatus() {
     <span>{online ? 'Conexión detectada' : 'Sin conexión'}</span>
     <span>{text}</span>
     <span>Mazos y voces: descarga aún no disponible</span>
-  </div><UpdateNotice /></>
+  </div>{shell === 'missing' && online && <section className="pwa-update" aria-label="Reparación offline">
+    <button type="button" className="pill-btn" disabled={repairing} onClick={repairShell}>{repairing ? 'Reparando…' : 'Reparar aplicación offline'}</button>
+    {repairError && <p role="status">No se pudo reparar esta versión. Comprueba la conexión o termina tu sesión y vuelve a abrir Fluentia cuando haya una actualización.</p>}
+  </section>}<UpdateNotice /></>
 }

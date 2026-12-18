@@ -7,7 +7,7 @@
     --card-bg: #FFFFFF;
     --card-border: #E7E7EE;
     --text: #171923;
-    --muted: #737784;
+    --muted: #686C79;
     --primary: #6D5CE7;
     --primary-dark: #5A48D8;
     --primary-soft: #F0EDFF;
@@ -1147,3 +1147,8 @@ html, body {
 .pwa-update { max-width: 650px; margin: 8px auto; padding: 0 16px; text-align: center; color: var(--muted); font-size: .85rem; }
 .pwa-update p { margin: 6px 0; }
 .pwa-update .pill-btn { min-height: 44px; }
+
+.flashcard-container:focus-visible, .pwa-update .pill-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+    .flashcard-inner, html, body { transition-duration: 0s; }
+}

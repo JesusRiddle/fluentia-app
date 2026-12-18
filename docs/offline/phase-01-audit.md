@@ -21,7 +21,7 @@ Estado: completada y reauditable; actualizar esta referencia cuando cambie arqui
 | Actualizaciones | Dos builds reales; espera, posposición, fallo, sesión y temporizador activos, dos clientes y conservación de preferencias/repasos/caché ajena | Clientes suspendidos y escenarios físicos; coherencia futura con contenido |
 | StudyMode/PracticeMode | TTS existente con guardas, marcas fluentia:review-cards:v1 | F4 motor común y voces; F6 progreso y pedagogía |
 | StudyTimer | Plazo absoluto, alarma Web Audio/vibración; no recarga automática en 2.07 | F5 suspensión y alarma física |
-| CI | Playwright 1.66.1 fijado y pruebas ampliadas aprobadas | CI permanente 2.08 |
+| CI | Playwright 1.66.1 fijado y pruebas ampliadas aprobadas | CI permanente aprobada 50246671892 |
 | Seguridad | 4 moderadas de build conocidas, 0 altas/críticas/producción | Reevaluación 2.09 |
 
 ## Riesgos y decisiones
@@ -32,3 +32,5 @@ Estado: completada y reauditable; actualizar esta referencia cuando cambie arqui
 - F3: descarga única de mazos multilingües; incluir índices con hash y mazos sin hash coherentes con catálogo. Validar inventario/integridad antes de marcar completo; conservar versión anterior hasta commit de metadatos. Medir cuota y recursos externos (image_url no inspeccionados exhaustivamente).
 - F4: localService es indicio; comprobar síntesis offline real de cada voz, incluyendo español. F5: probar bloqueo, suspensión, llamadas, Bluetooth y retorno. Alternativa pantalla encendida.
 - F2 no certifica audio ni mazos offline. Evidencias históricas y pendientes operativos en [seguimiento](README.md).
+
+2.09 en curso: integridad SHA-256 y reparación explícita del shell implementadas; pendiente CI. No mezclar bytes de otra compilación ni recargar clientes.
