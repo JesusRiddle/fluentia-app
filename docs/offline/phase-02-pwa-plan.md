@@ -1,6 +1,6 @@
 # Fase 2 — Plan técnico PWA
 
-Estado: planificada, implementación no iniciada. Leer [auditoría](phase-01-audit.md) y [seguimiento](README.md).
+Estado: preparación 2.01 en curso; integración funcional no iniciada. Leer [auditoría](phase-01-audit.md) y [seguimiento](README.md).
 
 ## Objetivo y límites
 Instalación en Chrome Android, shell offline, actualizaciones controladas, conectividad y errores claros. Conservar React/Vite, GitHub Pages, UI, 112 mazos, catálogo, claves de preferencias y lógica de aprendizaje. F3 descarga completa de contenido e índices; F4 voz offline; F5 manos libres; F6 pedagogía; F7 auditoría integral. No afirmar que todo funciona offline en F2.
@@ -16,12 +16,12 @@ Preferir vite-plugin-pwa + Workbox injectManifest (control futuro de descargas; 
 - Mantener UI usable sin SW o cuando registro/instalación falle; detectar API, contexto seguro y errores.
 
 ## Ciclo de vida
-Usar registro tipo prompt, sin activación ni recarga automática en actualizaciones. Instalar recursos nuevos antes de ofrecer activar; si descarga falla conservar SW activo. Avisar versión disponible, Ahora/Más tarde. Evitar activar con sesión o temporizador en curso; coordinar pestañas/clientes, evitar bucles de recarga y listeners duplicados en StrictMode. Verificar controllerchange y recargar una sola vez cuando sea seguro; si otro cliente sigue ocupado, diferir activación o avisar claramente. No mezclar assets de builds incompatibles; probar despliegue que retira hashes antiguos. Fase 3 deberá coordinar también versión del contenido. No limpiar caché previa antes de instalación exitosa. Definir recuperación ante cache corrupta o expulsada.
+Usar registro tipo prompt, sin activación ni recarga automática en actualizaciones. Instalar recursos nuevos antes de ofrecer activar; si descarga falla conservar SW activo. Avisar versión disponible, Ahora/Más tarde. Evitar activar con sesión o temporizador en curso; coordinar pestañas/clientes, evitar bucles de recarga y listeners duplicados en StrictMode. Verificar controllerchange y recargar una sola vez cuando sea seguro; si otro cliente sigue ocupado, diferir activación o avisar claramente. No mezclar assets de builds incompatibles; probar despliegue que retira hashes antiguos. Fase 3 deberá coordinar también versión del contenido. No limpiar caché previa antes de instalación exitosa. El nombre de caché por sí solo no garantiza coherencia: diseñar protocolo de clientes ocupados (incluido temporizador/alarma, sesión y cargas pendientes), contemplar pestañas suspendidas o antiguas, y preferir activación natural cuando todos los clientes cierren si no hay coordinación confiable. No usar skipWaiting incondicional. Definir recuperación ante cache corrupta o expulsada.
 
 ## UX
 - Instalación discreta: capturar beforeinstallprompt cuando exista, pedir instalación por gesto, manejar appinstalled/rechazo y standalone; si no disponible, instrucciones contextualizadas para navegador compatible. No confundir ausencia del evento con app instalada.
 - Indicadores separados: conectividad reportada (navigator.onLine orientativo), shell listo y actualización disponible. Confirmar shell mediante SW/inventario, no por estar online. Nunca mostrar contenido completo descargado en F2.
-- App.jsx: error visible al abrir mazo o índice no disponible, reintento, conservar navegación, distinguir cancelación/AbortError, error HTTP y falta de red. No sobrescribir solicitud más reciente con una anterior.
+- App.jsx: error visible al abrir mazo, reintento, conservar navegación, distinguir cancelación/AbortError, error HTTP y falta de red. No sobrescribir solicitud más reciente con una anterior. CardSearch ya tiene error/reintento: reutilizar y adaptar, sin duplicar. Proteger lectura de preferencias corruptas, storage bloqueado y speechSynthesis ausente para que el shell arranque.
 - Mantener tema, accesibilidad, responsive, foco y anuncios de estado; evitar saturar header. No introducir pantallas nuevas innecesarias.
 
 ## Archivos previstos
@@ -30,7 +30,7 @@ vite.config.js, package.json y lockfile, index.html, eslint.config.js (override 
 ## Etapas secuenciales
 | ID | Entregable | Criterio de salida |
 |---|---|---|
-| 2.01 | Preparación, rama existente y compatibilidad | versiones verificadas, baseline lint/build y plan ajustado |
+| 2.01 | Preparación, rama existente y compatibilidad | versiones verificadas, baseline lint/build, auditoría comparativa sin altas/críticas no resueltas y plan ajustado |
 | 2.02 | Identidad PWA | manifiesto e iconos válidos, scope correcto |
 | 2.03 | Integración Vite/Workbox | build reproducible, artefactos correctos |
 | 2.04 | SW shell | arranque offline, inventario sin contenido F3 |
@@ -86,4 +86,12 @@ Automatizar lo reproducible con Playwright como devDependency; separar comprobac
 - [ ] Manejo de recursos no disponibles.
 
 ## Calidad y cierre
-npm ci, lint, build y pruebas deben pasar; CI ampliada. Verificar artefacto real: scope, referencias, tamaños, hashes y exclusiones. Código compacto, sin redundancias, sin errores normales de consola, accesible, sin nuevas vulnerabilidades altas/críticas sin resolver. Validación física en Android (modo avión, cierre y reapertura) obligatoria para cierre definitivo; si no se dispone de dispositivo, marcar pendiente y no dar fase por cerrada. La reproducción con pantalla bloqueada se investiga después; no prometerla. PR sin merge automático. No implementar F3+ en este PR.
+npm ci, lint, build y pruebas deben pasar; CI ampliada. Verificar artefacto real: scope, referencias, tamaños, hashes y exclusiones. Código compacto, sin redundancias, sin errores normales de consola, accesible, sin nuevas vulnerabilidades altas/críticas sin resolver. Validación física en Android (modo avión, cierre y reapertura) mediante entorno HTTPS de pruebas aislado o instalación local segura, sin publicar main ni permitir un SW experimental con el mismo scope de producción. Es obligatoria para cierre definitivo; si no se dispone de dispositivo, marcar pendiente y no dar fase por cerrada. La reproducción con pantalla bloqueada se investiga después; no prometerla. PR sin merge automático. No implementar F3+ en este PR.
+
+## Ajustes derivados de la reauditoría
+- 2.01: distinguir compatibilidad de seguridad. Capturar auditoría baseline y candidato (total y producción) en JSON; remediar altas/críticas sin --force, comprobar versiones y repetir lint/build. No atribuir vulnerabilidades heredadas únicamente por comparar recuentos. Documentar las moderadas restantes, alcance y mitigación.
+- 2.03: prueba mínima real de injectManifest, porque CI de 2.01 solo instaló paquetes y compiló app sin plugin activo. Fijar dependencias directas necesarias, no añadir módulos Workbox sin uso.
+- 2.04: validar inventario de shell contra dist; los índices suman 5.123 MB y deben quedar excluidos; verificar caché efectiva, rutas con query, respuestas no HTML y fallback limitado a navegación propia. No basar indicador de shell listo solamente en navigator.serviceWorker.ready.
+- 2.07: probar versión antigua mientras se publica nueva con hashes anteriores retirados, concurrencia, espera y cierre de pestañas; evitar limpieza global y pérdida de datos. Exponer estado de StudyTimer sin acoplarlo al SW. Si falla coordinación, ofrecer cerrar y reabrir todas las instancias.
+- 2.08: pruebas de preferencias corruptas/denegadas, API TTS ausente, solicitudes concurrentes, búsqueda ya abierta sin red, indicador de conectividad falso positivo, primera visita offline (fallo esperado), y shell expulsado (recuperación online). Añadir checks a los 31 originales como subcasos, no duplicar criterios.
+- 2.10: planificar pronto un entorno de prueba HTTPS con origen o scope distinto de producción; localhost es útil para automatización pero no sustituye prueba física real.
