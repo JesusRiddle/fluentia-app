@@ -1,66 +1,31 @@
-# Fase 3 — Descarga y aprendizaje sin conexión
+# Fase 3 — Contenido descargable
 
-Estado: 9/9 etapas aprobadas en CI; Android físico diferido; dos riesgos focalizados mitigados y probados en auditoría F1–F5 (69cc574), con límite residual de ventana que aparece después del último censo de clientes y suspensión física. Ver [seguimiento](README.md) y [cierre y evidencia](phase-03-content-contract.md#resultado-309). La integración/publicación sigue condicionada a evidencia física y autorización.
+9/9 etapas aprobadas en CI. Android físico diferido. Contrato normativo: [descriptor, almacenamiento y lectura](phase-03-content-contract.md). Evidencia y riesgos actuales: [seguimiento](README.md).
 
-## Objetivo y alcance
+## Alcance
 
-Descargar explícitamente en una sola operación todo el contenido educativo disponible en los cinco idiomas (en/fr/it/pt/de), incluidos los cinco índices de búsqueda, y usarlo sin red tras cerrar y reabrir la PWA. El catálogo y la aplicación base pertenecen al shell. Las 41 entradas pendientes no son descargables; el conteo se recalcula en cada build. No descargar voces, generar audio, cambiar pedagogía ni editar mazos. No prometer imágenes externas offline, persistencia indefinida o funcionamiento con pantalla bloqueada.
+Descarga explícita de todos los mazos disponibles y cinco índices, utilización offline después de cerrar/reabrir, sin descargar voces ni imágenes opcionales. Una fuente educativa, sin editar mazos ni catálogo. El estado ready exige publicación verificada; no depende de voz, conexión reportada o instalación.
 
-Base verificada: ab7ba634dcaa60fb1dc16b687527ed35d4f1c821, [CI PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50249902592) y [CI push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50249892851) aprobadas. 3.01 aprobada en 8a4c608 con [CI push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50326048199) y [CI PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50326058713): 117 payloads, 12,491,554 bytes y 8,335 tarjetas, ver [contrato](phase-03-content-contract.md). Mantener presupuesto <1 MiB y nueve regresiones Chromium de F2 conforme a la [transición](phase-02-pwa-plan.md#transición-a-f3-regresiones-que-deben-conservarse).
+## Etapas
 
-## Diseño acordado en 3.01
+| ID | Entregable aprobado técnicamente |
+|---|---|
+| 3.01 | Inventario real, cobertura, IDs, tamaño e imágenes |
+| 3.02 | Descriptor inmutable anclado al shell |
+| 3.03 | Motor de descarga, staging, integridad, cancelación |
+| 3.04 | Lectura compatible, búsqueda y aprendizaje textual offline |
+| 3.05 | Control de descarga, recuperación y eliminación por gesto |
+| 3.06 | Cuota, persistencia, corrupción, expulsión y diarios |
+| 3.07 | Versionado, clientes y limpieza conservadora |
+| 3.08 | Calidad, rendimiento, seguridad y CI |
+| 3.09 | Validación acumulativa y protocolo físico |
 
-- Fuente de verdad: módulos disponibles de src/data/modules.js, archivos de public/data, índices generados por scripts/generate-card-search.mjs y rutas efectivas de dist. Los índices llevan hash de Vite y los mazos no; no inferir nombres a partir de idioma ni descargar archivos huérfanos. Inventariar image_url y demás recursos; distinguir locales requeridos, opcionales y externos. No eliminar metadatos ni hacer solicitudes externas de descarga automática; si falta imagen opcional, la tarjeta textual sigue usable.
-- Manifiesto de contenido generado en build, determinista, con versión de esquema, identificador derivado de rutas/digests, rutas relativas al scope, tamaños UTF-8 reales, SHA-256 e inventario de tipos/idiomas. Vincular a la versión del shell mediante descriptor inmutable verificable (ver contrato 3.01, descriptor precacheado con integridad); no confiar en un manifiesto mutable de la red. Validar esquema, rutas únicas de mismo origen dentro del scope, catálogo/índices/IDs y respuestas reales de dist; comprobar reproducibilidad y exclusión de los payloads educativos del precache.
-- Cobertura: contar tarjetas y traducciones por idioma, distinguir módulos no disponibles de traducción parcial. App usa primera tarjeta como indicador de idioma; el generador deriva filas por tarjeta. La auditoría retroactiva exige idioma íntegro o totalmente ausente por mazo hasta que exista un modelo explícito de disponibilidad parcial; nunca completa traducciones automáticamente. Detectar referencias de índices a mazo/tarjeta inexistentes y diferencias de ejemplos; no cambiar identidad de module/level/card.id ni claves de repaso.
-- Cache Storage para payloads, IndexedDB para metadatos de versión publicada, estado y coordinación. Separar shell-v1 de cachés de contenido propias; validar status, tamaño e integridad antes de guardar. Bajar con concurrencia acotada, progreso por bytes/elementos, cancelación y reintento. Nunca usar HTTP cache, respuesta opaca, HTML de fallback ni error como prueba de disponibilidad.
-- Publicación lógica atómica: preparar versión aislada y verificar todos los recursos antes de cambiar el puntero mediante una transacción; Cache Storage no tiene transacciones multi-recurso. Nunca anunciar lista una descarga parcial; fallo/cancelación/cuota/interrupción preservan versión completa anterior. Reconciliar huérfanos, metadatos corruptos y expulsión tras reinicio. Evitar carreras entre pestañas, descarga, borrado y actualización; fijar versión por cliente/operación. Eliminar solo cachés propias exactas y solo cuando ninguna sesión compatible las necesite; limpieza recuperable, sin tocar preferencias ni shell.
-- Coherencia: servir desde el paquete comprometido compatible para mazos e índices aun online. No mezclar mazos sin hash de un despliegue nuevo con índices de uno anterior. Sin paquete compatible, con SW activo compatible verificar bytes de red contra descriptor; sin controlador compatible conservar acceso online como F2 (sin etiqueta de descarga ni garantía de versión); detectar incompatibilidad verificable y recuperar con actualización/reintento, no usar otra versión offline silenciosamente. Revisar rutas actuales de App.jsx y CardSearch.jsx y test de dos builds. Activación natural de SW, sin skipWaiting ni recarga forzada, no interrumpir estudio ni temporizador.
-- Cuota: navigator.storage.estimate() orienta, no garantiza; calcular tamaño de descarga y espacio adicional temporal conservando versión previa, manejar QuotaExceededError y recuperar. Solicitar persistencia solo por acción explícita si procede; no garantizarla ni borrar datos de otros proyectos del origen.
-- UX: control discreto de descargar todo, progreso, cancelar, reintentar/reparar, actualizar y eliminar contenido con confirmación. Diferenciar shell, conectividad, contenido verificado y voces; tamaño estimado/real cuando se conozca. Estado listo solo tras comprobar inventario; revalidar en arranque/foco/visibilidad/controlador y tras operaciones sin bloquear UI. Si falla recurso, degradar con mensaje y recuperación; sin falso listo. Accesibilidad, tema, responsive y estados anunciados sin saturar lector de pantalla.
+## Aceptación y evidencia
 
-## Etapas y aceptación
+- Inventario es exacto al build, no conteos fijos ni validación de calidad lingüística. Dos builds idénticos y fixtures aislados de cambio de contenido comprueban reproducibilidad.
+- Interrupciones, cancelación, descarga parcial, 503/HTML/corrupción/redirección y reinicio persistente no publican datos incompletos. Reintento, reparación y cuota real CDP preservan puntero anterior.
+- Flashcards, ejemplos, marcas, Práctica textual, búsqueda en cinco idiomas, tarjeta exacta y retorno funcionan con paquete descargado. Sin descarga, error recuperable offline; online mantiene acceso incluso con descriptor ausente/dañado, sin certificar versión ni paquete.
+- Dos builds, sesión/temporizador, dos clientes, fallo de instalación/descarga, activación natural y limpieza selectiva sin borrar progreso. Pruebas focalizadas de lock y nueva ventana aprobadas en auditoría 69cc574; subsisten límites del [seguimiento](README.md).
+- Calidad: teclado, foco, contraste, tema y ancho; métricas de latencia y uso orientativas, no certificación WCAG ni memoria total. CI de build/identidad/búsqueda y cuatro suites F3 sumadas a nueve F2.
 
-Resultado y decisiones de 3.01: [inventario y contrato](phase-03-content-contract.md). El avance se mide por etapas, no por criterios ni esfuerzo.
-
-| Etapa | Entregable | Criterio de salida |
-|---|---|---|
-| 3.01 (aprobada) | Inventario y contrato | Recontar build real, tamaños/digests, cobertura idiomas, imágenes, rutas e IDs; documentar hallazgos y diseño de versionado/almacenamiento; baseline CI aprobada y sin cambio de contenido |
-| 3.02 (aprobada) | Manifiesto y verificadores | Descriptor determinista anclado al shell, catálogo/índices/mazos exactos, integridad comprobada, esquema/rutas/digests inválidos rechazados, descriptor como único JSON adicional en precache; regresiones F2 verdes |
-| 3.03 (aprobada) | Motor de descarga | Caché staging, progreso, cancelación/reintento, publicación atómica, recuperación tras interrupción y errores; ningún parcial figura listo |
-| 3.04 (aprobada) | Lectura y aprendizaje offline | Catálogo, flashcards, repaso, práctica textual y buscador de cinco idiomas desde paquete compatible; apertura exacta y retorno; ausencia de audio no bloquea |
-| 3.05 (aprobada) | Control y UX | Descarga explícita, estado, tamaño, cancelar/reintentar, actualizar, reparar y eliminar con confirmación accesible; shell/voces separados |
-| 3.06 (aprobada) | Cuota e integridad | Estimación, cuota CDP, corrupción/expulsión, persistencia no garantizada, recuperación, borrado selectivo; intactos otros proyectos y progreso |
-| 3.07 (ejecutada; CI final) | Versionado y concurrencia | Dos builds reales, actualización fallida/pospuesta, dos clientes y sesiones activas, no mezcla, cachés obsoletas seguras, cierre/reapertura |
-| 3.08 (ejecutada; CI final) | Automatización y auditoría | CI permanente con nuevas pruebas y regresiones F2, rendimiento/memoria, seguridad y accesibilidad; evidencia por criterio |
-| 3.09 (ejecutada; CI final) | Cierre automatizado y protocolo físico | Matriz de salida y guía Android acumulativa, PR borrador y CI del HEAD; validación física explícitamente pendiente si no ejecutada |
-
-## Matriz de aceptación
-
-Los criterios automatizados fueron aprobados en c824a1e (push 50355885184 y PR 50355896012); evidencia en el contrato F3. El criterio Android queda pendiente incluso con CI verde.
-
-- [x] Inventario de todos los mazos disponibles y cinco índices, versión/digests de auditoría reproducibles, tamaño y recursos locales/externos clasificados (3.01; manifiesto operativo en 3.02).
-- [x] Cobertura por tarjeta/idioma y correspondencia índice–mazo–ID reportadas; sin alteración editorial (3.01).
-- [x] Descriptor operativo validado y anclado al shell; payloads excluidos del precache, reproducibilidad y casos negativos y CI/Chromium aprobados (3.02).
-- [x] Primera visita sin descarga conserva shell F2; descarga completa por gesto, progreso y tamaño coherentes; no descargar voces (control real 3.05 aprobado en CI).
-- [x] Interrupción de red, HTTP 503, bytes corruptos, cancelación y cierre a mitad de descarga no publican parcial; reintento funciona (suite de motor 3.03 aprobada en CI).
-- [x] Descarga completa verificada; modo offline, recarga y reinicio Chromium persistente; mazos nunca abiertos funcionan (suite ampliada 3.04 aprobada en CI).
-- [x] Flashcards, marcas/repasos, práctica textual y búsqueda global en los cinco idiomas con contenido disponible; tarjeta exacta y retorno; idioma ausente y voz no disponible claros (regresión ampliada 3.04 aprobada en CI).
-- [x] (CI final: verify-pwa-update y verify-content-update) Actualización de dos builds mantiene versión anterior funcional ante fallo; no mezcla de rutas sin hash y hash; sesiones, temporizador y dos clientes intactos.
-- [x] Cuota insuficiente mediante CDP, metadatos/caché corruptos o eliminados, reparación y borrado explícito; datos ajenos, shell y preferencias intactos. Suite aprobada en 3.06 (e7edca0).
-- [x] UX móvil/escritorio accesible, teclado/foco, tema, mensajes y cancelación; sin errores normales de consola (regresiones 3.05; auditoría accesibilidad más amplia en 3.08, no certificación WCAG).
-- [x] (CI final: verificadores de build/identidad/auditoría, verify-card-search y verify-content-quality) CI reproducible sin modificar lockfile, auditoría de dependencias y presupuesto shell; medir tamaño del paquete y pico temporal.
-- [ ] Android físico: instalar/reabrir, descargar, modo avión con Wi-Fi y USB desconectados, abrir mazos no visitados y buscar, recuperar al reconectar, espacio y expulsión reales según sea posible. Evidencia por SHA/navegador/dispositivo; no sustituir 2.10 ni pruebas F4/F5.
-
-## Prioridades ajustadas tras la revisión retroactiva
-
-Se conservan nueve etapas; 3.07–3.09 se ejecutan de forma consecutiva por autorización expresa. 3.01–3.05 mantienen su aprobación de baseline y la regresión del HEAD es un requisito adicional.
-
-- **3.06 — Cuota e integridad:** estimar bytes adicionales de staging conservando la publicación previa; distinguir tamaño exacto de payload, espacio de origen orientativo y overhead desconocido. No bloquear definitivamente por una estimación baja/desconocida: permitir reintento explícito, tratar QuotaExceededError real y no borrar otras cachés. Persistencia solo por gesto y con resultado/limitación explícitos. Usar CDP para provocar cuota real de contenido (no solo shell); probar descarga inicial y reparación fallida preservando puntero anterior, ausencia/evicción de caché y DB, puntero malformado, diario deleting interrumpido, reparación y eliminación exacta. Si falta registro de propiedad, no adoptar ni borrar un huérfano; explicar límite de recuperación.
-- **3.07 — Versionado y concurrencia:** mantener prueba de dos builds con cambio exclusivo de UI y sumar dos builds con payload cambiado únicamente en fixture aislada (mismo path de mazo, distinto digest e índice hash). Verificar cliente antiguo online/offline, paquete nuevo/obsoleto, sesión y temporizador, actualización fallida/pospuesta, dos pestañas y lock compartido/exclusivo entre SW. Definir política de retención/limpieza segura de generaciones retiradas y otras versiones; no borrar por prefijo ni por TTL ciego, ni determinar que un cliente suspendido ya no existe sin evidencia. Medir crecimiento por reparación/actualización y preservar estado ante interrupción.
-- **3.08 — Calidad y automatización:** conservar trece suites y separar únicamente si mejora diagnóstico/tiempo. Medir bytes/pico temporal, memoria por tres descargas concurrentes y lecturas de índices, latencia de verificación/arranque en CI con varias muestras (sin umbral temporal frágil, distinguir muestras de heap de página de memoria total). Revisar accesibilidad, actualización de estado, teclado, contraste, foco, tema y pantallas estrechas; no declarar conformidad WCAG ni validación móvil física. Auditar dependencias y seguridad sin cambios de contenido o lockfile innecesarios.
-- **3.09 — Cierre:** evidencia por criterio, SHA y resultado de CI; protocolo Android acumulativo para instalación, cierre/reapertura, descargas, modo avión, búsqueda, recuperación y almacenamiento. Mantener 2.10 diferida y distinguir pruebas automatizadas de físicas. F4–F7 conservan su alcance, no publicar sin autorización.
-
-## Ejecución y continuidad (registro histórico de F3)
-
-Por autorización del usuario, ejecutar 3.07–3.09 consecutivas, con commits y comprobación local por etapa y CI acumulativa final; inspeccionar HEAD/CI, implementar solo el alcance acordado, revisar diff y pruebas, corregir regresiones, registrar commit/CI y pendientes en [seguimiento](README.md). Mantener PR #56 acumulativo en borrador (sin merge/despliegue), sin cambios de contenido educativo ni deploy.yml. El protocolo [Android F2](phase-02-android-validation.md) conserva baseline propio; complementado por el [protocolo Android F3](phase-03-android-validation.md) para distinguir mazo descargado y no descargado. Práctica textual (3.04) debe permitir responder sin audio sin rediseñar pedagogía; no certificar voz sin internet ni bloqueo sin evidencia física; el progreso pedagógico corresponde a F6. Cierre físico y publicación requieren evidencia y autorización.
+**Pendiente físico:** [C01–C12](phase-03-android-validation.md) junto con P01–P10 F2. No certificar audio, bloqueo ni permanencia del almacenamiento.
