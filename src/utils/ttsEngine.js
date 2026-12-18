@@ -148,7 +148,7 @@ export function createTtsEngine(adapter = createWebSpeechAdapter(), preferences 
         }, ms);
     }
 
-    function speak({ owner, text, locale, rate = 1, voice }) {
+    function speak({ owner, text, locale, rate = 1, voice, onComplete }) {
         if (owner == null || typeof text !== 'string' || !text.trim() ||
             typeof locale !== 'string' || !locale.trim() ||
             !Number.isFinite(rate) || rate < 0.1 || rate > 10) return false;
@@ -168,12 +168,13 @@ export function createTtsEngine(adapter = createWebSpeechAdapter(), preferences 
         const active = () => id === generation;
         const spokenText = prepareSpeechText(text);
         playbackLimit = Math.min(300000, Math.max(15000, spokenText.length * 200 / rate + 5000));
-        const finish = error => {
+        const finish = (error, completed = false) => {
             if (!active()) return;
             if (error) stop(error, owner);
             else {
                 invalidate();
                 publish('idle');
+                if (completed) onComplete?.();
             }
         };
         publish('starting', owner);
@@ -196,7 +197,7 @@ export function createTtsEngine(adapter = createWebSpeechAdapter(), preferences 
                     armTimeout(playbackLimit, id);
                     publish('speaking', owner);
                 },
-                end: () => finish(null),
+                end: () => finish(null, true),
                 error: event => {
                     if (!active()) return;
                     if (['canceled', 'interrupted'].includes(event?.error)) finish(null);
