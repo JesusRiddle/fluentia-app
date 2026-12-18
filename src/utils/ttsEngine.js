@@ -40,8 +40,8 @@ export function createWebSpeechAdapter(browser = globalThis) {
             synthesis.speak(utterance);
         },
         cancel: () => synthesis?.cancel?.(),
-        pause: () => synthesis?.pause?.(),
-        resume: () => synthesis?.resume?.()
+        pause: () => synthesis.pause(),
+        resume: () => synthesis.resume()
     };
 }
 
@@ -62,6 +62,13 @@ export function createTtsEngine(adapter = createWebSpeechAdapter(), preferences 
     } catch { /* Invalid or unavailable storage: use automatic selection. */ }
     let state = { status: 'idle', owner: null, error: null };
     let generation = 0;
+    let timer;
+    let playbackLimit = 0;
+
+    function invalidate() {
+        generation += 1;
+        clearTimeout(timer);
+    }
     const listeners = new Set();
 
     function getVoices() {
@@ -107,24 +114,35 @@ export function createTtsEngine(adapter = createWebSpeechAdapter(), preferences 
         listeners.forEach(listener => listener());
     }
 
-    function cancel(owner) {
-        if (owner !== undefined && owner !== state.owner) return;
-        generation += 1;
+    function stop(error = null, owner = state.owner) {
+        invalidate();
         try {
             adapter.cancel();
         } catch {
-            publish('error', null, 'speech-failed');
+            publish('error', owner, 'speech-failed');
             return false;
         }
-        publish('idle');
+        publish(error ? 'error' : 'idle', error ? owner : null, error);
         return true;
+    }
+
+    function cancel(owner) {
+        if (owner !== undefined && owner !== state.owner) return false;
+        return stop();
+    }
+
+    function armTimeout(ms, id) {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            if (id === generation) stop('timeout');
+        }, ms);
     }
 
     function speak({ owner, text, locale, rate = 1, voice }) {
         if (owner == null || typeof text !== 'string' || !text.trim() ||
             typeof locale !== 'string' || !locale.trim() ||
             !Number.isFinite(rate) || rate < 0.1 || rate > 10) return false;
-        if (cancel() === false) return false;
+        if (!stop(null, owner)) return false;
         if (!adapter.available) {
             publish('error', owner, 'api-unavailable');
             return false;
@@ -138,23 +156,63 @@ export function createTtsEngine(adapter = createWebSpeechAdapter(), preferences 
         }
         const id = ++generation;
         const active = () => id === generation;
+        const spokenText = prepareSpeechText(text);
+        playbackLimit = Math.min(300000, Math.max(15000, spokenText.length * 200 / rate + 5000));
         const finish = error => {
             if (!active()) return;
-            generation += 1;
-            publish(error ? 'error' : 'idle', error ? owner : null, error);
+            if (error) stop(error, owner);
+            else {
+                invalidate();
+                publish('idle');
+            }
         };
         publish('starting', owner);
+        armTimeout(10000, id);
         try {
-            adapter.speak({ text: prepareSpeechText(text), locale: selected.lang, rate, voice: selected }, {
-                start: () => { if (active()) publish('speaking', owner); },
-                pause: () => { if (active()) publish('paused', owner); },
-                resume: () => { if (active()) publish('speaking', owner); },
+            adapter.speak({ text: spokenText, locale: selected.lang, rate, voice: selected }, {
+                start: () => {
+                    if (!active() || state.status !== 'starting') return;
+                    armTimeout(playbackLimit, id);
+                    publish('speaking', owner);
+                },
+                pause: () => {
+                    if (!active() || state.status !== 'speaking') return;
+                    clearTimeout(timer);
+                    publish('paused', owner);
+                },
+                resume: () => {
+                    if (!active() || state.status !== 'paused') return;
+                    armTimeout(playbackLimit, id);
+                    publish('speaking', owner);
+                },
                 end: () => finish(null),
-                error: event => finish(event?.error || 'speech-failed')
+                error: event => {
+                    if (!active()) return;
+                    if (['canceled', 'interrupted'].includes(event?.error)) finish(null);
+                    else finish(event?.error === 'not-allowed' ? 'gesture-required' : event?.error || 'speech-failed');
+                }
             });
-            return true;
+            return state.status !== 'error';
         } catch {
             finish('speech-failed');
+            return false;
+        }
+    }
+
+    function control(owner, expected, next, action) {
+        if (state.owner !== owner || state.status !== expected) return false;
+        const id = generation;
+        try {
+            adapter[action]();
+            if (id !== generation) return false;
+            if (state.status === expected) {
+                if (next === 'paused') clearTimeout(timer);
+                else armTimeout(playbackLimit, id);
+                publish(next, owner);
+            }
+            return true;
+        } catch {
+            if (id === generation) stop('speech-failed', owner);
             return false;
         }
     }
@@ -176,10 +234,10 @@ export function createTtsEngine(adapter = createWebSpeechAdapter(), preferences 
         speak,
         cancel,
         pause(owner) {
-            if (state.owner === owner && state.status === 'speaking') adapter.pause();
+            return control(owner, 'speaking', 'paused', 'pause');
         },
         resume(owner) {
-            if (state.owner === owner && state.status === 'paused') adapter.resume();
+            return control(owner, 'paused', 'speaking', 'resume');
         }
     };
 }
