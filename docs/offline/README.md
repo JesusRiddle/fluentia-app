@@ -8,7 +8,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 | Fase | Estado | Alcance |
 |---|---|---|
 | 1 | Completada (estática) | [Auditoría técnica](phase-01-audit.md) |
-| 2 | En preparación (2.01); sin integración funcional | [Plan PWA](phase-02-pwa-plan.md) |
+| 2 | En ejecución (2.02); sin integración de SW | [Plan PWA](phase-02-pwa-plan.md) |
 | 3 | Pendiente | Descarga de todos los mazos e índices, inventario/versiones, progreso, integridad, cuota, reintentos y gestión |
 | 4 | Pendiente | Motor TTS común, voces locales verificadas, selector y errores |
 | 5 | Pendiente | Manos libres, secuencia, pausas, duración, repetición, prueba de bloqueo y alternativas |
@@ -17,7 +17,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 
 ## Seguimiento de fase 2
 - [x] 2.01 Preparación: compatibilidad confirmada, baseline corregido y aplicado, cero alertas altas/críticas; riesgo moderado candidato documentado.
-- [ ] 2.02 Identidad PWA.
+- [ ] 2.02 Identidad PWA: manifiesto, iconos y metadatos implementados; validación CI pendiente.
 - [ ] 2.03 Integración.
 - [ ] 2.04 Service Worker.
 - [ ] 2.05 Instalación.
@@ -27,7 +27,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 - [ ] 2.09 Auditoría.
 - [ ] 2.10 Cierre.
  
-Último trabajo: cierre de 2.01. Lockfile corregido aplicado y verificado; workflow temporal de aplicación retirado. Próxima acción: 2.02 Identidad PWA, según autorización del usuario. Reutilizar rama existente, comprobar estado real y actualizar seguimiento al concluir cada etapa. No avanzar de fase ni hacer merge sin autorización.
+Último trabajo: identidad PWA implementada (2.02), pendiente comprobar CI PWA identity. Próxima acción: verificar resultados y corregir si procede; cerrar 2.02 antes de 2.03. Reutilizar rama existente, verificar estado real y actualizar seguimiento. No hacer merge ni avanzar de fase sin autorización.
 
 ## Prompt para retomar en un chat nuevo
 
@@ -75,3 +75,8 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 - Workflow temporal de aplicación retirado en 3e29020f261c41f869a752b5adb65be91df492ee. Conservar evidencia histórica; no reutilizar artefacto temporal como fuente permanente.
 - Baseline: 0 alertas en la auditoría ejecutada; candidato PWA: 4 moderadas de build, 0 altas/críticas y 0 de producción. Riesgo residual documentado arriba; reevaluar en 2.03. La integración PWA no ha comenzado.
 - 2.01 completada. Próxima etapa 2.02: manifiesto, iconos y metadatos; sin instalar plugin hasta 2.03.
+
+### Implementación 2.02
+- Commit faca6c49c9b62c10487c8e66754b3e6030b15fab: manifiesto estático public/manifest.webmanifest con id/start_url/scope /fluentia-app/, standalone, idioma es, colores #6D5CE7 y #F7F7FA; favicon de Vite sustituido por marca real de Fluentia (cuadrados superpuestos), iconos PNG 192/512, maskable 512 y Apple 180. HTML en español, título y metadatos, enlaces con %BASE_URL%.
+- Decisión: conservar manifiesto estático como fuente única; en 2.03 configurar plugin sin generar un segundo manifiesto ni duplicar enlace HTML (manifest: false, revisar comportamiento real), salvo migración explícita que preserve identidad y rutas. No se instaló plugin ni se registró SW.
+- Commit ac6594be8d38aadd7dc954e23d128afc7e7c3199: workflow PWA identity, valida npm ci/lint/build/audit, manifiesto compilado, rutas, dimensiones, integridad PNG y zona segura maskable. Pendiente conclusión CI; instalación real Android sigue pendiente para 2.10.
