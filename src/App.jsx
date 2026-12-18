@@ -6,7 +6,8 @@ import StudyTimer from './components/StudyTimer';
 import InstallControl from './components/InstallControl';
 import PwaStatus from './components/PwaStatus';
 import ContentControl from './components/ContentControl';
-import { readPreference, writePreference, speechAvailable } from './utils/browserSafety';
+import { readPreference, writePreference } from './utils/browserSafety';
+import { ttsEngine } from './utils/ttsEngine';
 import { loadContentJson } from './utils/contentJson';
 import { loadErrorMessage } from './utils/loadError';
 import './index.css';
@@ -50,7 +51,7 @@ function App() {
   const languageAvailable = Boolean(activeModule?.cards?.[0]?.translations?.[targetLang]?.trim());
 
   useEffect(() => {
-    window.speechSynthesis?.cancel();
+    ttsEngine.cancel();
   }, [targetLang]);
 
   const toggleTheme = () => {
@@ -59,7 +60,7 @@ function App() {
 
   const navigateTo = (view) => {
     cancelLoad();
-    window.speechSynthesis?.cancel();
+    ttsEngine.cancel();
     setCurrentView(view);
   };
 
@@ -141,7 +142,7 @@ function App() {
       </header>
       <PwaStatus />
       <ContentControl hidden={currentView !== 'home'} />
-      {!speechAvailable() && <p className="pwa-status">Pronunciación no disponible en este navegador.</p>}
+      {!ttsEngine.available && <p className="pwa-status">Pronunciación no disponible en este navegador.</p>}
 
       {currentView === 'home' && (
         <>
