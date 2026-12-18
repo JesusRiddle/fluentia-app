@@ -330,6 +330,12 @@ export default function Home({ onSelectModule, targetLang, onNavigationChange })
                                             <span className="home-action-icon" aria-hidden="true">🎮</span>
                                             <span>Práctica</span>
                                         </button>
+                                        <button type="button" className="secondary-btn" disabled={!item.available}
+                                            aria-label={`Manos libres: ${item.title}`}
+                                            onClick={() => onSelectModule(item, "hands-free")}>
+                                            <span className="home-action-icon" aria-hidden="true">🎧</span>
+                                            <span>Manos libres</span>
+                                        </button>
                                     </div>
                                 </article>
                             );
