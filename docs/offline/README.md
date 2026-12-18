@@ -8,7 +8,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 | Fase | Estado | Alcance |
 |---|---|---|
 | 1 | Completada (estática) | [Auditoría técnica](phase-01-audit.md) |
-| 2 | En ejecución (2.02); sin integración de SW | [Plan PWA](phase-02-pwa-plan.md) |
+| 2 | En ejecución (2.03) | [Plan PWA](phase-02-pwa-plan.md) |
 | 3 | Pendiente | Descarga de todos los mazos e índices, inventario/versiones, progreso, integridad, cuota, reintentos y gestión |
 | 4 | Pendiente | Motor TTS común, voces locales verificadas, selector y errores |
 | 5 | Pendiente | Manos libres, secuencia, pausas, duración, repetición, prueba de bloqueo y alternativas |
@@ -17,7 +17,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 
 ## Seguimiento de fase 2
 - [x] 2.01 Preparación: compatibilidad confirmada, baseline corregido y aplicado, cero alertas altas/críticas; riesgo moderado candidato documentado.
-- [ ] 2.02 Identidad PWA: manifiesto, iconos y metadatos implementados; validación CI pendiente.
+- [x] 2.02 Identidad PWA: manifiesto, iconos y metadatos validados en CI.
 - [ ] 2.03 Integración.
 - [ ] 2.04 Service Worker.
 - [ ] 2.05 Instalación.
@@ -27,7 +27,7 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 - [ ] 2.09 Auditoría.
 - [ ] 2.10 Cierre.
  
-Último trabajo: identidad PWA implementada (2.02), pendiente comprobar CI PWA identity. Próxima acción: verificar resultados y corregir si procede; cerrar 2.02 antes de 2.03. Reutilizar rama existente, verificar estado real y actualizar seguimiento. No hacer merge ni avanzar de fase sin autorización.
+Último trabajo: 2.02 aprobada por CI. Próxima acción: integrar Vite/Workbox en 2.03, validar dependencias y artefactos sin registrar SW todavía. No hacer merge ni avanzar de fase sin autorización.
 
 ## Prompt para retomar en un chat nuevo
 
@@ -80,3 +80,6 @@ Rama de trabajo: feature/offline-learning, creada desde main. No hacer merge ni 
 - Commit faca6c49c9b62c10487c8e66754b3e6030b15fab: manifiesto estático public/manifest.webmanifest con id/start_url/scope /fluentia-app/, standalone, idioma es, colores #6D5CE7 y #F7F7FA; favicon de Vite sustituido por marca real de Fluentia (cuadrados superpuestos), iconos PNG 192/512, maskable 512 y Apple 180. HTML en español, título y metadatos, enlaces con %BASE_URL%.
 - Decisión: conservar manifiesto estático como fuente única; en 2.03 configurar plugin sin generar un segundo manifiesto ni duplicar enlace HTML (manifest: false, revisar comportamiento real), salvo migración explícita que preserve identidad y rutas. No se instaló plugin ni se registró SW.
 - Commit ac6594be8d38aadd7dc954e23d128afc7e7c3199: workflow PWA identity, valida npm ci/lint/build/audit, manifiesto compilado, rutas, dimensiones, integridad PNG y zona segura maskable. Pendiente conclusión CI; instalación real Android sigue pendiente para 2.10.
+
+### Cierre 2.02
+- CI https://github.com/JesusRiddle/fluentia-app/actions/runs/50241033286: success; npm ci, lint, build, validación de identidad compilada y auditoría aprobados. Instalación física sigue pendiente para 2.10. Siguiente etapa 2.03.
