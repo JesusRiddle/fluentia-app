@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { mock } from 'node:test'
 import { createTtsEngine, TTS_LOCALES } from '../src/utils/ttsEngine.js'
 
 let voices = Object.values(TTS_LOCALES).map(lang => ({ lang, name: lang, voiceURI: lang, localService: true }))
@@ -45,4 +46,22 @@ assert.equal(engine.speak({ owner, text: 'hello', locale: 'en-US' }), false)
 assert.equal(engine.getState().error, 'local-voice-unavailable')
 assert.equal(createTtsEngine({ ...adapter, available: false }).speak({ owner, text: 'hello', locale: 'en-US' }), false)
 assert.equal(createTtsEngine(adapter, { read() { throw Error() }, write() { throw Error() } }).getPreferredVoice('en-US'), null)
+voices = [{ lang: 'en-US', localService: true }]
+mock.timers.enable({ apis: ['setTimeout'] })
+try {
+  const stalled = createTtsEngine({ ...adapter, speak() {} }, storage)
+  assert.equal(stalled.speak({ owner, text: 'hello', locale: 'en-US' }), true)
+  mock.timers.tick(10000)
+  assert.equal(stalled.getState().error, 'timeout')
+  assert.equal(engine.speak({ owner, text: 'hello', locale: 'en-US' }), true)
+  mock.timers.tick(15000)
+  assert.equal(engine.getState().error, 'timeout')
+  assert.equal(engine.speak({ owner, text: 'hello', locale: 'en-US' }), true)
+  engine.pause(owner)
+  mock.timers.tick(300000)
+  assert.equal(engine.getState().status, 'paused')
+  engine.resume(owner)
+  events.end()
+  assert.equal(engine.getState().status, 'idle')
+} finally { mock.timers.reset() }
 console.log('TTS engine regression verified')
