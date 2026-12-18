@@ -1,6 +1,6 @@
 # Fase 5 — Aprendizaje manos libres
 
-Estado: 5.01 completada; 5.02 pendiente. Baseline técnica F4 decb6c0, CI push 50369490360 y PR 50369495407 aprobadas. Android físico y deuda focalizada F3 pendientes.
+Estado: 5.01 y 5.02 implementadas; 5.03 pendiente. Baseline técnica F4 decb6c0, CI push 50369490360 y PR 50369495407 aprobadas. Android físico y deuda focalizada F3 pendientes.
 
 ## Etapas propuestas
 
@@ -32,4 +32,6 @@ Pruebas acumulativas al cierre, no por etapa; auditorías intermedias a solicitu
 
 Aceptación: inicio explícito, secuencia ordenada, pausas configurables, fin seguro, ausencia de avance por cancelación/error, aislamiento de otros modos, navegación y cambio de idioma seguros, recuperación textual y web online. Validación acumulativa en 5.06.
 
-Siguiente: 5.02, implementar secuencia y señal inequívoca de finalización TTS.
+5.02: `ttsEngine.speak` admite `onComplete` exclusivamente para fin natural; `handsFreeSequence.js` construye segmentos y pausas configurables; `handsFreeSession.js` ejecuta secuencialmente, verifica voces locales y detiene ante interrupciones. Sin integración visual todavía; validación acumulativa pendiente.
+
+Siguiente: 5.03, completar controles, pausa/reanudación y límite de duración.
