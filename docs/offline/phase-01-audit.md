@@ -1,12 +1,12 @@
 # Fase 1 — Auditoría técnica
 
-Estado: completada como auditoría estática; pruebas físicas y comprobaciones pendientes se indican abajo.
+Estado: auditoría estática completada y revisada con evidencia de CI; remediación de seguridad pendiente en 2.01. No equivale a certificación offline.
 
 ## Inventario observado en main
 - React 19, Vite 8, JavaScript, GitHub Pages bajo /fluentia-app/.
 - Node 22 (README: >=22.13; verificar requisitos efectivos de Vite y dependencias).
 - Dependencias de producción: react y react-dom.
-- 112 JSON en public/data: A1 60, A2 45, B1 2, B2 5; 7,368,583 bytes (7.37 MB decimales), sin incluir índices, aplicación ni imágenes.
+- 112 módulos disponibles únicos (153 entradas de catálogo con file/available; 41 no disponibles), 112 JSON en public/data: A1 60, A2 45, B1 2, B2 5; 7,368,583 bytes (7.37 MB decimales), sin incluir índices, aplicación ni imágenes.
 - Cinco idiomas objetivo: en, fr, it, pt, de; alemán aún parcial.
 - CI: npm ci, lint, build. Despliegue desde main a gh-pages.
 
@@ -30,8 +30,17 @@ Arquitectura favorable: no reescribir. Los datos y lógica de estudio son locale
 
 ## Riesgos y límites
 - No se inspeccionaron exhaustivamente todos los image_url ni se ejecutó build; inventariar referencias externas antes de certificar offline completo.
-- Tamaño final del paquete pendiente de medir en dist, incluidos índices y assets.
+- Tamaño de referencia medido en CI: cinco índices 5.123 MB, mazos 7.369 MB; total educativo aproximado 12.49 MB decimales sin imágenes. JS 307.30 kB, CSS 19.88 kB, HTML 0.50 kB, más iconos. Medir tamaño exacto del paquete PWA tras build; compresión de transferencia no equivale a cuota de almacenamiento.
 - Android puede suspender síntesis, temporizadores o reproducción con pantalla bloqueada. Validar en dispositivo real; PWA no implica audio de fondo garantizado.
 - Cachés compartidas por origen con otros proyectos; scope y nombres estrictamente propios.
 - GitHub Pages puede retirar assets antiguos; gestionar versiones coherentes.
-- No se ejecutaron pruebas físicas, de navegador ni cambios de código durante auditoría.
+- No se ejecutaron pruebas físicas ni de navegador durante auditoría. CI sí verificó baseline y resolución PWA posteriormente; ver seguimiento.
+
+## Revisión transversal con fase 2
+- CardSearch ya implementa errores, reintentos, descarte de navegación y caché de promesas en memoria; adaptar mensajes y preservar lógica, no duplicarla. Sus índices se emiten con ?url&no-inline: assets/{en,fr,it,pt,de}-HASH.json; excluirlos explícitamente del shell.
+- App.jsx lee JSON de preferencias sin try/catch y accede directamente a speechSynthesis; una preferencia corrupta, almacenamiento bloqueado o API ausente puede impedir el arranque. Proteger lecturas/escrituras y llamadas básicas en F2 sin adelantar motor TTS de F4.
+- StudyTimer mantiene isRunning/isRinging internamente; App no conoce su actividad. Exponer estado ocupado al coordinador PWA y considerar alarmas, sesiones y solicitudes pendientes. No asumir que plazo absoluto garantiza alarma con pantalla bloqueada.
+- En F3 los índices con hash y los mazos sin hash deben pertenecer a una misma versión de contenido; evitar mezcla entre catálogo, datos e índices. Confirmar archivos esperados e integridad, conservar versión completa anterior hasta commit de metadatos y calcular espacio para coexistencia temporal.
+- Inventario de referencias de imagen y otros recursos externos sigue pendiente; automatizar en build, no declarar contenido completo hasta verificar.
+- En F4 incluir voz española además de cinco idiomas objetivo para traducciones y ejemplos; localService es indicio, no prueba de audio offline. F5 validar tempranamente bloqueo, interrupciones Bluetooth, llamadas y retorno de audio; alternativa inicial pantalla encendida con ahorro y controles simples si no funciona bloqueada.
+- Seguridad: CI 50238725038 confirma Vite 8.3.4 y plugin PWA 2.0.0/Workbox 7.4.1 instalables; baseline 7 alertas (4 moderadas, 1 alta, 2 críticas); candidato 10 (7 moderadas, 1 alta, 2 críticas). No inferir identidad de alertas baseline solo por recuento. Requiere auditoría comparativa y remediación antes de cerrar 2.01. Ver logs y seguimiento.
