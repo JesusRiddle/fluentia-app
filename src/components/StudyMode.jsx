@@ -5,19 +5,10 @@ import NumberRangeFilter from './NumberRangeFilter';
 import { useLearningProgress } from '../utils/useLearningProgress.js';
 import { isId } from '../utils/learningProgress.js';
 import { buildLearningPlan, orderLearningCards } from '../utils/learningSelection.js';
+import { REVIEW_STORAGE_KEY, readReviews, reviewModuleKey, markedCardIds } from '../utils/reviewMarks.js';
 import { filterCardsByNumberRange, isNumbersModule } from '../utils/numberRanges';
 
 const missingImages = new Set(optionalMissingImages);
-const STORAGE_KEY = 'fluentia:review-cards:v1';
-
-function readReviews() {
-    try {
-        const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
-    } catch {
-        return null;
-    }
-}
 
 export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, initialIndex = 0 }) {
     const learning = useLearningProgress(moduleData?.moduleId, targetLang, 'recall');
@@ -49,13 +40,8 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
 
     if (!moduleData || !moduleData.cards) return null;
 
-    const moduleKey = JSON.stringify([
-        moduleData.level || 'A1',
-        moduleData.module || '',
-        targetLang
-    ]);
-    const markedIds = Array.isArray(reviews[moduleKey]) ? reviews[moduleKey] : [];
-    const markedSet = new Set(markedIds.map(String));
+    const moduleKey = reviewModuleKey(moduleData, targetLang);
+    const markedSet = markedCardIds(reviews, moduleData, targetLang);
     const allCards = filterCardsByNumberRange(moduleData, range);
     const scopedCards = reviewOnly
         ? allCards.filter(card => markedSet.has(String(card.id)))
@@ -144,7 +130,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
         const nextMarked = isMarked ? latest.filter(existingId => existingId !== id) : [...new Set([...latest, id])];
         const next = { ...previous, [moduleKey]: nextMarked };
         setReviews(next);
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); }
+        try { localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(next)); }
         catch { localReviewsOnly.current = true; }
 
         if (reviewOnly && isMarked) {

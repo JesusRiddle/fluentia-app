@@ -1,6 +1,6 @@
 # Fase 6 — Recuperación activa, repetición espaciada y progreso
 
-Estado: 6.01–6.04 completadas (4/7; 57% de etapas; validación acumulativa pendiente). Baseline técnica: [F1–F5 aprobadas](README.md#evidencia-técnica-consolidada). Aplican las [reglas transversales](README.md#requisito-transversal-continuidad-web) y la [guía editorial](../../GUIA_EDITORIAL.md). Este plan contiene el contrato de 6.01 y el estado de implementación de F6; no implica validación física.
+Estado: 6.01–6.05 completadas (5/7; 71% de etapas; validación acumulativa pendiente). Baseline técnica: [F1–F5 aprobadas](README.md#evidencia-técnica-consolidada). Aplican las [reglas transversales](README.md#requisito-transversal-continuidad-web) y la [guía editorial](../../GUIA_EDITORIAL.md). Este plan contiene el contrato de 6.01 y el estado de implementación de F6; no implica validación física.
 
 ## Objetivo
 
@@ -14,7 +14,7 @@ Que Fluentia ayude a recordar lo aprendido, vuelva a presentar lo que necesita r
 | 6.02 ✅ | Modelo de progreso y almacenamiento local versionado: conservar marcas/preferencias existentes, tolerar corrupción, indisponibilidad y concurrencia; no vincular datos a cache/contentId ni perderlos al actualizar. |
 | 6.03 ✅ | Recuperación activa en flujos existentes: intento antes de revelar, registrar resultado significativo; preservar texto y elección por gesto, no penalizar ausencia de audio. |
 | 6.04 ✅ | Repetición espaciada: selección de pendientes y próxima revisión según algoritmo simple y determinista; priorizar palabras difíciles según evidencia, distinguir nuevas/aprendidas/pendientes sin categorías engañosas. |
-| 6.05 | Práctica: resolver distractores ambiguos sin alterar traducciones, manejar pocos candidatos y no contar aciertos asistidos como recuerdo independiente. Conservar funcionamiento textual e independencia de Manos libres. |
+| 6.05 ✅ | Práctica: resolver distractores ambiguos sin alterar traducciones, manejar pocos candidatos y no contar aciertos asistidos como recuerdo independiente. Conservar funcionamiento textual e independencia de Manos libres. |
 | 6.06 | Presentación y navegación de progreso/repaso: métricas útiles, sesiones de vocabulario/repaso recuperables y continuación manos libres según contrato, feedback claro, UX compacta y compatible con los tres modos. |
 | 6.07 | Auditoría final y CI acumulativa F1–F6: unidad, integración, regresiones Chromium, lint/build, integridad, seguridad, actualización, persistencia y recuperación. Guías/PR sincronizados. |
 
@@ -94,8 +94,14 @@ Algoritmo local determinista por dirección, sin dependencias ni inferencia de d
 
 - `learningSelection.js`: planificación pura por módulo, idioma, dirección y rango de tarjetas; integra historial confirmado, marcas y estados sin evaluar/vencida/programada/no disponible. Excluye IDs repetidos y tarjetas sin texto válido de la selección pedagógica, no altera mazos; desempate determinista por orden de catálogo, prioridad y fecha según el contrato. La unión de pendientes y marcadas evita conteos dobles. Incluye desempate opcional de reconocimiento difícil para Manos libres. Intervalos definidos en 6.02, sin cambiar la heurística.
 - Flashcards ofrece orden original (predeterminado), vocabulario y repaso prioritario. Al elegir un orden se congela la lista de IDs; las actualizaciones de historial no mueven la tarjeta. El rango y filtro manual conservan su comportamiento y reinician el orden opcional. Informe breve de ausencia de pendientes o historial parcial; la selección de repaso permite repaso libre, no solo material vencido.
-- Contadores de evocación y próxima revisión por tarjeta en Flashcards; distinguir lectura fallida/corrupción de ausencia de evidencia. Reloj local refrescado al foco, cada 30 s durante la vista y al confirmar lectura de historial; detectar fecha futura de resultado y avisar sin reescribir datos. Los contadores usan historial confirmado, no resultados no guardados ni exposición. Práctica y Manos libres reutilizarán la selección en 6.05–6.06; sin adelantar la integración ni ejecutar pruebas manuales.
+- Contadores de evocación y próxima revisión por tarjeta en Flashcards; distinguir lectura fallida/corrupción de ausencia de evidencia. Reloj local refrescado al foco, cada 30 s durante la vista y al confirmar lectura de historial; detectar fecha futura de resultado y avisar sin reescribir datos. Los contadores usan historial confirmado, no resultados no guardados ni exposición. Práctica y Manos libres reutilizan la selección en 6.05–6.06; sin pruebas manuales por etapa.
 
 Corrección CI de 6.04: los handlers de gesto usan el timestamp de sus eventos (misma base temporal) en vez de Date.now; conserva la ventana de 450 ms y la regla de pureza React, sin cambiar el progreso ni deshabilitar lint.
 
-Siguiente etapa: **6.05**, resolver ambigüedad de Práctica y registrar reconocimiento independiente. La fuente de estado general es el [seguimiento](README.md).
+## Implementación 6.05
+
+- `practiceQuestions.js`: índice de alternativas normalizadas de todo el mazo (NFC, espacios, caja, separador editorial exacto), detecta un enunciado objetivo compartido con conjuntos españoles diferentes y lo omite sin cambiar el JSON. Distractores no solapados en español y objetivo entre sí y con la respuesta correcta. Se generan 2–4 opciones válidas según disponibilidad, omitiendo preguntas sin dos opciones; se conserva texto, audio opcional y acceso a Flashcards. No garantiza detectar sinonimia semántica ni homofonía sin coincidencia textual; se conserva el riesgo editorial.
+- Práctica registra `recognition` mediante el mismo hook y transacción de Flashcards: primera respuesta correcta/incorrecta o primera activación de pista (asistido si aún no hubo error). La primera evidencia por tarjeta/sesión no se sustituye al volver, cambiar rango/orden ni acertar después. Exposición, leer la pregunta, repetir audio y cambiar velocidad no son pistas; no registrar una respuesta omitida ni una pregunta sin candidatos suficientes.
+- Contadores de sesión independientes de la posición; historial de reconocimiento, órdenes aleatorio/vocabulario/repaso sobre preguntas evaluables, aviso de omisiones y de storage. Marcas históricas compartidas mediante `reviewMarks.js` sin cambio de clave, datos ni reglas; no inferir dominio. Manos libres conserva su independencia; reutiliza la selección en 6.06. Pruebas acumulativas y validación de casos límite al cierre de F6.
+
+Siguiente etapa: **6.06**, progreso/navegación y continuidad de sesiones Manos libres hasta el plazo. La fuente de estado general es el [seguimiento](README.md).

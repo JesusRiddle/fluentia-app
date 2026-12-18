@@ -195,6 +195,7 @@ function App() {
           moduleData={activeModule}
           targetLang={targetLang}
           onBack={() => navigateTo('home')}
+          onStudy={() => navigateTo('study')}
         />
       )}
     </>

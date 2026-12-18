@@ -6,54 +6,25 @@ import {
     filterCardsByNumberRange,
     isNumbersModule
 } from '../utils/numberRanges';
-
-
-// Barajado Fisher-Yates sin modificar el arreglo original.
-function shuffle(items) {
-    const result = [...items];
-
-    for (let i = result.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [result[i], result[j]] = [result[j], result[i]];
-    }
-
-    return result;
-}
-
-// Generar una secuencia estable de preguntas.
-function createPracticeQuestions(moduleData, range) {
-    if (!moduleData?.cards) return [];
-
-    const pool = filterCardsByNumberRange(moduleData, range);
-
-    // Evita repetir alternativas dentro de una pregunta.
-    const uniqueCards = [
-        ...new Map(pool.map(card => [card.id, card])).values()
-    ];
-
-    if (uniqueCards.length < 4) return [];
-
-    return shuffle(uniqueCards).map(correctCard => {
-        const distractors = shuffle(
-            uniqueCards.filter(card => card.id !== correctCard.id)
-        ).slice(0, 3);
-
-        return {
-            correctCard,
-            options: shuffle([correctCard, ...distractors])
-        };
-    });
-}
+import { createPracticeQuestions } from '../utils/practiceQuestions.js';
+import { useLearningProgress } from '../utils/useLearningProgress.js';
+import { buildLearningPlan, orderLearningCards } from '../utils/learningSelection.js';
+import { readReviews, markedCardIds } from '../utils/reviewMarks.js';
 
 export default function PracticeMode({
     moduleData,
     targetLang,
-    onBack
+    onBack,
+    onStudy
 }) {
+    const learning = useLearningProgress(moduleData?.moduleId, targetLang, 'recognition');
     const [range, setRange] = useState('all');
-    const [questions, setQuestions] = useState(
-        () => createPracticeQuestions(moduleData, 'all')
+    const [order, setOrder] = useState('random');
+    const [notice, setNotice] = useState(null);
+    const [questionSet, setQuestionSet] = useState(
+        () => createPracticeQuestions(moduleData, targetLang, 'all')
     );
+    const { questions, omitted } = questionSet;
     const [currentIndex, setCurrentIndex] = useState(0);
     const [answers, setAnswers] = useState({});
     const [speechRate, setSpeechRate] = useState(1.0);
@@ -81,8 +52,17 @@ export default function PracticeMode({
         isHintActive
     } = currentAnswer;
 
-    const score = Object.values(answers)
-        .filter(answer => answer.hasAnswered && !answer.isHintActive && answer.wrongGuesses.length === 0).length;
+    const scored = [...learning.attempts.values()];
+    const score = scored.filter(attempt => attempt.outcome === 'correct').length;
+    const errors = scored.filter(attempt => attempt.outcome === 'wrong').length;
+    const assisted = scored.filter(attempt => attempt.outcome === 'assisted').length;
+    const assessment = learning.attempts.get(currentCorrectCard?.id);
+
+    const plan = buildLearningPlan(questions.map(question => question.correctCard), {
+        moduleId: moduleData?.moduleId, targetLang, track: 'recognition',
+        snapshot: learning.snapshot, now: learning.now
+    });
+    const { counts } = plan;
 
     // Misma fórmula de avance que Flashcards.
     const progressPct = totalCards > 1
@@ -116,14 +96,35 @@ export default function PracticeMode({
         setCurrentIndex(newIndex);
     };
 
-    // Al cambiar el rango, iniciar una práctica nueva.
-    const changeRange = newRange => {
+    // New order/range rebuilds the questions, not the session's first outcomes.
+    const resetQuestions = (newRange, kind, orderedIds, message = null) => {
         ttsEngine.cancel(owner);
-
         setRange(newRange);
-        setQuestions(createPracticeQuestions(moduleData, newRange));
+        setOrder(kind);
+        setNotice(message);
+        setQuestionSet(createPracticeQuestions(moduleData, targetLang, newRange, { orderedIds }));
         setCurrentIndex(0);
         setAnswers({});
+    };
+
+    const changeRange = newRange => resetQuestions(newRange, 'random');
+    const changeOrder = kind => {
+        if (kind === 'random') {
+            resetQuestions(range, kind);
+            return;
+        }
+        const evaluable = new Set(questions.map(question => question.correctCard.id));
+        const candidates = filterCardsByNumberRange(moduleData, range).filter(card => evaluable.has(card.id));
+        const selection = buildLearningPlan(candidates, {
+            moduleId: moduleData.moduleId, targetLang, track: 'recognition', snapshot: learning.snapshot,
+            markedIds: markedCardIds(readReviews(), moduleData, targetLang), now: learning.now
+        });
+        const ids = orderLearningCards(selection, kind).map(card => card.id);
+        const message = selection.counts.unavailable
+            ? 'Ordenado con historial no disponible o parcial.'
+            : kind === 'review' && selection.counts.review === 0
+                ? 'No hay repaso pendiente en los datos disponibles; se incluye repaso libre.' : null;
+        resetQuestions(range, kind, ids, message);
     };
 
     const updateCurrentAnswer = changes => {
@@ -143,6 +144,8 @@ export default function PracticeMode({
         if (!currentCorrectCard || hasAnswered) return;
         if (wrongGuesses.includes(card.id)) return;
 
+        const outcome = isHintActive ? 'assisted' : card.id === currentCorrectCard.id ? 'correct' : 'wrong';
+        learning.recordOutcome(currentCorrectCard.id, outcome);
         playAudio();
 
         if (card.id === currentCorrectCard.id) {
@@ -152,6 +155,12 @@ export default function PracticeMode({
                 wrongGuesses: [...wrongGuesses, card.id]
             });
         }
+    };
+
+    const handleHint = () => {
+        if (!currentCorrectCard || hasAnswered || isHintActive) return;
+        learning.recordOutcome(currentCorrectCard.id, 'assisted');
+        updateCurrentAnswer({ isHintActive: true });
     };
 
     if (!moduleData?.cards) return null;
@@ -215,16 +224,36 @@ export default function PracticeMode({
                     </h2>
 
                     <p className="hint">
-                        Resueltas sin pista ni errores: {score}
+                        Primer resultado por tarjeta en esta sesión: {score} correctas · {errors} fallidas · {assisted} asistidas
                     </p>
                 </div>
             </div>
 
+            <section className="learning-selection" aria-label="Reconocimiento y selección de preguntas">
+                {learning.snapshot.status === 'loading' ? <p className="hint">Consultando historial…</p>
+                    : learning.snapshot.status === 'ok' ? (
+                        <p className="hint">
+                            Reconocimiento: {counts.unassessed} sin evaluar · {counts.due} pendientes · {counts.scheduled} programadas
+                            {counts.unavailable > 0 && ` · ${counts.unavailable} sin historial disponible`}
+                        </p>
+                    ) : <p className="hint">Reconocimiento: historial no disponible</p>}
+                <div className="learning-order" role="group" aria-label="Orden de preguntas">
+                    {[['random', 'Aleatorio'], ['vocabulary', 'Vocabulario'], ['review', 'Repaso prioritario']].map(([kind, label]) => (
+                        <button type="button" key={kind} className="pill-btn"
+                            aria-pressed={order === kind} onClick={() => changeOrder(kind)}>{label}</button>
+                    ))}
+                </div>
+                {notice && <p className="hint" role="status">{notice}</p>}
+                {plan.clockSkew && <p className="hint" role="status">Hay resultados con fecha futura. Comprueba la hora del dispositivo.</p>}
+                {omitted > 0 && <p className="hint">{omitted} tarjetas sin pregunta evaluable por ambigüedad o falta de opciones distintas.</p>}
+                {learning.warning && <p className="hint" role="status">{learning.warning}</p>}
+            </section>
+
             {totalCards === 0 ? (
-                <p className="hint" style={{ textAlign: 'center' }}>
-                    Se necesitan al menos 4 tarjetas diferentes
-                    para practicar en este rango.
-                </p>
+                <div className="review-empty card">
+                    <p>No hay preguntas con al menos dos opciones distintas en este rango. Puedes estudiar las tarjetas en Flashcards.</p>
+                    <button type="button" className="pill-btn" onClick={onStudy}>Ir a Flashcards</button>
+                </div>
             ) : (
                 <>
                     {/* Reproductor compacto y respuesta revelada */}
@@ -370,7 +399,7 @@ export default function PracticeMode({
                         </div>
                     </div>
 
-                    {/* Cuatro respuestas posibles */}
+                    {/* Entre dos y cuatro respuestas distintas. */}
                     <div id="bubbles-container">
                         {currentQuestion.options.map(card => {
                             const isCorrect =
@@ -410,15 +439,20 @@ export default function PracticeMode({
                         })}
                     </div>
 
+                    {assessment && <p className="hint learning-card-status" role="status">
+                        {assessment.outcome === 'correct' ? 'Primer intento correcto' :
+                            assessment.outcome === 'wrong' ? 'Primer intento fallido' : 'Con pista'} · {
+                            assessment.status === 'saving' ? 'Guardando…' :
+                                ['saved', 'duplicate'].includes(assessment.status) ? 'Guardado' : 'Solo esta sesión'}
+                    </p>}
+
                     {/* Barra inferior fija de práctica */}
                     <div className="practice-bottom-bar">
                         <div className="practice-bottom-actions">
                             <button
                                 type="button"
                                 className="ghost-btn"
-                                onClick={() => updateCurrentAnswer({
-                                    isHintActive: true
-                                })}
+                                onClick={handleHint}
                                 disabled={hasAnswered || isHintActive}
                             >
                                 👁️ Pista
