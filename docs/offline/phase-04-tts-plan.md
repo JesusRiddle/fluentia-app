@@ -26,7 +26,7 @@ Revisar con pruebas focalizadas la cancelación mientras se espera el lock de le
 
 ## Ejecución
 
-Comenzar por 4.01, mantener cambios pequeños y guías sincronizadas; revisar cambios por etapa sin ejecutar suites; ejecutar pruebas acumulativas al cierre, o durante auditorías solicitadas. No marcar Android físico aprobado sin evidencia. Mantener PR #56 en borrador.
+Continuar por la primera etapa pendiente, mantener cambios pequeños y guías sincronizadas; revisar cambios por etapa sin ejecutar suites; ejecutar pruebas acumulativas al cierre, o durante auditorías solicitadas. No marcar Android físico aprobado sin evidencia. Mantener PR #56 en borrador.
 
 ## Resultado 4.01 — Inventario y contrato
 
@@ -59,3 +59,7 @@ Inventario dinámico en `src/utils/ttsEngine.js` (ac5e5d3): seis locales central
 ## Resultado 4.04
 
 Preferencias en `src/utils/ttsEngine.js` (26ad25f): clave independiente `fluentia_tts_voices_v1`, identificador serializable por URI/locale/nombre, selección por idioma y restablecimiento automático mediante null. Solo admite voces locales compatibles del inventario actual. Si desaparece la preferida, usa otra local compatible sin borrar la preferencia original; si no hay ninguna, informa error sin fallback remoto. Storage corrupto/denegado no impide selección en memoria. Conserva claves previas, velocidad y autoplay. UI de selección pendiente de integración; pruebas acumulativas al cierre. Siguiente: 4.05.
+
+## Auditoría intermedia 4.01–4.04
+
+Revisión estática del HEAD eff3f9d y correcciones c7c5b35. 4.01: contrato congruente con separación shell/contenido/audio y conservación de preferencias F1–F3. 4.02: comprobar métodos esenciales del adaptador y evitar propagación de excepción al cancelar; no iniciar otra solicitud si falla cancelación. 4.03: tolerar locales inválidos y entradas nulas; usar locale real de voz seleccionada para variantes regionales. 4.04: normalizar locale en identificador persistido y tolerar objetos de voz inválidos. No hay migración necesaria de preferencias de producción: motor aún no integrado. En 4.05 completar timeout, excepciones de pausa/reanudación, estados y cancelación; en 4.06 adaptar mocks existentes a voces explícitas y preservar pregunta escrita, autoplay, marcas y temporizador. No se ejecutaron suites en esta auditoría estática; validación acumulativa pendiente. No se certifica Android. Siguiente 4.05.
