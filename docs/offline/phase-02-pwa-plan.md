@@ -1,6 +1,6 @@
 # Fase 2 — Plan técnico PWA
 
-Estado: 2.01–2.05 completadas; 2.06 en validación tras corregir escritura de idioma con almacenamiento denegado. Leer [auditoría](phase-01-audit.md) y [seguimiento](README.md).
+Estado: 2.01–2.06 completadas; 2.07 implementada, pendiente CI. Leer [auditoría](phase-01-audit.md) y [seguimiento](README.md).
 
 ## Objetivo y límites
 Instalación en Chrome Android, shell offline, actualizaciones controladas, conectividad y errores claros. Conservar React/Vite, GitHub Pages, UI, 112 mazos, catálogo, claves de preferencias y lógica de aprendizaje. F3 descarga completa de contenido e índices; F4 voz offline; F5 manos libres; F6 pedagogía; F7 auditoría integral. No afirmar que todo funciona offline en F2.
@@ -56,8 +56,8 @@ Automatizar lo reproducible con Playwright como devDependency; separar comprobac
 - [ ] Cierre completo y reapertura offline (reapertura de página en mismo contexto aprobada; reinicio del navegador pendiente).
 - [x] Recarga offline (Chromium, CI 2.04).
 - [ ] Navegación del catálogo.
-- [ ] Mensaje al abrir mazo/índice no descargado.
-- [ ] Recuperación al reconectar (petición HTTP aprobada; recuperación de la UI pendiente).
+- [x] Mensaje al abrir mazo/índice no descargado (CI 2.06).
+- [x] Recuperación al reconectar mediante reintento de mazo e índice (CI 2.06).
 
 ### Actualizaciones (7)
 - [ ] Detectar segunda compilación.
@@ -104,3 +104,6 @@ npm ci, lint, build y pruebas deben pasar; CI ampliada. Verificar artefacto real
 
 ## Evidencia y próximas acciones
 Consultar [seguimiento](README.md) para commits y ejecuciones de 2.01–2.06. La primera CI 2.06 falló por selector de búsqueda ambiguo; corregido, nueva ejecución pendiente. CI 2.04 aprobada: 9 entradas, 466.15 KiB, Chromium real. No confundir reapertura de página con reinicio del navegador. En 2.05 capturar beforeinstallprompt temprano antes de React, conservarlo hasta gesto del usuario, invalidarlo tras consumo, manejar appinstalled y display-mode; no prometer instalación cuando el evento no existe. En 2.08 fijar Playwright y reforzar comprobaciones de navegación real, reinicio persistente y fetch desde página; en 2.10 Android físico aislado.
+
+## Decisión 2.07
+Activación natural al cerrar todas las instancias; no ofrecer botón de activación forzada. Aviso de nueva versión, posponer, instrucciones y reintento de comprobación. El navegador coordina clientes existentes; no se recarga la aplicación programáticamente. Prueba de dos builds reales añadida; validar antes de marcar matriz. La recuperación de caché expulsada, clientes suspendidos y regresiones adicionales se completan en 2.08.

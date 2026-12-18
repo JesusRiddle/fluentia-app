@@ -37,3 +37,5 @@ Revisión 2.06: se implementaron guardas de almacenamiento y TTS, errores/reinte
 Riesgo adicional de actualización: un controlador con inventario válido no acredita que el documento y sus recursos correspondan al mismo build. Preferir activación natural, probar dos builds reales, clientes suspendidos y nuevas pestañas; no recargar durante estudio, alarma o temporizador. Mantener recuperación de caché expulsada como requisito abierto, no confundir detección con reparación.
 
 Segunda CI 2.06 (50243994538) alcanzó la prueba de almacenamiento denegado y falló; persistía escritura directa del idioma en App.jsx. Corregida con helper existente; verificar nueva CI. Búsqueda, expulsión detectada y preferencias corruptas/TTS ausente ya superaron los pasos anteriores.
+
+Cierre 2.06: CI 50244360994 aprobó conectividad, reintentos de mazo/índice, detección de expulsión, preferencias corruptas/denegadas y ausencia TTS. 2.07 elige activación natural sin recargas forzadas, aviso de espera y fallo; prueba dos builds pendiente. No se afirma recuperación de caché expulsada ni audio local.

@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import UpdateNotice from './UpdateNotice.jsx'
 import { getRegistrationState, subscribeRegistration } from '../pwa/register.js'
 
 function checkShell(controller) {
@@ -53,9 +54,9 @@ export default function PwaStatus() {
     : registration === 'failed' ? 'No se pudo preparar el modo sin conexión'
     : shell === 'missing' ? 'Almacenamiento offline no verificado'
     : 'Preparando disponibilidad sin conexión…'
-  return <div className="pwa-status" role="status" aria-label="Estado de conectividad">
+  return <><div className="pwa-status" role="status" aria-label="Estado de conectividad">
     <span>{online ? 'Conexión detectada' : 'Sin conexión'}</span>
     <span>{text}</span>
     <span>Mazos y voces: descarga aún no disponible</span>
-  </div>
+  </div><UpdateNotice /></>
 }
