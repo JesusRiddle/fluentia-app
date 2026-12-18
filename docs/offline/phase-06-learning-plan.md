@@ -1,6 +1,6 @@
 # Fase 6 — Recuperación activa, repetición espaciada y progreso
 
-Estado: 6.01 completada (1/7; 14% de etapas). Baseline técnica: [F1–F5 aprobadas](README.md#evidencia-técnica-consolidada). Aplican las [reglas transversales](README.md#requisito-transversal-continuidad-web) y la [guía editorial](../../GUIA_EDITORIAL.md). Este plan contiene el contrato de 6.01; no implica implementación ni validación física.
+Estado: 6.01–6.02 completadas (2/7; 29% de etapas; validación acumulativa pendiente). Baseline técnica: [F1–F5 aprobadas](README.md#evidencia-técnica-consolidada). Aplican las [reglas transversales](README.md#requisito-transversal-continuidad-web) y la [guía editorial](../../GUIA_EDITORIAL.md). Este plan contiene el contrato de 6.01 y el estado de implementación de F6; no implica validación física.
 
 ## Objetivo
 
@@ -11,7 +11,7 @@ Que Fluentia ayude a recordar lo aprendido, vuelva a presentar lo que necesita r
 | ID | Entregable y criterio de salida |
 |---|---|
 | 6.01 ✅ | Inventario y contrato: revisar flujos/estado actuales, identidad estable, evidencia de recuerdo, casos de ayuda y ambigüedad, política de intervalos, persistencia, selección de sesiones de vocabulario/repaso y continuidad hasta el plazo (incluidos mazos cortos y ausencia de pendientes). Resolver decisiones que afecten pedagogía o datos antes de código. |
-| 6.02 | Modelo de progreso y almacenamiento local versionado: conservar marcas/preferencias existentes, tolerar corrupción, indisponibilidad y concurrencia; no vincular datos a cache/contentId ni perderlos al actualizar. |
+| 6.02 ✅ | Modelo de progreso y almacenamiento local versionado: conservar marcas/preferencias existentes, tolerar corrupción, indisponibilidad y concurrencia; no vincular datos a cache/contentId ni perderlos al actualizar. |
 | 6.03 | Recuperación activa en flujos existentes: intento antes de revelar, registrar resultado significativo; preservar texto y elección por gesto, no penalizar ausencia de audio. |
 | 6.04 | Repetición espaciada: selección de pendientes y próxima revisión según algoritmo simple y determinista; priorizar palabras difíciles según evidencia, distinguir nuevas/aprendidas/pendientes sin categorías engañosas. |
 | 6.05 | Práctica: resolver distractores ambiguos sin alterar traducciones, manejar pocos candidatos y no contar aciertos asistidos como recuerdo independiente. Conservar funcionamiento textual e independencia de Manos libres. |
@@ -77,4 +77,11 @@ Algoritmo local determinista por dirección, sin dependencias ni inferencia de d
 - 6.03–6.05: matriz de resultados por modo/pista/reintento, cero escritura por exposición o navegación, límites de intervalos y reloj, alternativas de texto/audio, colisiones por alternativas y mazos con 0/1/2/3 candidatos, ninguna respuesta asistida aumenta el escalón.
 - 6.06–6.07: selección y desempates, ausencia de pendientes, mazo de una tarjeta, pausa entre rondas y plazo con reloj simulado, restauración explícita y checkpoint obsoleto, interrupciones sin bucle, cambios de módulo/idioma, web sin SW/IDB/voz, aislamiento de recursos, accesibilidad y regresiones acumulativas. Android físico y riesgos residuales permanecen diferidos.
 
-Siguiente etapa: **6.02**, implementar modelo y persistencia según el contrato. La fuente de estado general es el [seguimiento](README.md).
+## Implementación 6.02
+
+- `src/utils/learningProgress.js`: modelo puro, validación, transición de intentos e intervalos, log en memoria por sesión y estado de revisión. `applyAttempt` retorna resultado explícito; ausencia solo significa sin evaluar si se pudo consultar storage.
+- `src/utils/learningStorage.js`: IDB v1 independiente, lectura por módulo/idioma, escritura transaccional por tarjeta/dirección, validación y aislamiento de registros corruptos, timeouts de apertura/transacción, cierre ante cambio de versión y checkpoints con identidad de sesión. `readProgress` devuelve registros sanos y claves corruptas; `saveProgress` devuelve saved/duplicate/stale/corrupt/invalid/unavailable. Reintentar solo con el mismo evento; no hay cola de escrituras offline. `readCheckpoint`, `startCheckpoint`, `advanceCheckpoint`, `finishCheckpoint` evitan guardados/borrados por sesiones sustituidas; expiración se comunica para descartar al restaurar.
+- `App.jsx` conserva `moduleId` del catálogo en el mazo activo sin modificar el JSON ni la clave histórica de estrellas. No se escribe evidencia al cargar ni se abre la nueva DB hasta que un consumidor la consulta.
+- Integración de resultados, aviso visual de indisponibilidad y actualización al foco se realiza desde 6.03; selección/métricas en 6.04–6.06; restauración manos libres en 6.06. Estado actual: base implementada, sin suites manuales por etapa; validar acumulativamente en 6.07.
+
+Siguiente etapa: **6.03**, integrar recuperación activa y resultados explícitos en los flujos. La fuente de estado general es el [seguimiento](README.md).

@@ -82,7 +82,8 @@ function App() {
       const index = direct ? 0 : data.cards.findIndex(card => card.id === cardId);
       if (index < 0) throw new Error('Tarjeta no encontrada');
       setInitialStudyIndex(index);
-      setActiveModule((module.level === 'A2' || module.useCatalogTitle) ? { ...data, displayTitle: module.title } : data);
+      setActiveModule({ ...data, moduleId: module.id,
+        ...((module.level === 'A2' || module.useCatalogTitle) ? { displayTitle: module.title } : {}) });
       setCurrentView(mode);
       setLoadState(null);
       if (!direct) window.scrollTo(0, 0);
