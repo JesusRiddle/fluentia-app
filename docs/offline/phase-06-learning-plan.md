@@ -1,6 +1,6 @@
 # Fase 6 — Recuperación activa, repetición espaciada y progreso
 
-Estado: 6.01–6.02 completadas (2/7; 29% de etapas; validación acumulativa pendiente). Baseline técnica: [F1–F5 aprobadas](README.md#evidencia-técnica-consolidada). Aplican las [reglas transversales](README.md#requisito-transversal-continuidad-web) y la [guía editorial](../../GUIA_EDITORIAL.md). Este plan contiene el contrato de 6.01 y el estado de implementación de F6; no implica validación física.
+Estado: 6.01–6.03 completadas (3/7; 43% de etapas; validación acumulativa pendiente). Baseline técnica: [F1–F5 aprobadas](README.md#evidencia-técnica-consolidada). Aplican las [reglas transversales](README.md#requisito-transversal-continuidad-web) y la [guía editorial](../../GUIA_EDITORIAL.md). Este plan contiene el contrato de 6.01 y el estado de implementación de F6; no implica validación física.
 
 ## Objetivo
 
@@ -12,7 +12,7 @@ Que Fluentia ayude a recordar lo aprendido, vuelva a presentar lo que necesita r
 |---|---|
 | 6.01 ✅ | Inventario y contrato: revisar flujos/estado actuales, identidad estable, evidencia de recuerdo, casos de ayuda y ambigüedad, política de intervalos, persistencia, selección de sesiones de vocabulario/repaso y continuidad hasta el plazo (incluidos mazos cortos y ausencia de pendientes). Resolver decisiones que afecten pedagogía o datos antes de código. |
 | 6.02 ✅ | Modelo de progreso y almacenamiento local versionado: conservar marcas/preferencias existentes, tolerar corrupción, indisponibilidad y concurrencia; no vincular datos a cache/contentId ni perderlos al actualizar. |
-| 6.03 | Recuperación activa en flujos existentes: intento antes de revelar, registrar resultado significativo; preservar texto y elección por gesto, no penalizar ausencia de audio. |
+| 6.03 ✅ | Recuperación activa en flujos existentes: intento antes de revelar, registrar resultado significativo; preservar texto y elección por gesto, no penalizar ausencia de audio. |
 | 6.04 | Repetición espaciada: selección de pendientes y próxima revisión según algoritmo simple y determinista; priorizar palabras difíciles según evidencia, distinguir nuevas/aprendidas/pendientes sin categorías engañosas. |
 | 6.05 | Práctica: resolver distractores ambiguos sin alterar traducciones, manejar pocos candidatos y no contar aciertos asistidos como recuerdo independiente. Conservar funcionamiento textual e independencia de Manos libres. |
 | 6.06 | Presentación y navegación de progreso/repaso: métricas útiles, sesiones de vocabulario/repaso recuperables y continuación manos libres según contrato, feedback claro, UX compacta y compatible con los tres modos. |
@@ -82,6 +82,12 @@ Algoritmo local determinista por dirección, sin dependencias ni inferencia de d
 - `src/utils/learningProgress.js`: modelo puro, validación, transición de intentos e intervalos, log en memoria por sesión y estado de revisión. `applyAttempt` retorna resultado explícito; ausencia solo significa sin evaluar si se pudo consultar storage.
 - `src/utils/learningStorage.js`: IDB v1 independiente, lectura por módulo/idioma, escritura transaccional por tarjeta/dirección, validación y aislamiento de registros corruptos, timeouts de apertura/transacción, cierre ante cambio de versión y checkpoints con identidad de sesión. `readProgress` devuelve registros sanos y claves corruptas; `saveProgress` devuelve saved/duplicate/stale/corrupt/invalid/unavailable. Reintentar solo con el mismo evento; no hay cola de escrituras offline. `readCheckpoint`, `startCheckpoint`, `advanceCheckpoint`, `finishCheckpoint` evitan guardados/borrados por sesiones sustituidas; expiración se comunica para descartar al restaurar.
 - `App.jsx` conserva `moduleId` del catálogo en el mazo activo sin modificar el JSON ni la clave histórica de estrellas. No se escribe evidencia al cargar ni se abre la nueva DB hasta que un consumidor la consulta.
-- Integración de resultados, aviso visual de indisponibilidad y actualización al foco se realiza desde 6.03; selección/métricas en 6.04–6.06; restauración manos libres en 6.06. Estado actual: base implementada, sin suites manuales por etapa; validar acumulativamente en 6.07.
+- La integración y el aviso de indisponibilidad comienzan en 6.03; selección/métricas en 6.04–6.06 y restauración manos libres en 6.06. Validar acumulativamente en 6.07.
 
-Siguiente etapa: **6.03**, integrar recuperación activa y resultados explícitos en los flujos. La fuente de estado general es el [seguimiento](README.md).
+## Implementación 6.03
+
+- Flashcards conserva ambos lados, texto, notas, ejemplos, gesto, teclado, audio opcional y navegación. El anverso sugiere recordar, el reverso ofrece «La recordé» / «No la recordé» sin bloquear avance. Solo la autoevaluación escribe evidencia `recall`; una calificación por tarjeta y sesión incluso al cambiar rango/filtro o regresar por navegación. Exposición, marcas y audio no escriben resultados.
+- `useLearningProgress.js` abre el historial por módulo/idioma, refresca tras guardar y al foco, descarta lecturas obsoletas y mantiene resultados de la sesión en memoria si falla almacenamiento. Confirma guardado solo tras transacción; muestra estado y advertencia de error, registro corrupto o evento obsoleto sin bloquear el estudio. No reenvía resultados pendientes ni condiciona el acceso al historial. App delimita sesión por modo, módulo e idioma.
+- Las barras de ambos modos se identifican como posición. Práctica muestra las preguntas resueltas sin errores ni pista (indicador local del conjunto actual); no escribe reconocimiento aún: 6.05 debe excluir ambigüedad antes de registrar una primera respuesta como evidencia. Manos libres no cambia ni registra dominio. No se ejecutan suites manuales por etapa.
+
+Siguiente etapa: **6.04**, selección de revisiones y aplicación de intervalos/métricas según la evidencia. La fuente de estado general es el [seguimiento](README.md).

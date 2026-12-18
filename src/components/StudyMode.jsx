@@ -2,6 +2,8 @@ import optionalMissingImages from '../data/optionalMissingImages.json';
 import { ttsEngine, TTS_LOCALES as ttsVoices } from '../utils/ttsEngine';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import NumberRangeFilter from './NumberRangeFilter';
+import { useLearningProgress } from '../utils/useLearningProgress.js';
+import { isId } from '../utils/learningProgress.js';
 import { filterCardsByNumberRange, isNumbersModule } from '../utils/numberRanges';
 
 const missingImages = new Set(optionalMissingImages);
@@ -17,6 +19,7 @@ function readReviews() {
 }
 
 export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, initialIndex = 0 }) {
+    const learning = useLearningProgress(moduleData?.moduleId, targetLang, 'recall');
     const [currentIndex, setCurrentIndex] = useState(initialIndex);
     const [isFlipped, setIsFlipped] = useState(false);
     const [speechRate, setSpeechRate] = useState(1.0);
@@ -57,6 +60,10 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
         : allCards;
     const totalCards = cards.length;
     const currentCard = cards[currentIndex];
+    const assessment = learning.attempts.get(currentCard?.id);
+    const canAssess = Boolean(isId(moduleData.moduleId) && isId(currentCard?.id) &&
+        typeof currentCard.es === 'string' && currentCard.es.trim() &&
+        typeof currentCard.translations?.[targetLang] === 'string' && currentCard.translations[targetLang].trim());
     const example = currentCard?.examples?.[targetLang];
     const hasExample = Boolean(currentCard?.translations?.[targetLang]?.trim() &&
         typeof example?.text === 'string' && example.text.trim() &&
@@ -210,7 +217,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                     aria-label="Navegar entre tarjetas"
                 />
             </div>
-            <p className="progress-percent">{progressPct}% completado</p>
+            <p className="progress-percent">Posición: {progressPct}%</p>
 
             <div className="hero" style={{ padding: '0 0 15px 0' }}>
                 <div className="hero-text">
@@ -236,6 +243,8 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                     <span>Solo para repasar</span>
                 </label>
             </div>
+
+            {learning.warning && <p className="hint" role="status">{learning.warning}</p>}
 
             {!currentCard ? (
                 <div className="review-empty card">
@@ -288,7 +297,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                                             {currentCard.notes.es}
                                         </p>
                                     )}
-                                    <p className="hint flip-hint">Toca para voltear</p>
+                                    <p className="hint flip-hint">Intenta recordar y toca para voltear</p>
                                 </div>
 
                                 <div className="flashcard-back card" aria-hidden={!isFlipped}>
@@ -408,6 +417,24 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                             </span>
                         </button>
                     </div>
+
+                    {isFlipped && canAssess && (
+                        <div className="recall-assessment">
+                            {assessment ? (
+                                <p className="hint" role="status">
+                                    {assessment.outcome === 'correct' ? 'La recordé' : 'No la recordé'} · {assessment.status === 'saving' ? 'Guardando…' : ['saved', 'duplicate'].includes(assessment.status) ? 'Guardado' : 'Solo esta sesión'}
+                                </p>
+                            ) : (
+                                <>
+                                    <p className="hint">¿La recordaste antes de voltear?</p>
+                                    <div className="recall-actions">
+                                        <button type="button" className="pill-btn" onClick={() => learning.recordOutcome(currentCard.id, 'correct')}>La recordé</button>
+                                        <button type="button" className="pill-btn" onClick={() => learning.recordOutcome(currentCard.id, 'wrong')}>No la recordé</button>
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                    )}
 
                     <div style={{ textAlign: 'center', marginTop: '16px' }}>
                         <p style={{ fontSize: '0.8rem', color: 'var(--muted)', fontWeight: 700, margin: '0 0 8px' }}>

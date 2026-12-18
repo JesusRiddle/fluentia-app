@@ -82,7 +82,7 @@ export default function PracticeMode({
     } = currentAnswer;
 
     const score = Object.values(answers)
-        .filter(answer => answer.hasAnswered).length;
+        .filter(answer => answer.hasAnswered && !answer.isHintActive && answer.wrongGuesses.length === 0).length;
 
     // Misma fórmula de avance que Flashcards.
     const progressPct = totalCards > 1
@@ -195,7 +195,7 @@ export default function PracticeMode({
             </div>
 
             <p className="progress-percent">
-                {progressPct}% completado
+                Posición: {progressPct}%
             </p>
 
             {/* Encabezado del módulo */}
@@ -215,7 +215,7 @@ export default function PracticeMode({
                     </h2>
 
                     <p className="hint">
-                        Aciertos: {score}
+                        Resueltas sin pista ni errores: {score}
                     </p>
                 </div>
             </div>

@@ -175,7 +175,7 @@ function App() {
       {currentView === 'study' && languageAvailable && (
         // Modo de estudio del módulo seleccionado.
         <StudyMode
-          key={targetLang}
+          key={JSON.stringify([activeModule.moduleId, targetLang])}
           moduleData={activeModule}
           targetLang={targetLang}
           onBack={() => navigateTo('home')}
@@ -191,7 +191,7 @@ function App() {
 
       {currentView === 'practice' && languageAvailable && (
         <PracticeMode
-          key={targetLang}
+          key={JSON.stringify([activeModule.moduleId, targetLang])}
           moduleData={activeModule}
           targetLang={targetLang}
           onBack={() => navigateTo('home')}

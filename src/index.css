@@ -1198,3 +1198,10 @@ html, body {
 }
 .hands-free-view .pill-btn { min-height: 44px; }
 .hands-free-view :is(input, button):focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+/* Self-assessment is optional and separate from card navigation. */
+.recall-assessment { text-align: center; margin-top: 12px; }
+.recall-assessment .hint { margin: 0 0 6px; }
+.recall-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.recall-actions .pill-btn { min-height: 44px; }
+.recall-actions .pill-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
