@@ -1,6 +1,6 @@
 # Fase 4 — Motor TTS y voces locales
 
-Estado: 4.01–4.07 implementadas; 4.08 suites base aprobadas en 141925f, cobertura adicional pendiente de CI; 4.09 protocolo y cierre documental preparados. Android físico diferido; no merge ni publicación.
+Estado: cierre técnico aprobado en CI del HEAD decb6c0; Android físico diferido y deuda focalizada F3 pendiente.
 
 ## Etapas y aceptación
 
@@ -95,3 +95,7 @@ CI push 50368581385 y PR 50368591628 exitosas en 141925f (unidad, lint, build, a
 3. Para en-US, fr-FR, it-IT, pt-BR y de-DE: elegir voz local, reproducir palabra y ejemplo, repetir en práctica; comprobar sonido audible, pausa, reanudación, cancelación y navegación. Para es-MX comprobar voz del sistema offline y detección/selección en Fluentia; no existe todavía reproducción educativa española en UI.
 4. Retirar una voz o elegir idioma sin voz local; comprobar diagnóstico y alternativa escrita, sin fallback remoto. Restaurar voz y reintentar por gesto.
 5. Registrar aprobado/fallido/no probado por idioma, modo y dispositivo. No inferir audio físico de localService o Chromium. Bloqueo de pantalla, llamadas y Bluetooth pertenecen a F5.
+
+## Cierre técnico
+
+HEAD decb6c04a704be53177914f72a2c675613c55377: push 50369490360 y PR 50369495407 exitosos. 4.01–4.09 cerradas técnicamente; Android físico y deuda focalizada F3 no certificados. Siguiente F5. No merge ni despliegue.
