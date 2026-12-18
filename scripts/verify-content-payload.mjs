@@ -16,4 +16,11 @@ for (const [value, code] of [
 const controller = new AbortController()
 controller.abort()
 await assert.rejects(verifiedBytes(response(text), entry, controller.signal), { name: 'AbortError' })
+const pending = new AbortController()
+let cancelled = false
+const stalled = new ReadableStream({ cancel() { cancelled = true } })
+const reading = verifiedBytes(new Response(stalled, { headers: { 'Content-Type': 'application/json' } }), entry, pending.signal)
+pending.abort()
+await assert.rejects(reading, { name: 'AbortError' })
+assert.ok(cancelled, 'Cancellation did not release a stalled stream')
 console.log('Content payload verified: status, MIME, decoded size, digest and cancellation')

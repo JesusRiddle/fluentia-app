@@ -1,4 +1,4 @@
-import { BUNDLE_HEADER } from './pwa/contentProtocol.js'
+import { BUNDLE_HEADER, VERSION_HEADER, ERROR_HEADER } from './pwa/contentProtocol.js'
 import { contentReadError, readContent } from './pwa/contentRead.js'
 import { startContentDownload, cancelContentDownload, contentStatus, deleteContent } from './pwa/contentDownload.js'
 import { DESCRIPTOR_PATH, sha256Hex, shellIdentity, validateContentManifest } from './pwa/contentManifest.js'
@@ -84,15 +84,23 @@ async ({ url, request, event }) => {
   if (!result) return contentReadError('incompatible')
   const { descriptor } = result
   // A different bundle gets online-only legacy access, never this worker's stored package.
-  if (request.headers.get(BUNDLE_HEADER) !== descriptor.bundlePath) return fetch(request, { cache: 'no-store' })
+  if (request.headers.get(BUNDLE_HEADER) !== descriptor.bundlePath) {
+    const response = await fetch(request, { cache: 'no-store' })
+    // Legacy online access cannot claim a verified identity from arbitrary network headers.
+    if (!response.headers.has(VERSION_HEADER) && !response.headers.has(ERROR_HEADER)) return response
+    const headers = new Headers(response.headers)
+    headers.delete(VERSION_HEADER)
+    headers.delete(ERROR_HEADER)
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
+  }
   const entry = descriptor.resources.find(resource => resource.path === url.pathname.slice(root.pathname.length))
   if (!entry) return contentReadError('incompatible')
   return readContent(root, descriptor, entry, request.signal)
 })
-async function announceContentChange(contentId, clientId) {
+async function announceContentChange(identity, operation, phase, resultState) {
   try {
     for (const client of await self.clients.matchAll({ type: 'window' })) {
-      if (scopedClient(client.url)) client.postMessage({ type: 'FLUENTIA_CONTENT_CHANGED', contentId, own: client.id === clientId })
+      if (scopedClient(client.url)) client.postMessage({ type: 'FLUENTIA_CONTENT_CHANGED', contentId: identity.contentId, own: client.id === identity.clientId, operation, phase, resultState })
     }
   } catch { /* focus/status refresh remains available */ }
 }
@@ -118,9 +126,9 @@ function handleContentOperation(event) {
         : startContentDownload(root, identity, lookup, update => send({ kind: 'progress', ...update }))
   }
   const mutation = type === 'FLUENTIA_CONTENT_START' || type === 'FLUENTIA_CONTENT_DELETE'
-  event.waitUntil(Promise.all([mutation && announceContentChange(contentId, identity.clientId), task.then(async result => {
+  event.waitUntil(Promise.all([mutation && announceContentChange(identity, type, 'started'), task.then(async result => {
     send({ kind: 'result', ...result, contentId, operationId })
-    if (mutation) await announceContentChange(contentId, identity.clientId)
+    if (mutation) await announceContentChange(identity, type, 'finished', result.state)
   })]))
 }
 self.addEventListener('message', event => {

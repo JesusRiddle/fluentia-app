@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { statSync, readFileSync, readdirSync } from 'node:fs'
 import { MODULES, LEVELS } from '../src/data/modules.js'
 import { CONTENT_LANGUAGES } from '../src/pwa/contentManifest.js'
 
@@ -9,7 +9,7 @@ import { CONTENT_LANGUAGES } from '../src/pwa/contentManifest.js'
 export function classifyContentImage(value, root, directory) {
   const url = new URL(value, 'https://example.invalid/fluentia-app/')
   if (url.origin !== 'https://example.invalid' || !url.pathname.startsWith('/fluentia-app/')) return 'externalOrOutOfScope'
-  return existsSync(new URL(directory + '/' + url.pathname.slice('/fluentia-app/'.length), root))
+  return statSync(new URL(directory + '/' + url.pathname.slice('/fluentia-app/'.length), root), { throwIfNoEntry: false })?.isFile()
     ? 'optionalLocalPresent' : 'optionalLocalMissing'
 }
 
@@ -30,7 +30,7 @@ export function collectContent(root = new URL('../', import.meta.url)) {
   const resources = []
   const counts = json('src/data/cardCounts.json')
   const coverage = Object.fromEntries(languages.map(lang => [lang, {
-    translations: 0, examples: 0, partialExamples: 0, partialDecks: [], firstCardMissing: [],
+    translations: 0, examples: 0, partialExamples: 0, partialDecks: [], unavailableDecks: [], firstCardMissing: [],
   }]))
   const levels = Object.fromEntries(LEVELS.map(({ id }) => [id, { decks: 0, cards: 0 }]))
   const decks = new Map()
@@ -84,7 +84,8 @@ export function collectContent(root = new URL('../', import.meta.url)) {
       const stats = coverage[lang]
       const translated = deck.cards.filter(card => present(card.translations?.[lang]))
       stats.translations += translated.length
-      if (translated.length !== deck.cards.length) stats.partialDecks.push({ moduleId: module.id, translated: translated.length, total: deck.cards.length })
+      if (!translated.length) stats.unavailableDecks.push(module.id)
+      else if (translated.length !== deck.cards.length) stats.partialDecks.push({ moduleId: module.id, translated: translated.length, total: deck.cards.length })
       if (!present(deck.cards[0].translations?.[lang])) stats.firstCardMissing.push(module.id)
       for (const card of deck.cards) {
         const example = card.examples?.[lang]
@@ -94,6 +95,9 @@ export function collectContent(root = new URL('../', import.meta.url)) {
     }
   }
   assert.deepEqual(sorted(Object.keys(counts)), sorted(files), 'Card count inventory differs')
+  // Until per-card availability is supported end-to-end, fail closed on partial decks.
+  for (const lang of languages) assert.equal(coverage[lang].partialDecks.length, 0,
+    'Partial translation deck (' + lang + '): ' + JSON.stringify(coverage[lang].partialDecks))
 
   const assets = readdirSync(new URL('dist/assets/', root))
   const bundle = assets.filter(file => file.endsWith('.js')).map(file => read('dist/assets/' + file).toString()).join('\n')

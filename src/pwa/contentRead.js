@@ -1,6 +1,5 @@
 import { ContentError, fetchContentPayload, verifiedBytes } from './contentPayload.js'
 import { openContentDB, getPublished } from './contentStorage.js'
-
 import { VERSION_HEADER, ERROR_HEADER } from './contentProtocol.js'
 export const contentReadError = (code, status = 409) => new Response(null, {
   status, headers: { [ERROR_HEADER]: code, 'Cache-Control': 'no-store' },
@@ -11,9 +10,9 @@ async function readPublished(root, descriptor, entry, signal) {
   try {
     db = await openContentDB()
     const record = await getPublished(db, descriptor.contentId)
-    if (!record || !await caches.has(record.cacheName)) return null
-    const cache = await caches.open(record.cacheName)
-    return await verifiedBytes(await cache.match(new URL(entry.path, root)), entry, signal)
+    if (!record) return null
+    // match by exact name without opening/creating a cache during concurrent deletion.
+    return await verifiedBytes(await caches.match(new URL(entry.path, root), { cacheName: record.cacheName }), entry, signal)
   } catch {
     signal.throwIfAborted()
     return null

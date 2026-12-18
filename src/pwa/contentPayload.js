@@ -12,11 +12,14 @@ const jsonType = /^application\/(?:json|[a-z0-9.+-]+\+json)(?:\s*;|$)/i
 // Bound memory by the advertised decoded size, not Content-Length or compressed bytes.
 export async function verifiedBytes(response, entry, signal) {
   if (response?.status !== 200 || !jsonType.test(response.headers.get('content-type') || '') || !response.body) {
+    void response?.body?.cancel().catch(() => {})
     throw new ContentError('invalid-response', response?.status)
   }
   const reader = response.body.getReader()
   const bytes = new Uint8Array(entry.bytes)
   let length = 0
+  const abort = () => { void reader.cancel(signal.reason).catch(() => {}) }
+  signal?.addEventListener('abort', abort, { once: true })
   try {
     while (true) {
       signal?.throwIfAborted()
@@ -28,8 +31,10 @@ export async function verifiedBytes(response, entry, signal) {
     }
     signal?.throwIfAborted()
     if (length !== bytes.length || await sha256Hex(bytes) !== entry.sha256) throw new ContentError('integrity')
+    signal?.throwIfAborted()
     return bytes
   } finally {
+    signal?.removeEventListener('abort', abort)
     // Cancel without waiting on a broken remote stream.
     void reader.cancel().catch(() => {})
     reader.releaseLock()
@@ -45,7 +50,10 @@ export async function fetchContentPayload(root, entry, signal) {
   const combined = AbortSignal.any([signal, deadline])
   try {
     const response = await fetch(url, { cache: 'no-store', redirect: 'error', credentials: 'same-origin', signal: combined })
-    if (response.url !== url.href || response.redirected || response.type !== 'basic') throw new ContentError('invalid-response')
+    if (response.url !== url.href || response.redirected || response.type !== 'basic') {
+      void response.body?.cancel().catch(() => {})
+      throw new ContentError('invalid-response')
+    }
     const bytes = await verifiedBytes(response, entry, combined)
     return new Response(bytes, { headers: { 'Content-Type': 'application/json; charset=utf-8' } })
   } catch (error) {

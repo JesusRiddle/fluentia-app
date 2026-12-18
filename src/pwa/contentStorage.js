@@ -5,6 +5,8 @@ const STORE = 'records'
 const cacheName = (contentId, generation) => CONTENT_DB + ':' + contentId + ':' + generation
 const pointerKey = contentId => 'published:' + contentId
 const generationKey = name => 'generation:' + name
+const isPointer = record => record?.kind === 'pointer' || (typeof record?.key === 'string' && record.key.startsWith('published:'))
+const referencedNames = (records, exceptKey = null) => new Set(records.filter(record => isPointer(record) && record.key !== exceptKey).map(record => record.cacheName))
 const request = req => new Promise((resolve, reject) => {
   req.onsuccess = () => resolve(req.result)
   req.onerror = () => reject(req.error)
@@ -93,7 +95,7 @@ export function publishContent(db, staging) {
 // Must hold CONTENT_LOCK. Never infer ownership from the cache prefix alone.
 export async function discardStaging(db, onlyName = null) {
   const records = await transact(db, 'readonly', store => request(store.getAll()))
-  const referenced = new Set(records.filter(record => record.kind === 'pointer' || (typeof record.key === 'string' && record.key.startsWith('published:'))).map(record => record.cacheName))
+  const referenced = referencedNames(records)
   for (const record of records) {
     if (!validGeneration(record) || record.state !== 'staging' || referenced.has(record.cacheName)
       || (onlyName !== null && record.cacheName !== onlyName)) continue
@@ -108,9 +110,7 @@ export async function removeContent(db, contentId) {
   await transact(db, 'readwrite', async store => {
     const records = await request(store.getAll())
     const key = pointerKey(contentId)
-    const protectedNames = new Set(records.filter(record => record.key !== key
-      && (record.kind === 'pointer' || (typeof record.key === 'string' && record.key.startsWith('published:'))))
-      .map(record => record.cacheName))
+    const protectedNames = referencedNames(records, key)
     const generations = records.filter(record => validGeneration(record) && record.contentId === contentId)
     if (generations.some(record => protectedNames.has(record.cacheName))) throw new Error('Content generation referenced by another version')
     await request(store.delete(key))
@@ -122,8 +122,7 @@ export async function removeContent(db, contentId) {
 // Must hold CONTENT_LOCK; a crash after unpublishing leaves a retryable deletion journal.
 export async function finishContentDeletion(db, contentId) {
   const records = await transact(db, 'readonly', store => request(store.getAll()))
-  const referenced = new Set(records.filter(record => record.kind === 'pointer'
-    || (typeof record.key === 'string' && record.key.startsWith('published:'))).map(record => record.cacheName))
+  const referenced = referencedNames(records)
   for (const record of records) {
     if (!validGeneration(record) || record.contentId !== contentId || record.state !== 'deleting') continue
     if (referenced.has(record.cacheName)) throw new Error('Deletion generation still referenced')

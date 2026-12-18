@@ -16,7 +16,7 @@ export async function loadContentJson(url, { signal, expectedVersion } = {}) {
     if (code) throw Object.assign(new Error('Content read failed'), { contentError: code })
     throw new Error('HTTP ' + response.status)
   }
-  const version = response.headers.get(VERSION_HEADER)
+  const version = bundle ? response.headers.get(VERSION_HEADER) : null
   const data = await response.json()
   if (controller !== getContentController() || (expectedVersion !== undefined && expectedVersion !== version)) {
     throw Object.assign(new Error('Content version changed'), { contentError: 'incompatible' })

@@ -42,7 +42,7 @@ const server = createServer((req, res) => {
       return
     }
   }
-  try { res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' }).end(readFileSync(file)) }
+  try { res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store', ...(mode === 'spoof-version' && payloads.has(relative) ? { 'X-Fluentia-Content': descriptor.contentId } : {}) }).end(readFileSync(file)) }
   catch { res.writeHead(404).end() }
 })
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
@@ -114,11 +114,22 @@ try {
   await connect(page)
   assert.equal(requests, 0, 'First visit must not download content')
   assert.equal((await status(page)).state, 'not-downloaded')
+  // Status checks respect the shared operation lock even if no job is active in this worker.
+  await page.evaluate(() => new Promise(resolve => {
+    void navigator.locks.request('fluentia-app-content-v1:operations', () => new Promise(release => {
+      window.releaseContentLock = release
+      resolve()
+    }))
+  }))
+  assert.equal((await status(page)).state, 'busy')
+  await page.evaluate(() => window.releaseContentLock())
   const originalRead = await taggedRead(page, target)
   assert.equal(originalRead.version, descriptor.contentId)
   assert.equal(originalRead.body, readFileSync(join(dist, target), 'utf8'))
   assert.equal((await status(page)).state, 'not-downloaded', 'Network reading must not publish content')
+  mode = 'spoof-version'
   const legacy = await taggedRead(page, target, 'assets/another-build.js')
+  mode = 'normal'
   assert.equal(legacy.status, 200)
   assert.equal(legacy.version, null, 'Incompatible bundle claimed verified content')
   mode = 'corrupt'
@@ -336,6 +347,8 @@ try {
   await remove.click()
   await confirm.getByRole('button', { name: 'Eliminar descarga', exact: true }).click()
   await control.getByText('Contenido no descargado', { exact: true }).waitFor()
+  await page.getByRole('alert').filter({ hasText: 'sin conexión' }).waitFor()
+  assert.equal(await page.getByRole('button', { name: /^Abrir tarjeta:/ }).count(), 0, 'Deleted index remained available in search')
   assert.equal(await published(page), undefined)
   assert.equal((await records(page)).filter(record => record.contentId === descriptor.contentId).length, 0)
   assert.ok(await page.evaluate(name => caches.has(name), sentinels.old))
@@ -348,7 +361,6 @@ try {
   await update.waitFor()
   assert.ok(await update.isDisabled(), 'Download enabled while offline')
   await context.setOffline(false)
-  await page.getByRole('button', { name: 'Temas', exact: true }).click()
   mode = 'hold'
   await update.click()
   const progress = control.getByRole('progressbar', { name: 'Progreso de descarga' })
@@ -369,6 +381,7 @@ try {
   await ready.waitFor()
   const downloaded = await published(page)
   assert.ok(downloaded)
+  await resultCard.getByRole('button', { name: /^Abrir tarjeta:/ }).waitFor() // Failed search recovers on publication.
   await page.evaluate(async ({ cacheName, target }) => {
     await (await caches.open(cacheName)).put(new URL(target, location.href), new Response('bad', { headers: { 'Content-Type': 'application/json' } }))
     window.dispatchEvent(new Event('focus'))

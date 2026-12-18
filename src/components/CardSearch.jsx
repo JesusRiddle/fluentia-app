@@ -39,6 +39,26 @@ export default function CardSearch({ targetLang, query, page, onQuery, onPage, o
         return () => abort.abort();
     }, [targetLang, readyToSearch, attempt, controller]);
 
+    // An explicit removal invalidates any loaded search index, but never a study session.
+    // A completed download also recovers a search that previously failed offline.
+    useEffect(() => {
+        const changed = event => {
+            const message = event.data;
+            if (event.source !== controller || message?.type !== "FLUENTIA_CONTENT_CHANGED" || message.phase !== "finished") return;
+            const removed = message.operation === "FLUENTIA_CONTENT_DELETE" && ["not-downloaded", "error"].includes(message.resultState);
+            const downloaded = message.operation === "FLUENTIA_CONTENT_START" && message.resultState === "ready";
+            if (removed) {
+                pendingCard.current?.abort();
+                pendingCard.current = null;
+                setOpening(null);
+                setOpenError("");
+            }
+            if (removed || (downloaded && !index)) setAttempt(value => value + 1);
+        };
+        navigator.serviceWorker?.addEventListener("message", changed);
+        return () => navigator.serviceWorker?.removeEventListener("message", changed);
+    }, [controller, index]);
+
     // Leaving this search or changing languages discards pending navigation.
     useEffect(() => () => pendingCard.current?.abort(), [targetLang, controller]);
 

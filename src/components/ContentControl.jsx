@@ -1,7 +1,8 @@
 import { useRef } from 'react'
 import { contentBusy, useContentControl } from '../pwa/useContentControl.js'
 
-const size = bytes => new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 }).format(bytes / 1e6) + ' MB'
+const decimal = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 })
+const size = bytes => decimal.format(bytes / 1e6) + ' MB'
 const labels = {
   checking: 'Comprobando contenido…',
   unavailable: 'Contenido sin conexión no disponible todavía.',

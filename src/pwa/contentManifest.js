@@ -57,6 +57,7 @@ export async function validateContentManifest(value) {
     || !exactKeys(c, ['entries', 'decks', 'pending', 'cards']) || c.decks !== modules.size
     || !Number.isSafeInteger(c.pending) || c.pending < 0 || !integer(c.cards) || c.entries !== c.decks + c.pending
     || !exactKeys(value.images, IMAGE_GROUPS) || !IMAGE_GROUPS.every(key => Array.isArray(value.images[key]) && orderedUnique(value.images[key]))
+    || new Set(IMAGE_GROUPS.flatMap(key => value.images[key])).size !== IMAGE_GROUPS.reduce((sum, key) => sum + value.images[key].length, 0)
     || await contentIdentity(value.resources) !== value.contentId) fail()
   return value
 }

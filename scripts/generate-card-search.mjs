@@ -1,9 +1,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { MODULES } from "../src/data/modules.js";
+import { CONTENT_LANGUAGES } from "../src/pwa/contentManifest.js";
 
 const output = new URL("../src/data/card-search/", import.meta.url);
 const data = new URL("../public/data/", import.meta.url);
-const languages = ["en", "fr", "it", "pt", "de"];
+
 
 mkdirSync(output, { recursive: true });
 const decks = MODULES.filter((module) => module.available).map((module) => ({
@@ -11,9 +12,8 @@ const decks = MODULES.filter((module) => module.available).map((module) => ({
     cards: JSON.parse(readFileSync(new URL(module.file, data), "utf8")).cards,
 }));
 
-for (const language of languages) {
+for (const language of CONTENT_LANGUAGES) {
     const index = Object.fromEntries(decks
-        .filter(({ cards }) => cards[0]?.translations?.[language]?.trim())
         .map(({ id, cards }) => [id, cards
             .filter((card) => card.translations?.[language]?.trim())
             .map((card) => {
@@ -23,6 +23,7 @@ for (const language of languages) {
                     row.push(example.es, example.text);
                 }
                 return row;
-            })]));
+            })])
+        .filter(([, rows]) => rows.length));
     writeFileSync(new URL(`${language}.json`, output), JSON.stringify(index) + "\n");
 }
