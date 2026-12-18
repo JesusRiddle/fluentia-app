@@ -18,13 +18,12 @@ export default function VoiceControl({ targetLang }) {
     const preferred = ttsEngine.getPreferredVoice(locale);
     const selected = local.findIndex(voice => preferred &&
         voice.voiceURI === preferred.voiceURI && voice.lang === preferred.lang && voice.name === preferred.name);
-    const message = !ttsEngine.available ? errors['api-unavailable']
-        : !local.length ? (other.length ? 'Solo hay voces no locales para este idioma.' : 'No se detectan voces locales para este idioma.')
+    const message = !local.length ? (other.length ? 'Solo hay voces no locales para este idioma.' : 'No se detectan voces locales para este idioma.')
         : 'Voces locales detectadas; el funcionamiento sin internet depende del dispositivo.';
 
     return (
         <section className="pwa-status" aria-label="Pronunciación">
-            <details>
+            {ttsEngine.available && <details>
                 <summary>Voces y pronunciación</summary>
                 <label>Idioma de voz{' '}
                     <select value={language || targetLang} onChange={event => setLanguage(event.target.value)}>
@@ -49,7 +48,7 @@ export default function VoiceControl({ targetLang }) {
                 <button type="button" className="pill-btn" onClick={() => refresh(n => n + 1)}>Actualizar voces</button>
                 <p role="status">{message}</p>
                 {!local.length && <p>Revisa las voces instaladas en los ajustes de síntesis de voz del dispositivo. Puedes continuar estudiando con texto.</p>}
-            </details>
+            </details>}
             {!ttsEngine.available && <p role="status">{errors['api-unavailable']}</p>}
             {speech.status === 'error' && ttsEngine.available && <p role="status">
                 {errors[speech.error] || 'No se pudo reproducir el audio. Pulsa el botón de audio para reintentar.'}
