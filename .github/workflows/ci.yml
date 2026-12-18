@@ -27,6 +27,7 @@ jobs:
       - run: node scripts/verify-pwa-build.mjs
       - run: node scripts/audit-content-build.mjs
       - run: node scripts/verify-content-build.mjs
+      - run: node scripts/verify-content-payload.mjs
       - run: npm audit --audit-level=high
       - run: npm audit --omit=dev --audit-level=high
       - run: python3 scripts/verify-pwa-identity.py
@@ -51,5 +52,6 @@ jobs:
           node scripts/verify-pwa-final-regression.mjs
           node scripts/verify-pwa-quota.mjs
           node scripts/verify-pwa-update.mjs
+          node scripts/verify-content-download.mjs
       - name: Confirm npm files unchanged
         run: git diff --exit-code -- package.json package-lock.json

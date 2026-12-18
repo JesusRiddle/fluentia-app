@@ -1,3 +1,4 @@
+import { startContentDownload, cancelContentDownload, contentStatus } from './pwa/contentDownload.js'
 import { DESCRIPTOR_PATH, sha256Hex, shellIdentity, validateContentManifest } from './pwa/contentManifest.js'
 import { setCacheNameDetails, clientsClaim, cacheNames } from 'workbox-core'
 import { precacheAndRoute, createHandlerBoundToURL, getCacheKeyForURL } from 'workbox-precaching'
@@ -61,11 +62,37 @@ async function inspectContentManifest(bundlePath, clientURL) {
     return { path: anchor.url, descriptor }
   } catch { return null }
 }
+function handleContentOperation(event) {
+  const { type, bundlePath, contentId, operationId } = event.data
+  const port = event.ports[0]
+  const send = value => { try { port.postMessage(value) } catch { /* client closed */ } }
+  let client
+  try { client = new URL(event.source?.url) } catch { return }
+  if (!event.source?.id || client.origin !== root.origin || !client.pathname.startsWith(root.pathname)
+    || typeof contentId !== 'string' || !/^[a-f0-9]{64}$/.test(contentId)) return
+  const identity = { clientId: event.source.id, operationId, contentId }
+  const lookup = async () => (await inspectContentManifest(bundlePath, client.href))?.descriptor
+  let task
+  if (type === 'FLUENTIA_CONTENT_STATUS') {
+    task = lookup().then(descriptor => descriptor?.contentId === contentId
+      ? contentStatus(root, descriptor) : { state: 'error', error: 'incompatible' })
+  } else {
+    if (typeof operationId !== 'string' || !/^[a-f0-9-]{36}$/.test(operationId)) return
+    task = type === 'FLUENTIA_CONTENT_CANCEL'
+      ? Promise.resolve(cancelContentDownload(identity))
+      : startContentDownload(root, identity, lookup, update => send({ kind: 'progress', ...update }))
+  }
+  event.waitUntil(task.then(result => send({ kind: 'result', ...result, contentId, operationId })))
+}
 self.addEventListener('message', event => {
   const type = event.data?.type
   if (!event.ports[0]) return
   if (type === 'FLUENTIA_GET_CONTENT_MANIFEST') {
     event.waitUntil(inspectContentManifest(event.data.bundlePath, event.source?.url).then(result => event.ports[0].postMessage(result)))
+    return
+  }
+  if (['FLUENTIA_CONTENT_STATUS', 'FLUENTIA_CONTENT_START', 'FLUENTIA_CONTENT_CANCEL'].includes(type)) {
+    handleContentOperation(event)
     return
   }
   if (!['FLUENTIA_CHECK_SHELL', 'FLUENTIA_REPAIR_SHELL'].includes(type)) return

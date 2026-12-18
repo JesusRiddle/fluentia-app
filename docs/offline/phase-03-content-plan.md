@@ -1,6 +1,6 @@
 # Fase 3 — Descarga y aprendizaje sin conexión
 
-Estado: 3.01 aprobada y 3.02 ejecutada (2/9, 22.2%); siguiente etapa 3.03 tras CI verde del HEAD. El usuario autorizó avanzar sin ejecutar todavía 2.10 (Android físico). El cierre definitivo de F2 y la integración/publicación siguen bloqueados por esa evidencia. Ver [seguimiento](README.md).
+Estado: 3.01–3.02 aprobadas y 3.03 ejecutada (3/9, 33.3%); siguiente etapa 3.04 tras CI verde del HEAD. El usuario autorizó avanzar sin ejecutar todavía 2.10 (Android físico). El cierre definitivo de F2 y la integración/publicación siguen bloqueados por esa evidencia. Ver [seguimiento](README.md).
 
 ## Objetivo y alcance
 
@@ -26,8 +26,8 @@ Resultado y decisiones de 3.01: [inventario y contrato](phase-03-content-contrac
 | Etapa | Entregable | Criterio de salida |
 |---|---|---|
 | 3.01 (aprobada) | Inventario y contrato | Recontar build real, tamaños/digests, cobertura idiomas, imágenes, rutas e IDs; documentar hallazgos y diseño de versionado/almacenamiento; baseline CI aprobada y sin cambio de contenido |
-| 3.02 (ejecutada) | Manifiesto y verificadores | Descriptor determinista anclado al shell, catálogo/índices/mazos exactos, integridad comprobada, esquema/rutas/digests inválidos rechazados, descriptor como único JSON adicional en precache; regresiones F2 verdes |
-| 3.03 | Motor de descarga | Caché staging, progreso, cancelación/reintento, publicación atómica, recuperación tras interrupción y errores; ningún parcial figura listo |
+| 3.02 (aprobada) | Manifiesto y verificadores | Descriptor determinista anclado al shell, catálogo/índices/mazos exactos, integridad comprobada, esquema/rutas/digests inválidos rechazados, descriptor como único JSON adicional en precache; regresiones F2 verdes |
+| 3.03 (ejecutada) | Motor de descarga | Caché staging, progreso, cancelación/reintento, publicación atómica, recuperación tras interrupción y errores; ningún parcial figura listo |
 | 3.04 | Lectura y aprendizaje offline | Catálogo, flashcards, repaso, práctica textual y buscador de cinco idiomas desde paquete compatible; apertura exacta y retorno; ausencia de audio no bloquea |
 | 3.05 | Control y UX | Descarga explícita, estado, tamaño, cancelar/reintentar, actualizar, reparar y eliminar con confirmación accesible; shell/voces separados |
 | 3.06 | Cuota e integridad | Estimación, cuota CDP, corrupción/expulsión, persistencia no garantizada, recuperación, borrado selectivo; intactos otros proyectos y progreso |
@@ -39,9 +39,9 @@ Resultado y decisiones de 3.01: [inventario y contrato](phase-03-content-contrac
 
 - [x] Inventario de todos los mazos disponibles y cinco índices, versión/digests de auditoría reproducibles, tamaño y recursos locales/externos clasificados (3.01; manifiesto operativo en 3.02).
 - [x] Cobertura por tarjeta/idioma y correspondencia índice–mazo–ID reportadas; sin alteración editorial (3.01).
-- [x] Descriptor operativo validado y anclado al shell; payloads excluidos del precache, reproducibilidad y casos negativos aprobados localmente (3.02; confirmar CI/Chromium del HEAD).
+- [x] Descriptor operativo validado y anclado al shell; payloads excluidos del precache, reproducibilidad y casos negativos y CI/Chromium aprobados (3.02).
 - [ ] Primera visita sin descarga conserva shell F2; descarga completa por gesto, progreso y tamaño coherentes; no descargar voces.
-- [ ] Interrupción de red, HTTP 503, bytes corruptos, cancelación y cierre a mitad de descarga no publican parcial; reintento funciona.
+- [ ] Interrupción de red, HTTP 503, bytes corruptos, cancelación y cierre a mitad de descarga no publican parcial; reintento funciona (suite de motor 3.03 incorporada, confirmar CI del HEAD).
 - [ ] Descarga completa verificada; modo offline, recarga y reinicio Chromium persistente; mazos nunca abiertos funcionan.
 - [ ] Flashcards, marcas/repasos, práctica textual y búsqueda global en los cinco idiomas con contenido disponible; tarjeta exacta y retorno; idioma ausente y voz no disponible claros.
 - [ ] Actualización de dos builds mantiene versión anterior funcional ante fallo; no mezcla de rutas sin hash y hash; sesiones, temporizador y dos clientes intactos.
