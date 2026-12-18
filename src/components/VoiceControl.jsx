@@ -9,7 +9,7 @@ const errors = {
 };
 
 export default function VoiceControl({ targetLang }) {
-    const [revision, refresh] = useState(0);
+    const [, refresh] = useState(0);
     const [language, setLanguage] = useState('');
     const speech = useSyncExternalStore(ttsEngine.subscribe, ttsEngine.getState);
     useEffect(() => ttsEngine.subscribeVoices(() => refresh(n => n + 1)), []);
@@ -28,7 +28,7 @@ export default function VoiceControl({ targetLang }) {
                 <summary>Voces y pronunciación</summary>
                 <label>Idioma de voz{' '}
                     <select value={language || targetLang} onChange={event => setLanguage(event.target.value)}>
-                        <option value="es">Español</option>
+                        <option value="es">Español (voz para futuras funciones)</option>
                         <option value="en">Inglés</option>
                         <option value="fr">Francés</option>
                         <option value="it">Italiano</option>
@@ -37,7 +37,7 @@ export default function VoiceControl({ targetLang }) {
                     </select>
                 </label>{' '}
                 <label>Voz local{' '}
-                    <select value={selected < 0 ? '' : String(selected)} disabled={!local.length}
+                    <select value={selected < 0 ? '' : String(selected)} disabled={!ttsEngine.available}
                         onChange={event => {
                             ttsEngine.setPreferredVoice(locale, event.target.value === '' ? null : local[Number(event.target.value)]);
                             refresh(n => n + 1);
@@ -47,7 +47,7 @@ export default function VoiceControl({ targetLang }) {
                     </select>
                 </label>{' '}
                 <button type="button" className="pill-btn" onClick={() => refresh(n => n + 1)}>Actualizar voces</button>
-                <p role="status" data-voice-revision={revision}>{message}</p>
+                <p role="status">{message}</p>
                 {!local.length && <p>Revisa las voces instaladas en los ajustes de síntesis de voz del dispositivo. Puedes continuar estudiando con texto.</p>}
             </details>
             {!ttsEngine.available && <p role="status">{errors['api-unavailable']}</p>}
