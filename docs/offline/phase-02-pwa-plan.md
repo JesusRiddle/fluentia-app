@@ -1,6 +1,6 @@
 # Fase 2 — Plan técnico PWA
 
-Estado: 2.01–2.09 cerradas en su alcance automatizado; 2.10 pendiente de prueba física. Ver [seguimiento](README.md).
+Estado: 2.01–2.09 cerradas en su alcance automatizado; 2.10 en preparación, PR #56 borrador y prueba física pendiente. Ver [seguimiento](README.md).
 
 ## Objetivo y límites
 Instalación en Chrome Android, shell offline, actualizaciones controladas, conectividad y errores claros. Conservar React/Vite, GitHub Pages, UI, 112 mazos, catálogo, claves de preferencias y lógica de aprendizaje. F3 descarga completa de contenido e índices; F4 voz offline; F5 manos libres; F6 pedagogía; F7 auditoría integral. No afirmar que todo funciona offline en F2.
@@ -89,6 +89,8 @@ Automatizar lo reproducible con Playwright como devDependency; separar comprobac
 npm ci, lint, build y pruebas deben pasar; CI ampliada. Verificar artefacto real: scope, referencias, tamaños, hashes y exclusiones. Código compacto, sin redundancias, sin errores normales de consola, accesible, sin nuevas vulnerabilidades altas/críticas sin resolver. Validación física en Android (modo avión, cierre y reapertura) mediante entorno HTTPS de pruebas aislado o instalación local segura, sin publicar main ni permitir un SW experimental con el mismo scope de producción. Es obligatoria para cierre definitivo; si no se dispone de dispositivo, marcar pendiente y no dar fase por cerrada. La reproducción con pantalla bloqueada se investiga después; no prometerla. PR sin merge automático. No implementar F3+ en este PR.
 
 ## 2.10 — Protocolo de cierre físico
+
+Guía ejecutable y registro: [validación física Android](phase-02-android-validation.md). [PR #56](https://github.com/JesusRiddle/fluentia-app/pull/56) en borrador; método local USB preferente, sin publicación.
 
 - Preparar build del HEAD aprobado, origen HTTPS aislado o scope exclusivo de pruebas. No publicar en producción ni reutilizar SW de main. Registrar commit y navegador/dispositivo. Acordar método de acceso antes de desplegar un entorno de pruebas.
 - Instalar en Chrome Android; comprobar icono y standalone. Esperar shell verificado. Activar modo avión y desactivar Wi-Fi; recargar, cerrar completamente y reabrir. Navegar catálogo; abrir un mazo/índice no descargado y comprobar error claro. Reconectar y reintentar.
