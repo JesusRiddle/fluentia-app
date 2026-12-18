@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { getContentController, subscribeContentController, loadContentJson } from "../utils/contentJson";
 import { loadErrorMessage } from "../utils/loadError";
 import { MODULES } from "../data/modules";
 import { cardSearchPage, normalizeCardSearch, prepareCardSearch } from "../utils/cardSearch";
@@ -8,25 +9,13 @@ const urls = import.meta.glob("../data/card-search/*.json", {
     import: "default",
     query: "?url&no-inline",
 });
-const indexes = new Map();
 const availableModules = MODULES.filter((module) => module.available);
 
-function loadIndex(language) {
-    if (!indexes.has(language)) {
-        const url = urls[`../data/card-search/${language}.json`];
-        const request = (url ? fetch(url) : Promise.reject(new Error("Índice no disponible")))
-            .then((response) => {
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                return response.json();
-            })
-            .then((index) => prepareCardSearch(index, availableModules))
-            .catch((error) => {
-                indexes.delete(language);
-                throw error;
-            });
-        indexes.set(language, request);
-    }
-    return indexes.get(language);
+async function loadIndex(language, signal) {
+    const url = urls[`../data/card-search/${language}.json`];
+    if (!url) throw new Error("Índice no disponible");
+    const { data, version } = await loadContentJson(url, { signal });
+    return { index: prepareCardSearch(data, availableModules), version };
 }
 
 export default function CardSearch({ targetLang, query, page, onQuery, onPage, onSelectModule }) {
@@ -35,22 +24,23 @@ export default function CardSearch({ targetLang, query, page, onQuery, onPage, o
     const [opening, setOpening] = useState(null);
     const pendingCard = useRef(null);
     const [openError, setOpenError] = useState("");
+    const controller = useSyncExternalStore(subscribeContentController, getContentController);
     const readyToSearch = normalizeCardSearch(query).length >= 2;
-    const status = loaded?.language === targetLang && loaded?.attempt === attempt ? loaded : null;
+    const status = loaded?.language === targetLang && loaded?.attempt === attempt && loaded?.controller === controller ? loaded : null;
     const index = status?.index;
 
     useEffect(() => {
         if (!readyToSearch) return;
-        let ignore = false;
-        loadIndex(targetLang).then(
-            (index) => { if (!ignore) setLoaded({ language: targetLang, attempt, index }); },
-            (error) => { if (!ignore) setLoaded({ language: targetLang, attempt, error: loadErrorMessage("la búsqueda", error) }); },
+        const abort = new AbortController();
+        loadIndex(targetLang, abort.signal).then(
+            (result) => { if (!abort.signal.aborted) setLoaded({ language: targetLang, attempt, controller, ...result }); },
+            (error) => { if (!abort.signal.aborted) setLoaded({ language: targetLang, attempt, controller, error: loadErrorMessage("la búsqueda", error) }); },
         );
-        return () => { ignore = true; };
-    }, [targetLang, readyToSearch, attempt]);
+        return () => abort.abort();
+    }, [targetLang, readyToSearch, attempt, controller]);
 
     // Leaving this search or changing languages discards pending navigation.
-    useEffect(() => () => pendingCard.current?.abort(), [targetLang]);
+    useEffect(() => () => pendingCard.current?.abort(), [targetLang, controller]);
 
     const results = useMemo(
         () => index && cardSearchPage({ index, query, page }),
@@ -81,7 +71,7 @@ export default function CardSearch({ targetLang, query, page, onQuery, onPage, o
         setOpening(result);
         setOpenError("");
         try {
-            await onSelectModule(result.module, "study", result.id, controller.signal);
+            await onSelectModule(result.module, "study", result.id, controller.signal, status?.version);
         } catch (error) {
             if (!controller.signal.aborted) {
                 setOpenError(loadErrorMessage("la tarjeta", error));

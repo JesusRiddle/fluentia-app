@@ -6,6 +6,7 @@ import StudyTimer from './components/StudyTimer';
 import InstallControl from './components/InstallControl';
 import PwaStatus from './components/PwaStatus';
 import { readPreference, writePreference, speechAvailable } from './utils/browserSafety';
+import { loadContentJson } from './utils/contentJson';
 import { loadErrorMessage } from './utils/loadError';
 import './index.css';
 
@@ -61,7 +62,7 @@ function App() {
     setCurrentView(view);
   };
 
-  const handleSelectModule = async (module, mode, cardId, signal) => {
+  const handleSelectModule = async (module, mode, cardId, signal, expectedVersion) => {
     cancelLoad();
     if (signal?.aborted) return;
     const controller = new AbortController();
@@ -71,9 +72,7 @@ function App() {
     const direct = cardId === undefined;
     if (direct) setLoadState({ module, mode, loading: true });
     try {
-      const response = await fetch(`${import.meta.env.BASE_URL}data/${module.file}`, { signal: controller.signal });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
+      const { data } = await loadContentJson(`${import.meta.env.BASE_URL}data/${module.file}`, { signal: controller.signal, expectedVersion });
       if (controller.signal.aborted || pending.current !== controller) return;
       if (!Array.isArray(data.cards) || !data.cards.length) throw new Error('Mazo inválido');
       const index = direct ? 0 : data.cards.findIndex(card => card.id === cardId);

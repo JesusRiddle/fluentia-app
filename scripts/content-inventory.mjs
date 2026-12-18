@@ -5,6 +5,14 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { MODULES, LEVELS } from '../src/data/modules.js'
 import { CONTENT_LANGUAGES } from '../src/pwa/contentManifest.js'
 
+// Classify image URLs using the same scope in source generation and actual dist audit.
+export function classifyContentImage(value, root, directory) {
+  const url = new URL(value, 'https://example.invalid/fluentia-app/')
+  if (url.origin !== 'https://example.invalid' || !url.pathname.startsWith('/fluentia-app/')) return 'externalOrOutOfScope'
+  return existsSync(new URL(directory + '/' + url.pathname.slice('/fluentia-app/'.length), root))
+    ? 'optionalLocalPresent' : 'optionalLocalMissing'
+}
+
 export function collectContent(root = new URL('../', import.meta.url)) {
   const read = path => readFileSync(new URL(path, root))
   const json = path => JSON.parse(read(path))
@@ -41,10 +49,7 @@ export function collectContent(root = new URL('../', import.meta.url)) {
   }
   function image(value) {
     if (!present(value)) return
-    const url = new URL(value, 'https://example.invalid/fluentia-app/')
-    const local = url.origin === 'https://example.invalid' && url.pathname.startsWith('/fluentia-app/')
-    const path = url.pathname.slice('/fluentia-app/'.length)
-    const kind = !local ? 'externalOrOutOfScope' : existsSync(new URL('dist/' + path, root)) ? 'optionalLocalPresent' : 'optionalLocalMissing'
+    const kind = classifyContentImage(value, root, 'dist')
     images[kind].references++
     images[kind].urls.add(value)
   }
@@ -116,6 +121,7 @@ export function collectContent(root = new URL('../', import.meta.url)) {
   assert.equal(new Set(resources.map(entry => entry.path)).size, resources.length)
   resources.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0)
   const payloadBytes = resources.reduce((total, entry) => total + entry.bytes, 0)
+  assert.deepEqual(json('src/data/optionalMissingImages.json'), sorted(images.optionalLocalMissing.urls), 'Generated missing-image inventory differs from dist')
   return {
     schemaVersion: 1,
     catalog: { entries: MODULES.length, decks: available.length, pending: MODULES.length - available.length, cards, levels },

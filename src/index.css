@@ -1152,3 +1152,11 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
     .flashcard-inner, html, body { transition-duration: 0s; }
 }
+
+.practice-written-question {
+  margin: 4px 0;
+  color: var(--text);
+  font-size: 1.15rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}

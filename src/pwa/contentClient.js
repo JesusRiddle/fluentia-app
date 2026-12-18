@@ -1,3 +1,4 @@
+import { currentBundlePath } from './contentProtocol.js'
 // Used by the download UI in 3.05; never initiates work unless start() is explicitly called.
 const TIMEOUT = 15000
 function request(controller, message, onProgress, long = false) {
@@ -36,12 +37,8 @@ function request(controller, message, onProgress, long = false) {
 
 export async function connectContentWorker() {
   const controller = navigator.serviceWorker?.controller
-  const script = document.querySelector('script[type=module][src]')
-  const scope = new URL(import.meta.env.BASE_URL, location.origin)
-  if (!controller || !script) return null
-  const url = new URL(script.src)
-  if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname) || url.search || url.hash) return null
-  const bundlePath = url.pathname.slice(scope.pathname.length)
+  const bundlePath = currentBundlePath()
+  if (!controller || !bundlePath) return null
   const result = await request(controller, { type: 'FLUENTIA_GET_CONTENT_MANIFEST', bundlePath })
   if (!result?.descriptor || result.descriptor.bundlePath !== bundlePath || navigator.serviceWorker.controller !== controller) return null
   const { descriptor } = result

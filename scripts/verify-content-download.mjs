@@ -4,6 +4,7 @@ import { createServer } from 'node:http'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { extname, join, resolve } from 'node:path'
+import { MODULES } from '../src/data/modules.js'
 import { readPrecache, verifyContentDescriptor } from './content-build.mjs'
 
 const { descriptor } = await verifyContentDescriptor(readPrecache())
@@ -15,16 +16,19 @@ const dbName = 'fluentia-app-content-v1'
 const profile = mkdtempSync(join(tmpdir(), 'fluentia-download-'))
 const types = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.webmanifest':'application/manifest+json', '.png':'image/png', '.svg':'image/svg+xml' }
 // Test the actual client adapter through a fixture-only module; no download UI is exposed in the built app.
-const clientSource = readFileSync('src/pwa/contentClient.js', 'utf8').replace('import.meta.env.BASE_URL', JSON.stringify(prefix))
-let mode = 'normal', requests = 0, context, page
+const clientSource = readFileSync('src/pwa/contentClient.js', 'utf8')
+const protocolSource = readFileSync('src/pwa/contentProtocol.js', 'utf8').replace('import.meta.env.BASE_URL', JSON.stringify(prefix))
+let mode = 'normal', requests = 0, imageRequests = 0, context, page
 const held = new Set()
 const server = createServer((req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname
   if (!pathname.startsWith(prefix)) return res.writeHead(404).end()
   const relative = pathname.slice(prefix.length) || 'index.html'
   if (relative === 'test-content-client.js') return res.writeHead(200, { 'Content-Type': 'text/javascript' }).end(clientSource)
+  if (relative === 'contentProtocol.js') return res.writeHead(200, { 'Content-Type': 'text/javascript' }).end(protocolSource)
   const file = resolve(dist, relative)
   if (!file.startsWith(dist + '/')) return res.writeHead(404).end()
+  if (relative.startsWith('data/img/')) imageRequests++
   if (payloads.has(relative)) {
     requests++
     if (mode === '503') return res.writeHead(503).end('unavailable')
@@ -66,6 +70,15 @@ async function connect(tab, offline = false) {
   }
 }
 const status = tab => tab.evaluate(() => window.contentClient.status())
+// Exercise the actual scoped read route with build identity; no fixture modifies a deck.
+function taggedRead(tab, path, bundlePath = descriptor.bundlePath) {
+  return tab.evaluate(async ({ path, bundlePath }) => {
+    const response = await fetch(new URL(path, location.href), { cache: 'no-store', headers: { 'X-Fluentia-Bundle': bundlePath } })
+    return { status: response.status, version: response.headers.get('X-Fluentia-Content'),
+      error: response.headers.get('X-Fluentia-Content-Error'), body: response.ok ? await response.text() : null }
+  }, { path, bundlePath })
+}
+
 async function start(tab) {
   await tab.evaluate(() => {
     window.progressEvents = []
@@ -101,6 +114,19 @@ try {
   await connect(page)
   assert.equal(requests, 0, 'First visit must not download content')
   assert.equal((await status(page)).state, 'not-downloaded')
+  const originalRead = await taggedRead(page, target)
+  assert.equal(originalRead.version, descriptor.contentId)
+  assert.equal(originalRead.body, readFileSync(join(dist, target), 'utf8'))
+  assert.equal((await status(page)).state, 'not-downloaded', 'Network reading must not publish content')
+  const legacy = await taggedRead(page, target, 'assets/another-build.js')
+  assert.equal(legacy.status, 200)
+  assert.equal(legacy.version, null, 'Incompatible bundle claimed verified content')
+  mode = 'corrupt'
+  assert.equal((await taggedRead(page, target)).error, 'integrity', 'New deployment bytes accepted by old descriptor')
+  mode = 'html'
+  assert.equal((await taggedRead(page, target)).error, 'invalid-response')
+  mode = 'normal'
+  assert.equal((await taggedRead(page, 'data/not-in-inventory.json')).error, 'incompatible')
   for (const [fault, expected] of [['503','invalid-response'], ['html','invalid-response'], ['corrupt','integrity'], ['redirect','network'], ['disconnect','network']]) {
     mode = fault
     await start(page)
@@ -187,6 +213,12 @@ try {
   assert.ok(!(await page.evaluate(name => caches.has(name), sentinels.orphan)), 'Abandoned staging not cleaned')
   assert.equal((await records(page)).filter(record => record.state === 'staging').length, 0)
   const before = requests
+  mode = '503'
+  const cachedRead = await taggedRead(page, target)
+  assert.equal(cachedRead.version, descriptor.contentId)
+  assert.equal(cachedRead.body, originalRead.body)
+  assert.equal(requests, before, 'Published content did not take priority over online network')
+  mode = 'normal'
   await start(page)
   assert.equal((await result(page)).generation, first.generation)
   assert.equal(requests, before, 'Ready package was downloaded again')
@@ -197,6 +229,12 @@ try {
     await cache.put(new URL(target, location.href), new Response('bad', { headers: { 'Content-Type': 'application/json' } }))
   }, { cacheName: first.cacheName, target })
   assert.equal((await status(page)).state, 'incomplete')
+  const recoveredRead = await taggedRead(page, target)
+  assert.equal(recoveredRead.body, originalRead.body)
+  assert.equal((await status(page)).state, 'incomplete', 'Reading must not silently repair publication')
+  await context.setOffline(true)
+  assert.equal((await taggedRead(page, target)).status, 503, 'Corrupt cached bytes served offline')
+  await context.setOffline(false)
   mode = '503'
   await start(page)
   assert.equal((await result(page)).state, 'error')
@@ -216,10 +254,70 @@ try {
   await context.close()
   context = await chromium.launchPersistentContext(profile, { offline: true })
   page = context.pages()[0]
+  await page.addInitScript(() => { Object.defineProperty(window, 'speechSynthesis', { value: undefined }) })
   await connect(page, true)
   assert.equal((await status(page)).state, 'ready', 'Published package not persistent across restart')
   assert.deepEqual(await published(page), repaired)
-  console.log('Content motor verified: initial visit, network/status/MIME/hash/redirect failure, cancel, two clients, crash journal, atomic publication, progress, retry, isolated caches and persistent restart')
+  // Real app UI reading after full browser restart, with no network or speech API.
+  const requestsBeforeStudy = requests
+  await page.getByText('Pronunciación no disponible en este navegador.', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Palabras y frases', exact: true }).click()
+  const search = page.getByRole('searchbox', { name: 'Buscar palabras y frases' })
+  await search.fill('hola')
+  const resultCard = page.locator('.home-topic').filter({ has: page.getByRole('button', { name: /^Abrir tarjeta:/ }) }).first()
+  for (const lang of ['en', 'fr', 'it', 'pt', 'de']) {
+    await page.getByLabel('Idioma objetivo').selectOption(lang)
+    await resultCard.waitFor()
+    const spanish = await resultCard.locator('h4').textContent()
+    const translation = await resultCard.locator('.home-card-translation').textContent()
+    await resultCard.getByRole('button', { name: /^Abrir tarjeta:/ }).click()
+    await page.locator('.flashcard-container').waitFor()
+    assert.equal(await page.locator('.flashcard-front h2').textContent(), spanish)
+    await page.locator('.flashcard-container').press('Enter')
+    await page.locator('.flashcard-inner.is-flipped').waitFor()
+    assert.equal(await page.locator('.flashcard-back h2').textContent(), translation)
+    if (lang === 'de') {
+      await page.getByRole('button', { name: 'Marcar para repasar', exact: true }).click()
+      await page.getByRole('checkbox', { name: 'Solo para repasar' }).check()
+      assert.match(await page.locator('.progress-count').textContent(), /1\s*\/\s*1/)
+    }
+    await page.getByRole('button', { name: '← Regresar', exact: true }).click()
+    assert.equal(await search.inputValue(), 'hola')
+  }
+  await page.getByRole('button', { name: 'Temas', exact: true }).click()
+  const imageDeck = descriptor.resources.filter(entry => entry.type === 'deck').map(entry => {
+    const data = JSON.parse(readFileSync(join(dist, entry.path), 'utf8'))
+    return { entry, data, index: data.cards.findIndex(card => descriptor.images.optionalLocalMissing.includes(card.image_url)) }
+  }).find(({ data, index }) => index === 0 && data.cards.length >= 4)
+  assert.ok(imageDeck, 'Expected a deck with missing first-card image')
+  const module = MODULES.find(module => module.id === imageDeck.entry.moduleId)
+  await page.getByLabel('Buscar tema').fill(module.title)
+  await page.getByRole('button', { name: 'Flashcards: ' + module.title, exact: true }).click()
+  await page.locator('.flashcard-container').waitFor()
+  assert.equal(await page.locator('.flashcard-front h2').textContent(), imageDeck.data.cards[0].es)
+  assert.equal(await page.locator('.flashcard-front img').count(), 0, 'Known missing image requested')
+  await page.getByRole('button', { name: '← Regresar', exact: true }).click()
+  await page.getByRole('button', { name: 'Práctica: ' + module.title, exact: true }).click()
+  const question = page.locator('.practice-written-question')
+  await question.waitFor()
+  const text = await question.textContent()
+  const candidates = imageDeck.data.cards.filter(card => card.translations.de === text).map(card => card.es)
+  assert.ok(candidates.length, 'Written question is not in selected deck')
+  const options = await page.locator('.bubble-option').allTextContents()
+  assert.ok(options.some(option => candidates.includes(option)))
+  await page.getByRole('button', { name: /Pista/ }).click()
+  await page.locator('.bubble-option[style]').click()
+  await page.locator('.bubble-option.correct').waitFor()
+  await page.getByRole('button', { name: '← Regresar', exact: true }).click()
+  assert.equal(requests, requestsBeforeStudy, 'Offline study unexpectedly reached the server')
+  assert.equal(imageRequests, 0, 'Missing optional image fetched')
+  await page.reload()
+  await page.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Palabras y frases', exact: true }).click()
+  await search.fill('hola')
+  await resultCard.getByRole('button', { name: /^Abrir tarjeta:/ }).click()
+  await page.getByRole('button', { name: 'Quitar de para repasar', exact: true }).waitFor()
+  console.log('Content motor verified: initial visit, network/status/MIME/hash/redirect failure, cancel, two clients, crash journal, atomic publication, progress, retry, isolated caches and persistent restart, verified reads, five-language offline search, review and written practice')
 } finally {
   await context?.close()
   for (const res of held) res.destroy()

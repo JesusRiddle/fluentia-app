@@ -1,9 +1,10 @@
 import { sha256Hex } from './contentManifest.js'
 
 export class ContentError extends Error {
-  constructor(code) {
+  constructor(code, status) {
     super(code)
     this.code = code
+    this.status = status
   }
 }
 const jsonType = /^application\/(?:json|[a-z0-9.+-]+\+json)(?:\s*;|$)/i
@@ -11,7 +12,7 @@ const jsonType = /^application\/(?:json|[a-z0-9.+-]+\+json)(?:\s*;|$)/i
 // Bound memory by the advertised decoded size, not Content-Length or compressed bytes.
 export async function verifiedBytes(response, entry, signal) {
   if (response?.status !== 200 || !jsonType.test(response.headers.get('content-type') || '') || !response.body) {
-    throw new ContentError('invalid-response')
+    throw new ContentError('invalid-response', response?.status)
   }
   const reader = response.body.getReader()
   const bytes = new Uint8Array(entry.bytes)

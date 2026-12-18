@@ -1,9 +1,11 @@
+import optionalMissingImages from '../data/optionalMissingImages.json';
 import { speechAvailable } from '../utils/browserSafety';
 import { prepareSpeechText } from '../utils/prepareSpeechText';
 import { useEffect, useRef, useState } from 'react';
 import NumberRangeFilter from './NumberRangeFilter';
 import { filterCardsByNumberRange, isNumbersModule } from '../utils/numberRanges';
 
+const missingImages = new Set(optionalMissingImages);
 const STORAGE_KEY = 'fluentia:review-cards:v1';
 
 function loadReviews() {
@@ -324,7 +326,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                         >
                             <div key={currentCard.id} className={`flashcard-inner ${isFlipped ? 'is-flipped' : ''}`}>
                                 <div className="flashcard-front card" aria-hidden={isFlipped}>
-                                    {currentCard.image_url && (
+                                    {currentCard.image_url && !missingImages.has(currentCard.image_url) && (
                                         <img
                                             key={`img-${currentCard.id}`}
                                             src={currentCard.image_url}
@@ -333,7 +335,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                                             style={{ maxHeight: '140px', borderRadius: '12px', marginBottom: '15px', objectFit: 'cover', width: '100%' }}
                                         />
                                     )}
-                                    {currentCard.hex && !currentCard.image_url && (
+                                    {currentCard.hex && (!currentCard.image_url || missingImages.has(currentCard.image_url)) && (
                                         <div style={{ height: '140px', width: '100%', borderRadius: '12px', marginBottom: '15px', border: '2px solid var(--border)', backgroundColor: currentCard.hex }} />
                                     )}
                                     <h2 style={{ fontSize: '2.2rem', fontWeight: 800, color: 'var(--text)' }}>{currentCard.es}</h2>

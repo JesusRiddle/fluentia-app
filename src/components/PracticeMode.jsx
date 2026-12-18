@@ -65,6 +65,8 @@ export default function PracticeMode({
     const [currentIndex, setCurrentIndex] = useState(0);
     const [answers, setAnswers] = useState({});
     const [speechRate, setSpeechRate] = useState(1.0);
+    const [showWrittenQuestion, setShowWrittenQuestion] = useState(false);
+    const audioAvailable = speechAvailable();
 
     const totalCards = questions.length;
     const currentQuestion = questions[currentIndex];
@@ -257,6 +259,7 @@ export default function PracticeMode({
                         <button
                             type="button"
                             onClick={() => playAudio()}
+                            disabled={!audioAvailable}
                             aria-label="Repetir pronunciación"
                             title="Repetir pronunciación"
                             style={{
@@ -282,8 +285,20 @@ export default function PracticeMode({
                         </button>
 
                         <p className="hint" style={{ margin: 0, lineHeight: 1.3 }}>
-                            Presiona para repetir el audio
+                            {audioAvailable ? "Presiona para repetir el audio" : "Pronunciación no disponible; lee la pregunta."}
                         </p>
+
+                        {audioAvailable && !hasAnswered && (
+                            <button type="button" className="pill-btn" aria-pressed={showWrittenQuestion}
+                                onClick={() => setShowWrittenQuestion(value => !value)}>
+                                {showWrittenQuestion ? "Ocultar pregunta escrita" : "Ver pregunta escrita"}
+                            </button>
+                        )}
+                        {!hasAnswered && (!audioAvailable || showWrittenQuestion) && (
+                            <p className="practice-written-question" lang={targetLang}>
+                                {currentCorrectCard?.translations?.[targetLang]}
+                            </p>
+                        )}
 
                         {hasAnswered && (
                             <div
@@ -348,6 +363,7 @@ export default function PracticeMode({
                                         key={speed}
                                         type="button"
                                         className={`pill-btn speed-btn ${speechRate === speed ? 'active' : ''}`}
+                                        disabled={!audioAvailable}
                                         aria-pressed={speechRate === speed}
                                         onClick={() => setSpeechRate(speed)}
                                     >

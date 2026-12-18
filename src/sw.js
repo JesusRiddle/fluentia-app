@@ -1,3 +1,5 @@
+import { BUNDLE_HEADER } from './pwa/contentProtocol.js'
+import { contentReadError, readContent } from './pwa/contentRead.js'
 import { startContentDownload, cancelContentDownload, contentStatus } from './pwa/contentDownload.js'
 import { DESCRIPTOR_PATH, sha256Hex, shellIdentity, validateContentManifest } from './pwa/contentManifest.js'
 import { setCacheNameDetails, clientsClaim, cacheNames } from 'workbox-core'
@@ -44,10 +46,8 @@ async function inspectShell(repair = false) {
   } catch { return false }
 }
 // Only the descriptor anchored by this active worker is exposed; never trust network metadata.
-async function inspectContentManifest(bundlePath, clientURL) {
+async function anchoredContentManifest() {
   try {
-    const client = new URL(clientURL)
-    if (client.origin !== root.origin || !client.pathname.startsWith(root.pathname)) return null
     const anchors = manifest.filter(entry => DESCRIPTOR_PATH.test(entry.url))
     if (anchors.length !== 1 || !(await caches.keys()).includes(cacheNames.precache)) return null
     const anchor = anchors[0]
@@ -57,11 +57,38 @@ async function inspectContentManifest(bundlePath, clientURL) {
     const bytes = await response.arrayBuffer()
     if (anchor.url !== 'content/manifest-' + await sha256Hex(bytes) + '.json') return null
     const descriptor = await validateContentManifest(JSON.parse(new TextDecoder().decode(bytes)))
-    if (descriptor.bundlePath !== bundlePath || descriptor.shellId !== await shellIdentity(manifest)
-      || !manifest.some(entry => entry.url === bundlePath)) return null
+    if (descriptor.shellId !== await shellIdentity(manifest)
+      || !manifest.some(entry => entry.url === descriptor.bundlePath)) return null
     return { path: anchor.url, descriptor }
   } catch { return null }
 }
+function scopedClient(clientURL) {
+  try {
+    const client = new URL(clientURL)
+    return client.origin === root.origin && client.pathname.startsWith(root.pathname)
+  } catch { return false }
+}
+async function inspectContentManifest(bundlePath, clientURL) {
+  if (!scopedClient(clientURL)) return null
+  const result = await anchoredContentManifest()
+  return result?.descriptor.bundlePath === bundlePath ? result : null
+}
+// Only app-tagged, same-origin educational GETs are candidates; never intercept navigation or other assets.
+registerRoute(({ url, request }) => url.origin === root.origin && url.pathname.startsWith(root.pathname)
+  && !url.search && request.headers.has(BUNDLE_HEADER)
+  && /^(?:data\/[a-z0-9_-]+|assets\/[a-zA-Z0-9_-]+)\.json$/.test(url.pathname.slice(root.pathname.length)),
+async ({ url, request, event }) => {
+  const client = await self.clients.get(event.clientId)
+  if (!scopedClient(client?.url)) return contentReadError('incompatible')
+  const result = await anchoredContentManifest()
+  if (!result) return contentReadError('incompatible')
+  const { descriptor } = result
+  // A different bundle gets online-only legacy access, never this worker's stored package.
+  if (request.headers.get(BUNDLE_HEADER) !== descriptor.bundlePath) return fetch(request, { cache: 'no-store' })
+  const entry = descriptor.resources.find(resource => resource.path === url.pathname.slice(root.pathname.length))
+  if (!entry) return contentReadError('incompatible')
+  return readContent(root, descriptor, entry, request.signal)
+})
 function handleContentOperation(event) {
   const { type, bundlePath, contentId, operationId } = event.data
   const port = event.ports[0]
