@@ -6,10 +6,10 @@
 
 - Vista opcional independiente, carga el mismo mazo de App; Flashcards y Práctica conservan sus flujos. `HandsFreeMode.jsx` integra `handsFreeSequence.js` y `handsFreeSession.js` con el motor TTS único.
 - Inicio explícito. Instantánea de tarjetas válidas: español → pausa evocación → traducción → pausa entre tarjetas; ejemplos opcionales completos (español, pausa, objetivo) en la misma secuencia. No alterar marcas ni registrar progreso pedagógico por exposición.
-- Configuración en memoria: duración 1–60 min (10 por defecto), pausas 0–60 s (5 s para recordar, 2 s entre tarjetas). Deadline propio incluye pausas; fin por plazo o secuencia completa, independiente de StudyTimer.
+- Configuración en memoria: duración 1–60 min (10 por defecto), pausas 0–60 s (5 s para recordar, 2 s entre tarjetas). Deadline propio incluye pausas; fin por plazo o secuencia completa, independiente de StudyTimer. Hoy no hay bucle ni selección automática de otros mazos: 60 min es un máximo, no una sesión de una hora garantizada. F6 debe definir continuidad y repetición para el objetivo de caminadora.
 - Estados lista/reproduciendo/pausada/terminada/error y controles iniciar/pausar/continuar/detener. Una solicitud o espera activa; solo fin natural de audio avanza; generaciones invalidan eventos obsoletos. Reanudar repite segmento interrumpido.
 - Verificar voces locales español/objetivo; pérdida de propietario, error o pausa nativa detienen/pausan sin salto. Visibilidad oculta/pagehide pausan preventivamente; retorno requiere gesto. Cambiar modo/idioma desmonta y cancela.
-- Si falla voz o sesión, retorno directo al estudio textual, sin bloqueo web ni modificación de datos. Mantener pantalla encendida recomendada; no garantizar segundo plano/bloqueo.
+- Si falla voz o sesión, retorno directo al estudio textual, sin bloqueo web ni modificación de datos. Mantener pantalla encendida recomendada; no hay Wake Lock implementado. No garantizar segundo plano/bloqueo, ni reanudación automática cuando vuelve la visibilidad.
 
 ## Etapas y pruebas
 
@@ -21,4 +21,4 @@ Usar [origen aislado F3](phase-03-android-validation.md), verificar sonidos de e
 - Sesión con/sin ejemplos, pausar a mitad de frase/espera, continuar, detener, cambio idioma/modo y plazo real.
 - Cambiar app, bloquear/desbloquear, llamada y desconectar/reconectar Bluetooth. Registrar interrupción, pausa/error, recuperación explícita, ausencia de avance indebido; si no se detecta, registrar fallo/limitación.
 - Regreso textual, preferencias y marcas. Registrar SHA, dispositivo/Android/Chrome, motor de voz, salida y resultado aprobado/falló/no ejecutado por caso.
-No certificar funcionamiento bloqueado por simulación; no hacer pruebas de interrupción durante actividad que requiera atención.
+No certificar funcionamiento bloqueado por simulación; no hacer pruebas de interrupción durante actividad que requiera atención. La aceptación física de una hora con audífonos y sin internet se completa en F7 según el [escenario objetivo](README.md#aceptación-del-objetivo-original-pendiente).

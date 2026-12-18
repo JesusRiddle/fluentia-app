@@ -25,4 +25,4 @@ Para probar el Service Worker, ejecutar `npm run build` y `npm run preview`; dev
 
 ## Desarrollo offline
 
-Rama experimental `feature/offline-learning`, [PR #56 en borrador](https://github.com/JesusRiddle/fluentia-app/pull/56). Una sola web/PWA: instalación, descarga, voz local y modo Manos libres son opcionales, todavía no publicados. F1–F5 aprobadas técnicamente; Android físico diferido. Ver [estado, reglas, evidencia y prompt](docs/offline/README.md) y [plan F6](docs/offline/phase-06-learning-plan.md). No publicar ni modificar main sin autorización.
+Rama experimental `feature/offline-learning`, [PR #56 en borrador](https://github.com/JesusRiddle/fluentia-app/pull/56). Objetivo: estudiar hasta una hora sin conexión en caminadora, con audífonos y mínima interacción. Una sola web/PWA: instalación, descarga, voz local y modo Manos libres son opcionales, todavía no publicados. F1–F5 aprobadas técnicamente; Android físico diferido. Ver [estado, reglas, evidencia y prompt](docs/offline/README.md) y [plan F6](docs/offline/phase-06-learning-plan.md). No publicar ni modificar main sin autorización.

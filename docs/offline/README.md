@@ -1,6 +1,6 @@
 # Fluentia — Desarrollo offline
 
-Objetivo: estudiar hasta una hora sin internet, con contenido descargado, voz local y mínima interacción. La pantalla bloqueada no está certificada.
+Objetivo principal: estudiar durante una hora en la caminadora sin internet, desde el teléfono y con audífonos, sin mirar ni tocar la pantalla continuamente. Manos libres es un modo de uso general, no exclusivo de la caminadora. Preparar todo el contenido y las voces locales antes de salir de la red; favorecer evocación activa, repetición, ejemplos y repaso de lo difícil, no solo escucha pasiva. La pantalla bloqueada no está certificada.
 
 Rama: `feature/offline-learning` · [PR #56 en borrador](https://github.com/JesusRiddle/fluentia-app/pull/56) · Base main: `5a8092730e009feb386ea3bd61c75cc221080144`.
 
@@ -46,6 +46,13 @@ Auditoría transversal del 18/12/2026: lint/build, unidades TTS/manos libres, in
 - F3: los casos de cancelación en espera de lectores y apertura de otra ventana mientras espera limpieza se corrigieron y probaron en 69cc574. Subsiste la ventana de carrera posterior al último censo de clientes y suspensión de clientes. localStorage no ofrece transacciones entre pestañas; no prometer sincronización perfecta.
 - Seguridad: cuatro moderadas de build relacionadas con glob/minimatch/Workbox/vite-plugin-pwa (GHSA-3g3m-2fjr-6pw4, GHSA-c6wh-w8c3-cv3g, GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4). No aplicar `npm audit fix --force`; reevaluar alertas al cambiar dependencias. No certificar WCAG ni licencias legales por CI.
 - F7: comprobar web sin instalación/SW, caché corrupta, almacenamiento denegado, ausencia de voz y fallo de Manos libres, recuperación sin pérdida de progreso, rollback de producción y protocolos físicos. Publicar únicamente con evidencia y autorización.
+
+## Aceptación del objetivo original (pendiente)
+
+1. Preparar todos los mazos e índices y las voces de español/idioma objetivo con conexión; instalar si se desea. Confirmar disponibilidad antes de salir.
+2. Sin Wi-Fi, datos móviles ni servidor por USB, cerrar y reabrir; acceder a un mazo no visitado, buscar, estudiar y empezar una sesión manos libres de 60 minutos con audífonos. La sesión debe ofrecer material suficiente y repaso automático sin exigir toques entre tarjetas; F6 debe resolver el fin anticipado de secuencias cortas.
+3. Verificar audio audible local, pausas de evocación, traducciones, ejemplos opcionales, repetición y selección de vocabulario nuevo/difícil; conservar el progreso verificable al volver. Probar primero en reposo y solo después en el uso real, sin manipular el teléfono mientras se camina.
+4. La alternativa con pantalla encendida es válida si el bloqueo no funciona; medir interrupciones, duración real y necesidad de interacción. Si no puede completar el escenario, registrar limitación/fallo y resolver antes de declarar satisfecho el objetivo. Mantener Flashcards y Práctica operativas.
 
 ## Prompt para retomar
 

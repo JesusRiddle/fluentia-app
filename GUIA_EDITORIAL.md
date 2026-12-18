@@ -43,7 +43,7 @@ Versión 1.2 · 18/12/2026. Referencia para crear, ampliar y auditar módulos JS
 - **ART-01 (C), ART-02 (O).** Sustantivos: artículo definido cuando corresponda (género, número, elisión y uso propio; p. ej. La casa / The house / La maison / La casa / A casa / Das Haus). No forzarlo en nombres propios, verbos, adjetivos o expresiones.
 - **GEN-01 (O), ALT-01 (O).** Variantes completas con separador exacto ` / `; `Rojo / Roja`, no `Rojo(a)` ni `Rojo/a`.
 - **GEN-02 (C), GEN-03 (C).** Adjetivos: género pertinente en texto principal, sin flexiones inventadas. Sustantivos: forma principal y variantes relevantes en notas.
-- **GEN-04 (O).** No separar meras flexiones; sí conceptos distintos (la vaca / el toro como vocabulario diferenciado).
+- **GEN-04 (O).** No separar meras flexiones; sí conceptos distintos (la vaca y el toro como tarjetas diferenciadas).
 - **GEN-05 (C).** Explicar terminaciones alemanas relevantes; distinguir forma léxica y flexiones contextuales.
 - **GEN-06 (C), ALT-05 (O).** Cada variante conserva concordancia y sentido autónomo: `Estoy cansado. / Estoy cansada.`, `Menos um / Menos uma`, no abreviar segmentos compartidos si cambia sentido/audio. Barras propias de fechas, fracciones y símbolos se conservan.
 - **ALT-02 (O), ALT-04 (C).** Solo alternativas naturales del mismo concepto/intención; aclarar diferencias de registro/contexto en notas.

@@ -5,6 +5,7 @@
 ## Contrato vigente
 
 - Manifiesto único: Fluentia, id/start_url/scope `/fluentia-app/`, standalone, orientación any, idioma es; PNG 192/512 y maskable 512, apple touch y favicon. Registro explícito solo en producción, injectManifest, sin capturar otros proyectos.
+- Instalación por gesto con `beforeinstallprompt` si está disponible; instrucciones mediante menú del navegador si falta o falla, distinguir solicitud aceptada de instalación confirmada (`appinstalled`/standalone).
 - Precache shell revisionado con SHA-256, presupuesto <1 MiB; F3 añade solo descriptor anclado, no mazos, índices ni imágenes externas. Cache Storage con namespace propio; no borrar por prefijo genérico ni tocar progreso.
 - Activación natural tras cerrar todos los clientes; sin skipWaiting ni recargas automáticas. Avisos de actualización, fallo, espera, posposición y reintento. Mantener sesiones y temporizador.
 - Estado de conexión orientativo; confirmar shell mediante SW y bytes íntegros, al arranque, foco, visibilidad, conectividad y cambio de controlador. Comprobación/reparación ligadas a generación y controlador; nunca afirmar listo por estar online.

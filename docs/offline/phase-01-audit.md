@@ -19,6 +19,7 @@ React 19.3.0, Vite 8.4.4, Node 22 >=22.13, ESLint 10.17.0, vite-plugin-pwa 2.0.0
 - Producción GitHub Pages, scope `/fluentia-app/`; main no modificado. Inventario de recursos y cobertura en [contrato F3](phase-03-content-contract.md).
 - Conservación de identidad de módulos/tarjetas, claves de preferencias, marcas, búsqueda, temporizador y aprendizaje. La posición de una tarjeta no representa dominio.
 - Proteger storage corrupto/denegado, APIs no disponibles y solicitudes obsoletas. En audit F1–F5 se eliminó la escritura de marcas al montar; los cambios explícitos combinan el último valor disponible sin cambiar la clave.
+- Temporizador global independiente: cada pulsación suma 10 min, pulsación larga permite desactivar con confirmación Sí/No; al vencer, alerta visual, chicharra y tres vibraciones cuando el dispositivo lo permite. No usarlo como controlador de Manos libres.
 - Reproducibilidad, lint, build, integridad, seguridad y regresiones automatizadas aprobadas; no certifican dispositivo, calidad lingüística, WCAG o licencias.
 
 Ver [reglas transversales](README.md#requisito-transversal-continuidad-web).
