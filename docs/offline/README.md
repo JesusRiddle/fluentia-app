@@ -14,9 +14,9 @@ Rama: `feature/offline-learning` · [PR #56 en borrador](https://github.com/Jesu
 | 4 — TTS y voces locales | 9/9 (100% técnico) | [Plan](phase-04-tts-plan.md) |
 | 5 — Manos libres | 6/6 (100% técnico) | [Plan](phase-05-hands-free-plan.md) |
 | 6 — Aprendizaje y progreso | 7/7 (100% técnico) | [Plan F6](phase-06-learning-plan.md) |
-| 7 — Auditoría integral | 2/8 (7.02) | [Plan y aceptación F7](phase-07-acceptance-plan.md) |
+| 7 — Auditoría integral | 3/8 (7.03) | [Plan y aceptación F7](phase-07-acceptance-plan.md) |
 
-**F6 cerrada técnicamente**, incluida auditoría ampliada `7a255f1` con CI push y PR aprobados. F7 iniciada por autorización del usuario: 7.01–7.02 implementadas; CI automático de 7.02 pendiente. Siguiente 7.03 (recuperación). Android físico pendiente; los porcentajes de fases previas son técnicos.
+**F6 cerrada técnicamente**, incluida auditoría ampliada `7a255f1` con CI push y PR aprobados. F7 iniciada por autorización del usuario: 7.01–7.02 aprobadas, 7.03 implementada; CI automático pendiente. Siguiente 7.04 (continuidad Manos libres). Android físico pendiente; los porcentajes de fases previas son técnicos.
 
 ## Requisito transversal: continuidad web
 

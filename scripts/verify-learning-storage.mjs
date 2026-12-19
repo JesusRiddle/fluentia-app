@@ -81,5 +81,24 @@ try {
   assert.equal(results.claimed.record.deadline, 61000)
   assert.deepEqual(results.after, results.snapshot)
   assert.equal(results.savedMark, 'fixture')
-  console.log('Learning IndexedDB concurrency, scope, corruption, recovery, expiry, denial and resource isolation verified')
+  // Real per-origin Chromium quota override, confined to this fresh test context.
+  const cdp = await context.newCDPSession(page)
+  const origin = new URL(base).origin
+  await cdp.send('Storage.overrideQuotaForOrigin', { origin, quotaSize: 1 })
+  try {
+    const quota = await page.evaluate(async () => {
+      const db = await import('./learningStorage.js')
+      return db.saveProgress({ moduleId: 'fixture', cardId: 'quota', targetLang: 'en',
+        track: 'recall', attemptId: 'quota-' + 'x'.repeat(65536), at: 5000, outcome: 'correct' })
+    })
+    assert.equal(quota.status, 'unavailable', 'Quota override must deny a learning DB write')
+  } finally {
+    await cdp.send('Storage.overrideQuotaForOrigin', { origin })
+  }
+  const afterQuota = await page.evaluate(async () => {
+    const db = await import('./learningStorage.js')
+    return db.readProgress('fixture', 'en')
+  })
+  assert.deepEqual(afterQuota, results.snapshot, 'Failed quota write must preserve confirmed learning records')
+  console.log('Learning IndexedDB concurrency, scope, corruption, recovery, expiry, denial, quota and resource isolation verified')
 } finally { await browser.close() }

@@ -1,6 +1,6 @@
 # Fase 7 — Auditoría integral y aceptación
 
-Estado: 7.01–7.02 implementadas; CI de 7.02 pendiente. Registro 7.01 `5249da0` aprobado ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425174364), [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425180791)). Baseline `7a255f1`: [push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424706565) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424710789) aprobados. Aplican el [seguimiento](README.md) y los contratos F1–F6.
+Estado: 7.01–7.03 implementadas; CI de 7.03 pendiente. Registro 7.01 `5249da0` aprobado ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425174364), [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425180791)). Baseline `7a255f1`: [push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424706565) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424710789) aprobados. Aplican el [seguimiento](README.md) y los contratos F1–F6.
 
 ## Objetivo y condiciones de salida
 
@@ -10,7 +10,7 @@ Una sola web/PWA, estudio textual online aunque fallen las capacidades offline, 
 |---|---|
 | 7.01 ✅ | Baseline, pendientes y matriz de aceptación acordados en este plan. |
 | 7.02 ✅ | Continuidad web: revisar acceso sin instalación/SW, fallo de descriptor, almacenamiento denegado, voces ausentes, fallo de Manos libres y regreso textual. Completar regresiones faltantes sin duplicar las existentes. |
-| 7.03 | Recuperación: camino completo de checkpoint desde interfaz, plazo original, descarte, sustitución, errores de cuota de la DB de progreso, preservación de datos y aviso no bloqueante. |
+| 7.03 ✅ | Recuperación: camino completo de checkpoint desde interfaz, plazo original, descarte, sustitución, errores de cuota de la DB de progreso, preservación de datos y aviso no bloqueante. |
 | 7.04 | Continuidad manos libres: reloj, rondas, consumo acotado, pausa/recuperación y pantalla encendida. Evaluar Wake Lock como mejora mínima si está disponible: solo durante reproducción visible y con liberación al pausar, terminar, desmontar u ocultar; sin dependencia ni garantía cuando el sistema lo deniegue. Preparar escenario de 60 minutos simulado y físico. |
 | 7.05 | Preparar candidato y procedimiento de publicación/rollback: revisar cambios frente a main, CI, alcance, compatibilidad de datos y evidencia; sin tocar despliegue ni publicar. |
 | 7.06 | Cierre técnico: ejecutar todas las unidades, lint/build, seguridad, inventario e integridad y regresiones acumulativas F1–F7; corregir defectos, verificar Actions y fijar SHA exacto aprobado. |
@@ -40,8 +40,13 @@ Registrar fecha, SHA, dispositivo/Android/Chrome, motor de voz, origen y resulta
 ## Implementación 7.02
 
 - Acceso a Service Worker, gestor de almacenamiento y síntesis de voz protegido ante ausencia o excepción del navegador; sin alterar el protocolo, el motor pedagógico ni el fallback online. Las suscripciones liberan el contenedor original.
-- La regresión existente de conectividad incorpora denegación conjunta de APIs, cambio de preferencias en memoria, búsqueda, Flashcards y Práctica textual, aviso de progreso no guardado y salida de Manos libres sin voz. Las suites anteriores ya cubren descriptor/caché dañados y registro bloqueado. No se añade una suite independiente; validación acumulativa pendiente. CI de `441a231`: conectividad aprobada; el fixture de descarga no exponía browserSafety, nueva dependencia del cliente. Se corrige únicamente la estructura de módulos del servidor de pruebas; no cambia el código de producción.
+- La regresión existente de conectividad incorpora denegación conjunta de APIs, cambio de preferencias en memoria, búsqueda, Flashcards y Práctica textual, aviso de progreso no guardado y salida de Manos libres sin voz. Las suites anteriores ya cubren descriptor/caché dañados y registro bloqueado. No se añadió una suite independiente. CI de `441a231`: conectividad aprobada; el fixture de descarga no exponía browserSafety, nueva dependencia del cliente. Se corrigió únicamente la estructura de módulos del servidor de pruebas (`6a3a725`); [push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425645407) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425650637) aprobados.
+
+## Implementación 7.03
+
+- Revisados los flujos de checkpoint, reclamación, continuación explícita, descarte y transacciones de progreso. Sin cambios de producción: se preservan los contratos de F6.
+- Se amplían las regresiones existentes: recuperación desde la interfaz con cambio de propietario, misma tarjeta/ronda/plazo y sin audio automático; detención y descarte con eliminación del checkpoint propio. Cuota real Chromium en contexto aislado sobre la DB de aprendizaje, comprobando escritura no disponible y conservación de registros confirmados al restaurar cuota. CI pendiente; no equivale a aceptación física.
 
 ## Siguiente
 
-7.03. Mantener KISS, resolver solo defectos comprobados y reservar ejecución manual de suites para 7.06; la CI automática permanece activa. No modificar mazos, catálogo, despliegue ni main.
+7.04. Mantener KISS, resolver solo defectos comprobados y reservar ejecución manual de suites para 7.06; la CI automática permanece activa. No modificar mazos, catálogo, despliegue ni main.

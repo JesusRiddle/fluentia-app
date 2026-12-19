@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { readFileSync } from 'node:fs'
+import { prepareSpeechText } from '../src/utils/prepareSpeechText.js'
 const base = 'http://127.0.0.1:4173/fluentia-app/'
 const deck = JSON.parse(readFileSync('public/data/a1_saludos_despedidas.json','utf8'))
 const browser = await chromium.launch()
@@ -12,6 +13,17 @@ try {
   await page.addInitScript(() => {
     window.spoken = []
     window.localVoicesAvailable = true
+    window.readHandsFreeCheckpoint = () => new Promise((resolve, reject) => {
+      const request = indexedDB.open('fluentia-app-learning')
+      request.onerror = () => reject(request.error)
+      request.onsuccess = () => {
+        const db = request.result
+        const tx = db.transaction('sessions', 'readonly')
+        const read = tx.objectStore('sessions').get(['a1_saludos_despedidas', 'de', 'hands-free'])
+        tx.oncomplete = () => { db.close(); resolve(read.result) }
+        tx.onabort = () => { db.close(); reject(tx.error) }
+      }
+    })
     Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class { constructor(text) { this.text = text } } })
     Object.defineProperty(window, 'speechSynthesis', { value: {
       getVoices() { return !window.localVoicesAvailable ? [] : ['es-MX','en-US','fr-FR','it-IT','pt-BR','de-DE'].map(lang => ({ lang, name: lang, voiceURI: lang, localService: true })) },
@@ -130,6 +142,49 @@ try {
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')))
   await page.getByRole('status').filter({ hasText: 'En pausa' }).waitFor()
   await page.getByRole('button', { name: 'Detener', exact: true }).click()
+  // F7: recover a committed boundary through the actual UI, without resetting the deadline.
+  await page.waitForFunction(async () => !(await window.readHandsFreeCheckpoint()))
+  await page.getByLabel('Pausa para recordar (segundos)').fill('0')
+  await page.getByLabel('Pausa entre tarjetas (segundos)').fill('60')
+  await page.getByRole('button', { name: 'Iniciar', exact: true }).click()
+  const savedHandle = await page.waitForFunction(async () => {
+    const record = await window.readHandsFreeCheckpoint()
+    return record?.cardIds?.length > 1 && record.nextCardId !== record.cardIds[0] ? record : false
+  })
+  const saved = await savedHandle.jsonValue()
+  const revisit = async () => {
+    await page.getByRole('button', { name: 'Volver', exact: true }).click()
+    await page.getByLabel('Buscar tema').fill('saludos')
+    await page.getByRole('button', { name: /^Manos libres:/ }).first().click()
+    await page.getByRole('heading', { name: 'Manos libres' }).waitFor()
+  }
+  const beforeRecovery = await page.evaluate(() => window.spoken.length)
+  await revisit()
+  await page.getByRole('button', { name: 'Recuperar sesión', exact: true }).click()
+  await page.getByRole('button', { name: 'Continuar sesión recuperada', exact: true }).waitFor()
+  const claimed = await page.evaluate(() => window.readHandsFreeCheckpoint())
+  assert.notEqual(claimed.sessionId, saved.sessionId)
+  assert.equal(claimed.deadline, saved.deadline)
+  assert.equal(claimed.nextCardId, saved.nextCardId)
+  assert.equal(claimed.round, saved.round)
+  assert.equal(await page.evaluate(() => window.spoken.length), beforeRecovery, 'Recovery must not autoplay')
+  await page.getByRole('button', { name: 'Continuar sesión recuperada', exact: true }).click()
+  await page.waitForFunction(count => window.spoken.length > count, beforeRecovery)
+  const resumed = await page.evaluate(count => window.spoken[count], beforeRecovery)
+  assert.equal(resumed.lang, 'es-MX')
+  assert.equal(resumed.text, prepareSpeechText(deck.cards.find(card => card.id === saved.nextCardId).es.trim()))
+  await page.getByRole('button', { name: 'Detener', exact: true }).click()
+  await page.waitForFunction(async () => !(await window.readHandsFreeCheckpoint()))
+  await revisit()
+  assert.equal(await page.getByRole('region', { name: 'Recuperar sesión' }).count(), 0)
+  // Explicit discard of another persisted checkpoint also removes only that session.
+  await page.getByLabel('Pausa para recordar (segundos)').fill('60')
+  await page.getByRole('button', { name: 'Iniciar', exact: true }).click()
+  await page.waitForFunction(async () => Boolean(await window.readHandsFreeCheckpoint()))
+  await revisit()
+  await page.getByRole('button', { name: 'Descartar sesión', exact: true }).click()
+  await page.waitForFunction(async () => !(await window.readHandsFreeCheckpoint()))
+  assert.equal(await page.getByRole('region', { name: 'Recuperar sesión' }).count(), 0)
   await page.evaluate(() => { window.localVoicesAvailable = false })
   await page.getByRole('button', { name: 'Iniciar', exact: true }).click()
   await page.getByRole('status').filter({ hasText: 'No se pudo continuar el audio' }).waitFor()
