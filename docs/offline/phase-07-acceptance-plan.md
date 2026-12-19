@@ -1,6 +1,6 @@
 # Fase 7 — Auditoría integral y aceptación
 
-Estado: 7.01–7.04 aprobadas; 7.05 preparada, CI documental pendiente. Registro 7.01 `5249da0` aprobado ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425174364), [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425180791)). Baseline `7a255f1`: [push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424706565) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424710789) aprobados. Aplican el [seguimiento](README.md) y los contratos F1–F6.
+Estado: 7.01–7.05 aprobadas técnicamente; 7.06 preparada, CI acumulativa y artefacto pendientes de verificación en PR. Registro 7.01 `5249da0` aprobado ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425174364), [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425180791)). Baseline `7a255f1`: [push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424706565) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424710789) aprobados. Aplican el [seguimiento](README.md) y los contratos F1–F6.
 
 ## Objetivo y condiciones de salida
 
@@ -13,7 +13,7 @@ Una sola web/PWA, estudio textual online aunque fallen las capacidades offline, 
 | 7.03 ✅ | Recuperación: camino completo de checkpoint desde interfaz, plazo original, descarte, sustitución, errores de cuota de la DB de progreso, preservación de datos y aviso no bloqueante. |
 | 7.04 ✅ | Continuidad manos libres: reloj, rondas, consumo acotado, pausa/recuperación y pantalla encendida. Evaluar Wake Lock como mejora mínima si está disponible: solo durante reproducción visible y con liberación al pausar, terminar, desmontar u ocultar; sin dependencia ni garantía cuando el sistema lo deniegue. Preparar escenario de 60 minutos simulado y físico. |
 | 7.05 ✅ | Preparar candidato y procedimiento de publicación/rollback: revisar cambios frente a main, CI, alcance, compatibilidad de datos y evidencia; sin tocar despliegue ni publicar. |
-| 7.06 | Cierre técnico: ejecutar todas las unidades, lint/build, seguridad, inventario e integridad y regresiones acumulativas F1–F7; corregir defectos, verificar Actions y fijar SHA exacto aprobado. |
+| 7.06 (validación) | Cierre técnico: ejecutar todas las unidades, lint/build, seguridad, inventario e integridad y regresiones acumulativas F1–F7; corregir defectos, verificar Actions y fijar SHA exacto aprobado. |
 | 7.07 | Aceptación física en Android por el usuario sobre origen aislado: P01–P10, C01–C12, voces, recuperación y sesión de 60 min. Registrar resultados y fallos sin declararlos aprobados por simulación. |
 | 7.08 | Decisión de cierre: resolver bloqueos de aceptación, sincronizar documentación/PR y presentar recomendación de publicación; merge/publicación solo con autorización expresa. |
 
@@ -55,7 +55,7 @@ Registrar fecha, SHA, dispositivo/Android/Chrome, motor de voz, origen y resulta
 
 ## Implementación 7.05 — Candidato y rollback
 
-**Preselección (sin publicar):** fuente `b7d141aed62b5150c79c16542fcc5fc1ba161fca`, CI push/PR aprobados en 7.04. Comparación contra main `5a8092730e009feb386ea3bd61c75cc221080144`: 156 commits por delante, ninguno por detrás, 94 archivos (73 nuevos, 20 modificados, 1 generado eliminado). Cambios en shell/PWA, almacenamiento, TTS, aprendizaje, CI y guías; ningún mazo de `public/data/`, catálogo ni workflow de despliegue modificado. El contador generado `src/data/cardCounts.json` se sustituye por generación en build. PR sin conflictos, en borrador. La CI de 7.05 documenta este estado; el candidato definitivo y su build se fijarán en 7.06.
+**Preselección (sin publicar):** fuente `b7d141aed62b5150c79c16542fcc5fc1ba161fca`, CI push/PR aprobados en 7.04. Comparación contra main `5a8092730e009feb386ea3bd61c75cc221080144`: 156 commits por delante, ninguno por detrás, 94 archivos (73 nuevos, 20 modificados, 1 generado eliminado). Cambios en shell/PWA, almacenamiento, TTS, aprendizaje, CI y guías; ningún mazo de `public/data/`, catálogo ni workflow de despliegue modificado. El contador generado `src/data/cardCounts.json` se sustituye por generación en build. PR sin conflictos, en borrador. CI documental de 7.05 `063d74f` aprobada ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50435752951), [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50435757747)). El candidato definitivo y su build se fijan con la CI de cierre 7.06.
 
 **Referencia de retorno:** main anterior `5a8092730e009feb386ea3bd61c75cc221080144`; punta de `gh-pages` `79b20f9509518d9a7efff1a27a55254bce201b86`, mensaje de deploy de ese main y sin `sw.js`. Es la referencia Git del sitio anterior, no una comprobación de la URL pública en vivo. Revalidar ambas referencias justo antes de publicar.
 
@@ -81,6 +81,13 @@ self.addEventListener('activate', event => {
 - Validar que la compilación conserva el sitio anterior y sirve el worker de retiro. Conectar, pedir cerrar **todas** las ventanas/standalone de Fluentia tras permitir la actualización, reabrir online y comprobar que no hay registro/controlador de ese scope; repetir si la actualización está esperando. Consultar [unregister](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/unregister): el retorno de la promesa no basta como evidencia. No retirar otros scopes. Conservar el script disponible para clientes antiguos y offline que regresen después; no prometer un rollback instantáneo sin red.
 - Simular ida/retorno antes de publicar: desde candidato con progreso, marca, idioma y paquete de prueba, volver a web online anterior + worker de retiro; comprobar web textual y que no hay registro del scope al cerrar/reabrir; volver al candidato y comprobar historial, marcas y preferencias intactos. No certificar offline en la web antigua; conservar evidencias. Si el retiro falla, corregir en aislamiento antes de autorizar la publicación. No realizar este procedimiento sobre producción durante 7.05.
 
+## Implementación 7.06 — Validación acumulativa
+
+- CI de 7.05: tres unidades, lint/build, integridad, identidad, búsqueda, inventario, 14 regresiones Chromium y auditoría de dependencias aprobadas. Cuatro moderadas en desarrollo y cero vulnerabilidades de producción; no aplicar actualizaciones forzadas.
+- `scripts/verify-pwa-rollback.mjs`: sirve los assets reales del commit anterior de gh-pages en un origen local efímero, con el worker de retiro indicado arriba. Descarga contenido, registra evocación y marca en el candidato; comprueba la activación natural, la web anterior sin registro y el regreso al candidato con preferencias, registros, paquete y caché ajena conservados. No modifica ni publica la rama gh-pages.
+- CI ejecuta suites completas y la regresión nueva. En push/dispatch aprobado conserva `fluentia-candidate-<SHA>` (60 días configurados): tar.gz de dist, inventario SHA-256 por archivo y SHA de fuente. Descargar desde el run aprobado, extraer y verificar `sha256sum -c candidate-dist.sha256` desde el directorio padre de dist. El artefacto es de validación, no publicación. La evidencia y el SHA fijado se registran en el PR #56 tras confirmar CI y existencia del artefacto.
+- Android real, conexión física, autonomía, pantalla y audio siguen pendientes. No equiparar el rollback simulado en Chromium con aceptación física.
+
 ## Siguiente
 
-7.06. Mantener KISS, resolver solo defectos comprobados y reservar ejecución manual de suites para 7.06; la CI automática permanece activa. No modificar mazos, catálogo, despliegue ni main.
+7.07, solo tras confirmar el cierre técnico 7.06. Mantener KISS, resolver solo defectos comprobados y reservar ejecución manual de suites para 7.06; la CI automática permanece activa. No modificar mazos, catálogo, despliegue ni main.

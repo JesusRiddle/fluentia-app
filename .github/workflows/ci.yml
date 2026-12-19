@@ -63,3 +63,28 @@ jobs:
           node scripts/verify-content-quality.mjs
       - name: Confirm npm files unchanged
         run: git diff --exit-code -- package.json package-lock.json
+      - name: Checkout previous Pages snapshot for isolated rollback
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 79b20f9509518d9a7efff1a27a55254bce201b86
+          path: rollback-baseline
+          persist-credentials: false
+      - name: Verify isolated rollback
+        run: node scripts/verify-pwa-rollback.mjs rollback-baseline
+      - name: Record validated candidate
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: |
+          git rev-parse HEAD > candidate-source.txt
+          find dist -type f -print0 | sort -z | xargs -0 sha256sum > candidate-dist.sha256
+          tar -czf candidate-dist.tar.gz dist
+      - name: Retain validated candidate
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: fluentia-candidate-${{ github.sha }}
+          path: |
+            candidate-source.txt
+            candidate-dist.sha256
+            candidate-dist.tar.gz
+          if-no-files-found: error
+          retention-days: 60
