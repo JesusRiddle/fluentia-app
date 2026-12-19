@@ -9,7 +9,7 @@
 - Configuración en memoria: duración 1–60 min (10 por defecto), pausas 0–60 s (5 s para recordar, 2 s entre tarjetas). Deadline propio incluye pausas, independiente de StudyTimer. Baseline F5: fin por plazo o secuencia completa. F6.06 integra [continuidad por rondas y checkpoints](phase-06-learning-plan.md#implementación-606), sin seleccionar automáticamente otros mazos. No garantiza una hora física sin interrupción; requiere dispositivo y voz operativos.
 - Estados lista/reproduciendo/pausada/terminada/error y controles iniciar/pausar/continuar/detener. Una solicitud o espera activa; solo fin natural de audio avanza; generaciones invalidan eventos obsoletos. Reanudar repite segmento interrumpido.
 - Verificar voces locales español/objetivo; pérdida de propietario, error o pausa nativa detienen/pausan sin salto. Visibilidad oculta/pagehide pausan preventivamente; retorno requiere gesto. Cambiar modo/idioma desmonta y cancela.
-- Si falla voz o sesión, retorno directo al estudio textual, sin bloqueo web ni modificación de datos. Mantener pantalla encendida recomendada; no hay Wake Lock implementado. No garantizar segundo plano/bloqueo, ni reanudación automática cuando vuelve la visibilidad.
+- Si falla voz o sesión, retorno directo al estudio textual, sin bloqueo web ni modificación de datos. F7.04 incorpora Wake Lock opcional durante reproducción visible; si no se concede o se revoca, mantener la pantalla encendida manualmente. No garantizar segundo plano/bloqueo, ni reanudación automática cuando vuelve la visibilidad.
 
 ## Etapas y pruebas
 

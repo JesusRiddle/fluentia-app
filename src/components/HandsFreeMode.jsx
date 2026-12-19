@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildHandsFreeSequence } from '../utils/handsFreeSequence.js';
 import { createHandsFreeSession } from '../utils/handsFreeSession.js';
 import { buildLearningPlan, orderLearningCards } from '../utils/learningSelection.js';
@@ -34,6 +34,7 @@ export default function HandsFreeMode({ moduleData, targetLang, onBack, onStudy 
     const [recovering, setRecovering] = useState(false);
     const [checkpointStatus, setCheckpointStatus] = useState('empty');
     const [notice, setNotice] = useState(null);
+    const [screenLock, setScreenLock] = useState(false);
     const session = useRef(null);
     const writerRef = useRef(null);
     const mounted = useRef(false);
@@ -75,6 +76,37 @@ export default function HandsFreeMode({ moduleData, targetLang, onBack, onStudy 
         };
     }, [scope]);
 
+    // Wake Lock is optional: never make audio depend on it or request it while paused.
+    useEffect(() => {
+        if (state.status !== 'playing' || document.hidden) return;
+        let cancelled = false, sentinel;
+        const release = lock => { if (lock && !lock.released) void lock.release().catch(() => {}); };
+        const cleanup = () => {
+            if (cancelled) return;
+            cancelled = true;
+            release(sentinel);
+        };
+        const onVisibility = () => { if (document.hidden) cleanup(); };
+        document.addEventListener('visibilitychange', onVisibility);
+        window.addEventListener('pagehide', cleanup);
+        void Promise.resolve().then(() => {
+            if (cancelled) return null;
+            setScreenLock(false);
+            return navigator.wakeLock.request('screen');
+        }).then(lock => {
+            if (!lock) return;
+            if (cancelled || document.hidden) { release(lock); return; }
+            sentinel = lock;
+            lock.addEventListener('release', () => { if (!cancelled) setScreenLock(false); }, { once: true });
+            setScreenLock(!lock.released);
+        }).catch(() => { if (!cancelled) setScreenLock(false); });
+        return () => {
+            document.removeEventListener('visibilitychange', onVisibility);
+            window.removeEventListener('pagehide', cleanup);
+            cleanup();
+        };
+    }, [state.status]);
+
     const active = ['playing', 'paused'].includes(state.status);
     const timed = active || Boolean(recovery);
     useEffect(() => {
@@ -84,11 +116,11 @@ export default function HandsFreeMode({ moduleData, targetLang, onBack, onStudy 
     }, [timed]);
 
     const updateSetting = (key, value) => setSettings(previous => ({ ...previous, [key]: value }));
-    const planFor = (range, marks, now) => buildLearningPlan(filterCardsByNumberRange(moduleData, range), {
+    const planFor = useCallback((range, marks, now) => buildLearningPlan(filterCardsByNumberRange(moduleData, range), {
         moduleId, targetLang, snapshot: learning.snapshot, markedIds: markedCardIds(marks, moduleData, targetLang),
         recognitionTieBreak: true, now
-    });
-    const plan = planFor(settings.range, reviews, learning.now);
+    }), [moduleData, moduleId, targetLang, learning.snapshot]);
+    const plan = useMemo(() => planFor(settings.range, reviews, learning.now), [planFor, settings.range, reviews, learning.now]);
     const { counts } = plan;
 
     function compatibleCards(record, now) {
@@ -195,7 +227,7 @@ export default function HandsFreeMode({ moduleData, targetLang, onBack, onStudy 
                 <button type="button" className="pill-btn" onClick={onStudy}>Ir a Flashcards</button>
             </div>
             <h2>Manos libres</h2>
-            <p>Escucha y recuerda durante las pausas. Las tarjetas se repiten por rondas hasta el plazo elegido. Mantén la pantalla encendida; al ocultar la app se pausa y requiere continuar explícitamente.</p>
+            <p>Escucha y recuerda durante las pausas. Las tarjetas se repiten por rondas hasta el plazo elegido. Al ocultar la app se pausa y requiere continuar explícitamente.</p>
             {recovery && !active && (
                 <section className="card hands-free-recovery" aria-label="Recuperar sesión">
                     <p>Hay una sesión anterior. Su plazo original no se reinicia.</p>
@@ -243,6 +275,7 @@ export default function HandsFreeMode({ moduleData, targetLang, onBack, onStudy 
                 {{ ready: 'Lista para iniciar', playing: 'Reproduciendo', paused: 'En pausa',
                     finished: 'Sesión terminada', error: 'No se pudo continuar el audio' }[state.status]}
                 {active && <p>Tiempo restante: {timeLabel(state.deadline - clock)} · Ronda {state.round}</p>}
+                {state.status === 'playing' && <p>{screenLock ? 'Pantalla encendida mientras el dispositivo lo permita.' : 'Mantén la pantalla encendida si el dispositivo no lo permite automáticamente.'}</p>}
                 {state.total > 0 && <p>Segmentos de la ronda: {state.index} de {state.total}</p>}
                 {state.status === 'error' && <p>Comprueba las voces locales o vuelve al estudio textual. Puedes recuperar un checkpoint guardado al volver a abrir el modo.</p>}
             </div>

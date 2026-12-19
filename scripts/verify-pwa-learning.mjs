@@ -13,6 +13,27 @@ try {
   await page.addInitScript(() => {
     window.spoken = []
     window.localVoicesAvailable = true
+    window.screenLocks = 0
+    window.wakeLockDenied = false
+    window.wakeLockDenials = 0
+    Object.defineProperty(navigator, 'wakeLock', { value: {
+      async request(type) {
+        if (type !== 'screen' || window.wakeLockDenied) {
+          window.wakeLockDenials++
+          throw new DOMException('Denied', 'NotAllowedError')
+        }
+        const lock = new EventTarget()
+        lock.released = false
+        window.screenLocks++
+        lock.release = async () => {
+          if (lock.released) return
+          lock.released = true
+          window.screenLocks--
+          lock.dispatchEvent(new Event('release'))
+        }
+        return lock
+      }
+    } })
     window.readHandsFreeCheckpoint = () => new Promise((resolve, reject) => {
       const request = indexedDB.open('fluentia-app-learning')
       request.onerror = () => reject(request.error)
@@ -119,6 +140,7 @@ try {
   await page.getByRole('button', { name: 'Iniciar', exact: true }).click()
   // F6: even with both pauses set to zero, the same deck repeats until the deadline.
   await page.getByRole('status').filter({ hasText: 'Reproduciendo' }).waitFor()
+  await page.waitForFunction(() => window.screenLocks === 1)
   // Match the round paragraph itself; the status also contains the segment count.
   try {
     await page.waitForFunction(() => [...document.querySelectorAll('.hands-free-view [role="status"] p')].some(p => {
@@ -132,16 +154,21 @@ try {
   }
   await page.getByRole('button', { name: 'Detener', exact: true }).click()
   await page.getByRole('status').filter({ hasText: 'Sesión terminada' }).waitFor()
+  await page.waitForFunction(() => window.screenLocks === 0)
   const played = await page.evaluate(count => window.spoken.slice(count), beforeHandsFree)
   assert.deepEqual(played.slice(0, 2).map(item => item.lang), ['es-MX', 'de-DE'])
   await page.getByLabel('Pausa para recordar (segundos)').fill('60')
   await page.getByRole('button', { name: 'Iniciar', exact: true }).click()
+  await page.waitForFunction(() => window.screenLocks === 1)
   await page.getByRole('button', { name: 'Pausar', exact: true }).click()
   await page.getByRole('status').filter({ hasText: 'En pausa' }).waitFor()
+  await page.waitForFunction(() => window.screenLocks === 0)
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+  await page.waitForFunction(() => window.screenLocks === 1)
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')))
   await page.getByRole('status').filter({ hasText: 'En pausa' }).waitFor()
   await page.getByRole('button', { name: 'Detener', exact: true }).click()
+  await page.waitForFunction(() => window.screenLocks === 0)
   // F7: recover a committed boundary through the actual UI, without resetting the deadline.
   const waitForCheckpoint = async predicate => {
     const timeout = Date.now() + 10000
@@ -164,8 +191,10 @@ try {
     await page.getByRole('button', { name: /^Manos libres:/ }).first().click()
     await page.getByRole('heading', { name: 'Manos libres' }).waitFor()
   }
+  await page.waitForFunction(() => window.screenLocks === 1)
   const beforeRecovery = await page.evaluate(() => window.spoken.length)
   await revisit()
+  await page.waitForFunction(() => window.screenLocks === 0)
   await page.getByRole('button', { name: 'Recuperar sesión', exact: true }).click()
   await page.getByRole('button', { name: 'Continuar sesión recuperada', exact: true }).waitFor()
   const claimed = await page.evaluate(() => window.readHandsFreeCheckpoint())
@@ -183,10 +212,16 @@ try {
   await waitForCheckpoint(record => !record)
   await revisit()
   assert.equal(await page.getByRole('region', { name: 'Recuperar sesión' }).count(), 0)
+  // A denied screen lock never blocks audio, persistence or discard.
+  await page.evaluate(() => { window.wakeLockDenied = true })
   // Explicit discard of another persisted checkpoint also removes only that session.
   await page.getByLabel('Pausa para recordar (segundos)').fill('60')
   await page.getByRole('button', { name: 'Iniciar', exact: true }).click()
   await waitForCheckpoint(record => Boolean(record))
+  await page.getByRole('status').filter({ hasText: 'Reproduciendo' }).waitFor()
+  await page.waitForFunction(() => window.wakeLockDenials === 1)
+  await page.getByText('Mantén la pantalla encendida si el dispositivo no lo permite automáticamente.', { exact: true }).waitFor()
+  assert.equal(await page.evaluate(() => window.screenLocks), 0)
   await revisit()
   await page.getByRole('button', { name: 'Descartar sesión', exact: true }).click()
   await waitForCheckpoint(record => !record)

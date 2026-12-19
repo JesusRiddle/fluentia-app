@@ -14,9 +14,9 @@ Rama: `feature/offline-learning` · [PR #56 en borrador](https://github.com/Jesu
 | 4 — TTS y voces locales | 9/9 (100% técnico) | [Plan](phase-04-tts-plan.md) |
 | 5 — Manos libres | 6/6 (100% técnico) | [Plan](phase-05-hands-free-plan.md) |
 | 6 — Aprendizaje y progreso | 7/7 (100% técnico) | [Plan F6](phase-06-learning-plan.md) |
-| 7 — Auditoría integral | 3/8 (7.03) | [Plan y aceptación F7](phase-07-acceptance-plan.md) |
+| 7 — Auditoría integral | 4/8 (7.04) | [Plan y aceptación F7](phase-07-acceptance-plan.md) |
 
-**F6 cerrada técnicamente**, incluida auditoría ampliada `7a255f1` con CI push y PR aprobados. F7 iniciada por autorización del usuario: 7.01–7.02 aprobadas, 7.03 implementada: recuperación UI aprobada en ambos workflows; corregido el fixture de cuota IDB (fallo inducido específico de escritura), pendiente de nueva CI. Siguiente 7.04 (continuidad Manos libres). Android físico pendiente; los porcentajes de fases previas son técnicos.
+**F6 cerrada técnicamente**, incluida auditoría ampliada `7a255f1` con CI push y PR aprobados. F7: 7.01–7.03 aprobadas, 7.04 implementada (Wake Lock opcional, continuidad y regresión de 60 minutos), CI pendiente. Siguiente 7.05 (candidato y rollback). Android físico pendiente; los porcentajes de fases previas son técnicos.
 
 ## Requisito transversal: continuidad web
 
@@ -38,6 +38,7 @@ Rama: `feature/offline-learning` · [PR #56 en borrador](https://github.com/Jesu
 | Auditoría F1–F5 | `69cc574` | [Push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50393659612) · [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50393668859) |
 | F6 6.07 | `60a3638` | [Push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50409828653) · [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50409836947) |
 | Auditoría ampliada F6 | `7a255f1` | [Push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424706565) · [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424710789) |
+| F7 7.03 | `f1c309a` | [Push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50426563276) · [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50426567395) |
 | Registro documental auditado | `f94db70` | [Push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50394093298) · [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50394099783) |
 
 Auditoría transversal del 18/12/2026: lint/build, unidades TTS/manos libres, integridad/identidad/búsqueda y trece suites Chromium aprobadas. Shell 551,813 bytes de 1 MiB; 4 vulnerabilidades moderadas de desarrollo, cero altas/críticas y cero en producción. Correcciones: acceso online ante descriptor dañado, lectura/cancelación ante locks, comprobación de ventanas en limpieza, guardas de estado shell, conservación de marcas entre pestañas y controles Manos libres. Sin cambios editoriales en mazos, catálogo, dependencias ni despliegue. Evidencia histórica adicional en Git; no mantener cronologías de commits por etapa en las guías.
