@@ -143,15 +143,21 @@ try {
   await page.getByRole('status').filter({ hasText: 'En pausa' }).waitFor()
   await page.getByRole('button', { name: 'Detener', exact: true }).click()
   // F7: recover a committed boundary through the actual UI, without resetting the deadline.
-  await page.waitForFunction(async () => !(await window.readHandsFreeCheckpoint()))
+  const waitForCheckpoint = async predicate => {
+    const timeout = Date.now() + 10000
+    let record
+    do {
+      record = await page.evaluate(() => window.readHandsFreeCheckpoint())
+      if (predicate(record)) return record
+      await new Promise(resolve => setTimeout(resolve, 50))
+    } while (Date.now() < timeout)
+    throw new Error('Checkpoint did not reach expected state: ' + JSON.stringify(record))
+  }
+  await waitForCheckpoint(record => !record)
   await page.getByLabel('Pausa para recordar (segundos)').fill('0')
   await page.getByLabel('Pausa entre tarjetas (segundos)').fill('60')
   await page.getByRole('button', { name: 'Iniciar', exact: true }).click()
-  const savedHandle = await page.waitForFunction(async () => {
-    const record = await window.readHandsFreeCheckpoint()
-    return record?.cardIds?.length > 1 && record.nextCardId !== record.cardIds[0] ? record : false
-  })
-  const saved = await savedHandle.jsonValue()
+  const saved = await waitForCheckpoint(record => record?.cardIds?.length > 1 && record.nextCardId !== record.cardIds[0])
   const revisit = async () => {
     await page.getByRole('button', { name: 'Volver', exact: true }).click()
     await page.getByLabel('Buscar tema').fill('saludos')
@@ -174,16 +180,16 @@ try {
   assert.equal(resumed.lang, 'es-MX')
   assert.equal(resumed.text, prepareSpeechText(deck.cards.find(card => card.id === saved.nextCardId).es.trim()))
   await page.getByRole('button', { name: 'Detener', exact: true }).click()
-  await page.waitForFunction(async () => !(await window.readHandsFreeCheckpoint()))
+  await waitForCheckpoint(record => !record)
   await revisit()
   assert.equal(await page.getByRole('region', { name: 'Recuperar sesión' }).count(), 0)
   // Explicit discard of another persisted checkpoint also removes only that session.
   await page.getByLabel('Pausa para recordar (segundos)').fill('60')
   await page.getByRole('button', { name: 'Iniciar', exact: true }).click()
-  await page.waitForFunction(async () => Boolean(await window.readHandsFreeCheckpoint()))
+  await waitForCheckpoint(record => Boolean(record))
   await revisit()
   await page.getByRole('button', { name: 'Descartar sesión', exact: true }).click()
-  await page.waitForFunction(async () => !(await window.readHandsFreeCheckpoint()))
+  await waitForCheckpoint(record => !record)
   assert.equal(await page.getByRole('region', { name: 'Recuperar sesión' }).count(), 0)
   await page.evaluate(() => { window.localVoicesAvailable = false })
   await page.getByRole('button', { name: 'Iniciar', exact: true }).click()

@@ -1,6 +1,6 @@
 # Fase 7 — Auditoría integral y aceptación
 
-Estado: 7.01–7.03 implementadas; CI de 7.03 pendiente. Registro 7.01 `5249da0` aprobado ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425174364), [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425180791)). Baseline `7a255f1`: [push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424706565) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424710789) aprobados. Aplican el [seguimiento](README.md) y los contratos F1–F6.
+Estado: 7.01–7.03 implementadas; CI inicial de 7.03 falló en la regresión de recuperación; corrección del fixture pendiente de CI. Registro 7.01 `5249da0` aprobado ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425174364), [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425180791)). Baseline `7a255f1`: [push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424706565) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424710789) aprobados. Aplican el [seguimiento](README.md) y los contratos F1–F6.
 
 ## Objetivo y condiciones de salida
 
@@ -45,7 +45,7 @@ Registrar fecha, SHA, dispositivo/Android/Chrome, motor de voz, origen y resulta
 ## Implementación 7.03
 
 - Revisados los flujos de checkpoint, reclamación, continuación explícita, descarte y transacciones de progreso. Sin cambios de producción: se preservan los contratos de F6.
-- Se amplían las regresiones existentes: recuperación desde la interfaz con cambio de propietario, misma tarjeta/ronda/plazo y sin audio automático; detención y descarte con eliminación del checkpoint propio. Cuota real Chromium en contexto aislado sobre la DB de aprendizaje, comprobando escritura no disponible y conservación de registros confirmados al restaurar cuota. CI pendiente; no equivale a aceptación física.
+- Se amplían las regresiones existentes: recuperación desde la interfaz con cambio de propietario, misma tarjeta/ronda/plazo y sin audio automático; detención y descarte con eliminación del checkpoint propio. Cuota real Chromium en contexto aislado sobre la DB de aprendizaje, comprobando escritura no disponible y conservación de registros confirmados al restaurar cuota. Ambas ejecuciones iniciales de `8675a8e` ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50426022532), [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50426028350)) fallaron al comparar el plazo con un checkpoint no materializado. La prueba consulta ahora IDB con `page.evaluate` y espera explícitamente la condición sobre el registro devuelto, sin reducir las aserciones ni modificar producción. CI de la corrección pendiente; no equivale a aceptación física.
 
 ## Siguiente
 
