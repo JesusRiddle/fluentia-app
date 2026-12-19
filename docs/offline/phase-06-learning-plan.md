@@ -124,7 +124,7 @@ Corrección CI de 6.04: los handlers de gesto usan el timestamp de sus eventos (
 
 ### Auditoría ampliada
 
-- Revisados los contratos F1–F6 y los flujos de identidad, progreso, selección, Práctica y Manos libres. Corregido un caso de Flashcards: al quitar una marca tras cambios en otra pestaña, reconciliar índice y filtro con las marcas combinadas, sin cambiar su clave histórica ni la evidencia pedagógica. Añadida regresión Chromium; CI de esta corrección pendiente.
+- Revisados los contratos F1–F6 y los flujos de identidad, progreso, selección, Práctica y Manos libres. Corregido un caso de Flashcards: al quitar una marca tras cambios en otra pestaña, reconciliar índice y filtro con las marcas combinadas, sin cambiar su clave histórica ni la evidencia pedagógica. Regresión Chromium añadida y CI aprobada en `7a255f1` ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424706565), [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424710789)).
 - Mantener como aceptación integral la recuperación desde interfaz, cuota de progreso y sesión física de 60 minutos. No confundir el cierre técnico previo con validación física.
 
-F7 no iniciada. La fuente de estado general es el [seguimiento](README.md).
+F6 cerrada técnicamente. Continúa el [plan F7](phase-07-acceptance-plan.md); estado general en el [seguimiento](README.md).

@@ -14,9 +14,9 @@ Rama: `feature/offline-learning` · [PR #56 en borrador](https://github.com/Jesu
 | 4 — TTS y voces locales | 9/9 (100% técnico) | [Plan](phase-04-tts-plan.md) |
 | 5 — Manos libres | 6/6 (100% técnico) | [Plan](phase-05-hands-free-plan.md) |
 | 6 — Aprendizaje y progreso | 7/7 (100% técnico) | [Plan F6](phase-06-learning-plan.md) |
-| 7 — Auditoría integral | Pendiente | Continuidad web, validación física acumulativa y preparación de publicación |
+| 7 — Auditoría integral | 1/8 (7.01) | [Plan y aceptación F7](phase-07-acceptance-plan.md) |
 
-**F6 implementada (6.07)**. Suites F1–F6 aprobadas en push y PR de `60a3638` y del registro documental `69ad76f` ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50410178515), [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50410182090)). Auditoría ampliada: corregida la navegación de Flashcards al combinar marcas de otra pestaña; regresión añadida, pendiente del CI de la corrección. F7 no iniciada. Los porcentajes distinguen avance técnico de validación Android, aún diferida.
+**F6 cerrada técnicamente**, incluida auditoría ampliada `7a255f1` con CI push y PR aprobados. F7 iniciada por autorización del usuario: 7.01 completa; siguiente 7.02 (continuidad web). Android físico pendiente; los porcentajes de fases previas son técnicos.
 
 ## Requisito transversal: continuidad web
 
@@ -37,6 +37,7 @@ Rama: `feature/offline-learning` · [PR #56 en borrador](https://github.com/Jesu
 | F5 5.06 | `cc0205f` | [Push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50380564362) · [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50380572147) |
 | Auditoría F1–F5 | `69cc574` | [Push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50393659612) · [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50393668859) |
 | F6 6.07 | `60a3638` | [Push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50409828653) · [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50409836947) |
+| Auditoría ampliada F6 | `7a255f1` | [Push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424706565) · [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424710789) |
 | Registro documental auditado | `f94db70` | [Push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50394093298) · [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50394099783) |
 
 Auditoría transversal del 18/12/2026: lint/build, unidades TTS/manos libres, integridad/identidad/búsqueda y trece suites Chromium aprobadas. Shell 551,813 bytes de 1 MiB; 4 vulnerabilidades moderadas de desarrollo, cero altas/críticas y cero en producción. Correcciones: acceso online ante descriptor dañado, lectura/cancelación ante locks, comprobación de ventanas en limpieza, guardas de estado shell, conservación de marcas entre pestañas y controles Manos libres. Sin cambios editoriales en mazos, catálogo, dependencias ni despliegue. Evidencia histórica adicional en Git; no mantener cronologías de commits por etapa en las guías.
@@ -49,7 +50,7 @@ Cierre F6 18/12/2026: 3 unidades, lint/build, integridad, identidad, seguridad y
 - F3: los casos de cancelación en espera de lectores y apertura de otra ventana mientras espera limpieza se corrigieron y probaron en 69cc574. Subsiste la ventana de carrera posterior al último censo de clientes y suspensión de clientes. localStorage no ofrece transacciones entre pestañas; no prometer sincronización perfecta.
 - Seguridad: cuatro moderadas de build relacionadas con glob/minimatch/Workbox/vite-plugin-pwa (GHSA-3g3m-2fjr-6pw4, GHSA-c6wh-w8c3-cv3g, GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4). No aplicar `npm audit fix --force`; reevaluar alertas al cambiar dependencias. No certificar WCAG ni licencias legales por CI.
 - F6: aceptación integral de recuperación desde interfaz, cuota específica de DB de progreso y sesión real de 60 min; comprobar en F7 junto a los protocolos físicos. No certificar dominio, persistencia permanente, equivalencia semántica ni audio con pantalla bloqueada.
-- F7: comprobar web sin instalación/SW, caché corrupta, almacenamiento denegado, ausencia de voz y fallo de Manos libres, recuperación sin pérdida de progreso, rollback de producción y protocolos físicos. Publicar únicamente con evidencia y autorización.
+- F7: ejecutar el [plan de aceptación integral](phase-07-acceptance-plan.md). Publicar únicamente con evidencia y autorización.
 
 ## Aceptación del objetivo original (pendiente)
 
@@ -60,4 +61,4 @@ Cierre F6 18/12/2026: 3 unidades, lint/build, integridad, identidad, seguridad y
 
 ## Prompt para retomar
 
-> Retoma Fluentia en https://github.com/JesusRiddle/fluentia-app, rama feature/offline-learning, PR #56 en borrador. Lee README.md, GUIA_EDITORIAL.md y docs/offline/README.md, especialmente phase-06-learning-plan.md; consulta los contratos F1–F5 cuando corresponda. Verifica conexión GitHub, HEAD y Actions pendientes. Las fases 1–5 cuentan con aprobación técnica acumulativa; F6 (6.01–6.07) cuenta con aprobación técnica acumulativa. F7 sigue sin iniciar; antes de comenzarla verifica el CI de la corrección de la auditoría ampliada y la autorización del usuario. Aplica KISS, implementa por etapas, corrige únicamente bloqueos y reserva las suites acumulativas para el cierre de fase. Conserva una sola web/PWA, alternativa textual, Flashcards y Práctica independientes de Manos libres, progreso y preferencias, recuperación selectiva y acceso online ante fallos offline. Respeta el modelo pedagógico y la persistencia de 6.01; no confundas exposición, posición o pista con dominio. Android físico continúa diferido y los riesgos residuales constan en el seguimiento. Mantén guías, PR y avance actualizados. No modificar mazos, catálogo, despliegue ni main; no merge, publicación ni adelantar F7.
+> Retoma Fluentia en https://github.com/JesusRiddle/fluentia-app, rama feature/offline-learning, PR #56 en borrador. Lee README.md, GUIA_EDITORIAL.md, docs/offline/README.md y phase-07-acceptance-plan.md; consulta los contratos F1–F6 según el caso. Verifica conexión GitHub, HEAD y Actions pendientes. F1–F6 aprobadas técnicamente; F7 en curso, sigue la próxima etapa documentada. Aplica KISS, corrige únicamente bloqueos y reserva las suites manuales acumulativas para el cierre técnico. Conserva una sola web/PWA, acceso textual online independiente de capacidades offline/voz, Flashcards y Práctica independientes de Manos libres, identidad, progreso y preferencias, recuperación selectiva y el objetivo original de una hora sin conexión. Android físico pendiente de ejecución por el usuario; no inventar evidencia ni certificar pantalla bloqueada. Mantén guías y PR actualizados. No modificar mazos, catálogo, despliegue ni main; no merge ni publicación sin autorización.

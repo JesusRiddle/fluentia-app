@@ -1,0 +1,42 @@
+# Fase 7 — Auditoría integral y aceptación
+
+Estado: 7.01 definida. Baseline `7a255f1`: [push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424706565) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424710789) aprobados. Aplican el [seguimiento](README.md) y los contratos F1–F6.
+
+## Objetivo y condiciones de salida
+
+Una sola web/PWA, estudio textual online aunque fallen las capacidades offline, instalación opcional y preparación de recursos/voces antes de salir de la red. Completar una sesión manos libres de 60 minutos del mazo/idioma seleccionado, con audífonos, pausas de evocación y repaso prioritario, sin conexión ni interacción obligatoria entre tarjetas. No confundir actividad con dominio ni certificar pantalla bloqueada. Conservar progreso, marcas y preferencias durante reparación, actualizaciones e interrupciones.
+
+| Etapa | Entregable y criterio de salida |
+|---|---|
+| 7.01 ✅ | Baseline, pendientes y matriz de aceptación acordados en este plan. |
+| 7.02 | Continuidad web: revisar acceso sin instalación/SW, fallo de descriptor, almacenamiento denegado, voces ausentes, fallo de Manos libres y regreso textual. Completar regresiones faltantes sin duplicar las existentes. |
+| 7.03 | Recuperación: camino completo de checkpoint desde interfaz, plazo original, descarte, sustitución, errores de cuota de la DB de progreso, preservación de datos y aviso no bloqueante. |
+| 7.04 | Continuidad manos libres: reloj, rondas, consumo acotado, pausa/recuperación y pantalla encendida. Evaluar Wake Lock como mejora mínima si está disponible: solo durante reproducción visible y con liberación al pausar, terminar, desmontar u ocultar; sin dependencia ni garantía cuando el sistema lo deniegue. Preparar escenario de 60 minutos simulado y físico. |
+| 7.05 | Preparar candidato y procedimiento de publicación/rollback: revisar cambios frente a main, CI, alcance, compatibilidad de datos y evidencia; sin tocar despliegue ni publicar. |
+| 7.06 | Cierre técnico: ejecutar todas las unidades, lint/build, seguridad, inventario e integridad y regresiones acumulativas F1–F7; corregir defectos, verificar Actions y fijar SHA exacto aprobado. |
+| 7.07 | Aceptación física en Android por el usuario sobre origen aislado: P01–P10, C01–C12, voces, recuperación y sesión de 60 min. Registrar resultados y fallos sin declararlos aprobados por simulación. |
+| 7.08 | Decisión de cierre: resolver bloqueos de aceptación, sincronizar documentación/PR y presentar recomendación de publicación; merge/publicación solo con autorización expresa. |
+
+## Matriz de aceptación
+
+| Riesgo | Evidencia |
+|---|---|
+| Web utilizable ante fallo offline | Navegación de temas/búsqueda, Flashcards y Práctica textual sin SW/IDB/voz; error recuperable cuando falten recursos sin red. |
+| Recursos y actualizaciones | Shell y paquete íntegros, descarga explícita, cancelación, cuota/corrupción, actualización natural/limpieza selectiva y preservación de datos. Reutilizar regresiones F2/F3. |
+| Aprendizaje verificable | Identidad estable, intervalos, una primera evidencia por sesión y dirección, sin evidencia por reproducción; DB independiente; datos confirmados intactos tras fallos. Reutilizar F6. |
+| Restauración desde UI | Inicio, avance, recarga/salida y reapertura, recuperación explícita en dos pasos, mismo plazo y tarjeta/ronda compatible; descarte/fin no ofrecen sesión obsoleta. No reproducir automáticamente al recuperar. |
+| Manos libres | Plazo original, rondas sucesivas incluso con mazo corto, audio local, evocación y ejemplos; sin avance por error, ocultamiento o pérdida de propietario. Sesión continua visible, pantalla encendida cuando el equipo lo permita. |
+| Candidato seguro | CI acumulativa aprobada, sin vulnerabilidades altas/críticas ni de producción bajo baseline; revisar avisos residuales y compatibilidad/rollback sin borrar progreso. |
+| Android real | Escenario original y protocolos acumulativos registrados en dispositivo; no equiparar voz simulada, reloj controlado o localService con audio efectivo. |
+
+## Aceptación física y publicación
+
+Usar un SHA con CI aprobado y los protocolos [F2](phase-02-android-validation.md), [F3](phase-03-android-validation.md), [F4](phase-04-tts-plan.md#protocolo-android-físico-diferido) y [F5](phase-05-hands-free-plan.md#validación-física-diferida). Añadir F6: evaluar una tarjeta, comprobar historial tras reapertura, iniciar/reanudar/detener Manos libres, conservar progreso al reparar/eliminar recursos. La cuota específica se prueba en entorno aislado, sin llenar el almacenamiento del teléfono.
+
+Primero en reposo: verificar voces locales de español e idioma objetivo y contenido descargado, desconectar físicamente USB, activar modo avión con Wi-Fi apagado, cerrar y reabrir, acceder a un mazo no visitado y reproducir durante 60 minutos. Anotar duración, interrupciones, necesidad de tocar pantalla, audio audible, batería y comportamiento ante bloqueo/retorno. Solo después probar durante la caminata sin manipular el teléfono. Si pantalla bloqueada no funciona, pantalla encendida es alternativa válida únicamente si completa la sesión sin interacción recurrente.
+
+Registrar fecha, SHA, dispositivo/Android/Chrome, motor de voz, origen y resultado por caso: aprobado/falló/no ejecutado. Conservar evidencia sin datos personales. No publicar ni tocar main hasta obtener autorización; si faltan pruebas físicas, informar que el objetivo original no está certificado.
+
+## Siguiente
+
+7.02. Mantener KISS, resolver solo defectos comprobados y reservar ejecución manual de suites para 7.06; la CI automática permanece activa. No modificar mazos, catálogo, despliegue ni main.
