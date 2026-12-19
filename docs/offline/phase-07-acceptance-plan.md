@@ -40,7 +40,7 @@ Registrar fecha, SHA, dispositivo/Android/Chrome, motor de voz, origen y resulta
 ## Implementación 7.02
 
 - Acceso a Service Worker, gestor de almacenamiento y síntesis de voz protegido ante ausencia o excepción del navegador; sin alterar el protocolo, el motor pedagógico ni el fallback online. Las suscripciones liberan el contenedor original.
-- La regresión existente de conectividad incorpora denegación conjunta de APIs, cambio de preferencias en memoria, búsqueda, Flashcards y Práctica textual, aviso de progreso no guardado y salida de Manos libres sin voz. Las suites anteriores ya cubren descriptor/caché dañados y registro bloqueado. No se añade una suite independiente; validación acumulativa pendiente.
+- La regresión existente de conectividad incorpora denegación conjunta de APIs, cambio de preferencias en memoria, búsqueda, Flashcards y Práctica textual, aviso de progreso no guardado y salida de Manos libres sin voz. Las suites anteriores ya cubren descriptor/caché dañados y registro bloqueado. No se añade una suite independiente; validación acumulativa pendiente. CI de `441a231`: conectividad aprobada; el fixture de descarga no exponía browserSafety, nueva dependencia del cliente. Se corrige únicamente la estructura de módulos del servidor de pruebas; no cambia el código de producción.
 
 ## Siguiente
 

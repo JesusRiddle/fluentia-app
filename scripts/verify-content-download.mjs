@@ -17,6 +17,7 @@ const profile = mkdtempSync(join(tmpdir(), 'fluentia-download-'))
 const types = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.webmanifest':'application/manifest+json', '.png':'image/png', '.svg':'image/svg+xml' }
 // Test the adapter through a fixture module, then exercise the actual production UI.
 const clientSource = readFileSync('src/pwa/contentClient.js', 'utf8')
+const browserSafetySource = readFileSync('src/utils/browserSafety.js', 'utf8')
 const protocolSource = readFileSync('src/pwa/contentProtocol.js', 'utf8').replace('import.meta.env.BASE_URL', JSON.stringify(prefix))
 let mode = 'normal', requests = 0, imageRequests = 0, context, page
 const held = new Set()
@@ -24,8 +25,9 @@ const server = createServer((req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname
   if (!pathname.startsWith(prefix)) return res.writeHead(404).end()
   const relative = pathname.slice(prefix.length) || 'index.html'
-  if (relative === 'test-content-client.js') return res.writeHead(200, { 'Content-Type': 'text/javascript' }).end(clientSource)
-  if (relative === 'contentProtocol.js') return res.writeHead(200, { 'Content-Type': 'text/javascript' }).end(protocolSource)
+  if (relative === 'test/pwa/contentClient.js') return res.writeHead(200, { 'Content-Type': 'text/javascript' }).end(clientSource)
+  if (relative === 'test/pwa/contentProtocol.js') return res.writeHead(200, { 'Content-Type': 'text/javascript' }).end(protocolSource)
+  if (relative === 'test/utils/browserSafety.js') return res.writeHead(200, { 'Content-Type': 'text/javascript' }).end(browserSafetySource)
   const file = resolve(dist, relative)
   if (!file.startsWith(dist + '/')) return res.writeHead(404).end()
   if (relative.startsWith('data/img/')) imageRequests++
@@ -63,7 +65,7 @@ async function connect(tab, offline = false) {
     }, descriptor)
   } else {
     await tab.evaluate(async () => {
-      const { connectContentWorker } = await import(new URL('test-content-client.js', location.href).href)
+      const { connectContentWorker } = await import(new URL('test/pwa/contentClient.js', location.href).href)
       window.contentClient = await connectContentWorker()
       if (!window.contentClient) throw new Error('No compatible content worker')
     })
