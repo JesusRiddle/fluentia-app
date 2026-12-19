@@ -8,7 +8,9 @@ export function createCheckpointWriter(scope, initial, startResult, onStatus = (
 
   function disable(status) {
     disabled = true
-    onStatus(status)
+    // A confirmed replacement is not a storage outage: the former owner must stop.
+    if (status === 'superseded') completed = true
+    onStatus(status, status === 'superseded')
   }
 
   async function drain() {

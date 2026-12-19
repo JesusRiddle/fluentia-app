@@ -14,9 +14,9 @@ Rama: `feature/offline-learning` · [PR #56 en borrador](https://github.com/Jesu
 | 4 — TTS y voces locales | 9/9 (100% técnico) | [Plan](phase-04-tts-plan.md) |
 | 5 — Manos libres | 6/6 (100% técnico) | [Plan](phase-05-hands-free-plan.md) |
 | 6 — Aprendizaje y progreso | 7/7 (100% técnico) | [Plan F6](phase-06-learning-plan.md) |
-| 7 — Auditoría integral | 5/8 aprobadas; 7.06 en validación | [Plan y aceptación F7](phase-07-acceptance-plan.md) |
+| 7 — Auditoría integral | 6/8 aprobadas; revalidación auditoría pendiente | [Plan y aceptación F7](phase-07-acceptance-plan.md) |
 
-**F6 cerrada técnicamente**, incluida auditoría ampliada `7a255f1` con CI push y PR aprobados. F7: 7.01–7.05 aprobadas técnicamente; 7.06 preparada (CI acumulativa, rollback aislado y artefacto de candidato), confirmar resultado en PR #56. Siguiente 7.07 (aceptación física Android) solo después del CI aprobado. Android físico pendiente; los porcentajes de fases previas son técnicos.
+**F6 cerrada técnicamente**, incluida auditoría ampliada `7a255f1` con CI push y PR aprobados. F7: 7.01–7.06 aprobadas en `dd6af87`; auditoría posterior con corrección de propiedad de checkpoint, CI y candidato actualizado pendientes. 7.07 diferida por decisión del usuario; 7.08 condicionada a su aceptación física. Android físico pendiente; los porcentajes de fases previas son técnicos.
 
 ## Requisito transversal: continuidad web
 
@@ -41,6 +41,7 @@ Rama: `feature/offline-learning` · [PR #56 en borrador](https://github.com/Jesu
 | F7 7.03 | `f1c309a` | [Push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50426563276) · [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50426567395) |
 | F7 7.04 | `b7d141a` | [Push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50435383618) · [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50435387565) |
 | F7 7.05 | `063d74f` | [Push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50435752951) · [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50435757747) |
+| F7 7.06 | `dd6af87` | [Push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50441308815) · [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50441313236) |
 | Registro documental auditado | `f94db70` | [Push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50394093298) · [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50394099783) |
 
 Auditoría transversal del 18/12/2026: lint/build, unidades TTS/manos libres, integridad/identidad/búsqueda y trece suites Chromium aprobadas. Shell 551,813 bytes de 1 MiB; 4 vulnerabilidades moderadas de desarrollo, cero altas/críticas y cero en producción. Correcciones: acceso online ante descriptor dañado, lectura/cancelación ante locks, comprobación de ventanas en limpieza, guardas de estado shell, conservación de marcas entre pestañas y controles Manos libres. Sin cambios editoriales en mazos, catálogo, dependencias ni despliegue. Evidencia histórica adicional en Git; no mantener cronologías de commits por etapa en las guías.
@@ -52,7 +53,7 @@ Cierre F6 18/12/2026: 3 unidades, lint/build, integridad, identidad, seguridad y
 - Android físico: [F2 P01–P10](phase-02-android-validation.md), [F3 C01–C12](phase-03-android-validation.md), [F4 audio](phase-04-tts-plan.md#protocolo-android-físico-diferido) y [F5 manos libres](phase-05-hands-free-plan.md#validación-física-diferida). Validar instalación, standalone, cierre/reapertura, cuota real, llamadas, Bluetooth, bloqueo, alarmas y accesibilidad física; no equiparar Chromium simulado con dispositivo.
 - F3: los casos de cancelación en espera de lectores y apertura de otra ventana mientras espera limpieza se corrigieron y probaron en 69cc574. Subsiste la ventana de carrera posterior al último censo de clientes y suspensión de clientes. localStorage no ofrece transacciones entre pestañas; no prometer sincronización perfecta.
 - Seguridad: cuatro moderadas de build relacionadas con glob/minimatch/Workbox/vite-plugin-pwa (GHSA-3g3m-2fjr-6pw4, GHSA-c6wh-w8c3-cv3g, GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4). No aplicar `npm audit fix --force`; reevaluar alertas al cambiar dependencias. No certificar WCAG ni licencias legales por CI.
-- F6: aceptación integral de recuperación desde interfaz, cuota específica de DB de progreso y sesión real de 60 min; comprobar en F7 junto a los protocolos físicos. No certificar dominio, persistencia permanente, equivalencia semántica ni audio con pantalla bloqueada.
+- F6: recuperación desde interfaz y fallo inducido de cuota de progreso cubiertos en CI F7; cuota física y sesión real de 60 min pendientes. No certificar dominio, persistencia permanente, equivalencia semántica ni audio con pantalla bloqueada.
 - F7: ejecutar el [plan de aceptación integral](phase-07-acceptance-plan.md). Publicar únicamente con evidencia y autorización.
 
 ## Aceptación del objetivo original (pendiente)

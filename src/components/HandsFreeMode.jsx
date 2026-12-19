@@ -136,8 +136,13 @@ export default function HandsFreeMode({ moduleData, targetLang, onBack, onStudy 
         setRecovery(null);
         setClock(Date.now());
         setCheckpointStatus('saving');
-        const writer = createCheckpointWriter(scope, record, saved, status => {
-            if (mounted.current && writerRef.current === writer) setCheckpointStatus(status);
+        const writer = createCheckpointWriter(scope, record, saved, (status, lostOwnership) => {
+            if (!mounted.current || writerRef.current !== writer) return;
+            setCheckpointStatus(status);
+            if (lostOwnership) {
+                setNotice('Otra sesión sustituyó esta sesión. Se detuvo el audio.');
+                session.current?.stop();
+            }
         });
         writerRef.current = writer;
         session.current?.start(buildHandsFreeSequence(cards, targetLang, record.settings), record.settings.minutes, {
@@ -170,6 +175,10 @@ export default function HandsFreeMode({ moduleData, targetLang, onBack, onStudy 
             setRecovery(null);
             void finishCheckpoint(scope, original.sessionId);
             setNotice('El plazo de esa sesión ya terminó.');
+            return;
+        }
+        if (now < original.updatedAt) {
+            setNotice('Comprueba la hora del dispositivo antes de recuperar la sesión.');
             return;
         }
         if (!compatibleCards(original, now).length) {
@@ -207,7 +216,13 @@ export default function HandsFreeMode({ moduleData, targetLang, onBack, onStudy 
         const cards = compatibleCards(record, now);
         if (!cards.length) { setNotice('La tarjeta pendiente ya no está disponible. Inicia otra sesión.'); return; }
         setNotice(null);
-        launch(record, cards, Promise.resolve({ status: persisted ? 'saved' : 'unavailable' }));
+        // Keep the audio gesture synchronous; asynchronously revalidate the claim
+        // made during preparation, and stop if another tab has since replaced it.
+        const saved = persisted ? readCheckpoint(scope).then(result => {
+            if (result.status === 'ok') return { status: result.record.sessionId === record.sessionId ? 'saved' : 'superseded' };
+            return { status: result.status === 'empty' ? 'superseded' : result.status };
+        }) : Promise.resolve({ status: 'unavailable' });
+        launch(record, cards, saved);
     }
 
     function discardRecovery() {
