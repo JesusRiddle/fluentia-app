@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { getContentController, subscribeContentController, loadContentJson } from "../utils/contentJson";
+import { getServiceWorker } from '../utils/browserSafety.js';
 import { loadErrorMessage } from "../utils/loadError";
 import { MODULES } from "../data/modules";
 import { cardSearchPage, normalizeCardSearch, prepareCardSearch } from "../utils/cardSearch";
@@ -55,8 +56,9 @@ export default function CardSearch({ targetLang, query, page, onQuery, onPage, o
             }
             if (removed || (downloaded && !index)) setAttempt(value => value + 1);
         };
-        navigator.serviceWorker?.addEventListener("message", changed);
-        return () => navigator.serviceWorker?.removeEventListener("message", changed);
+        const worker = getServiceWorker();
+        worker?.addEventListener("message", changed);
+        return () => worker?.removeEventListener("message", changed);
     }, [controller, index]);
 
     // Leaving this search or changing languages discards pending navigation.

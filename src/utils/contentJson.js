@@ -1,9 +1,12 @@
 import { BUNDLE_HEADER, VERSION_HEADER, ERROR_HEADER, currentBundlePath } from '../pwa/contentProtocol.js'
 
-export const getContentController = () => navigator.serviceWorker?.controller ?? null
+import { getServiceWorker } from './browserSafety.js'
+
+export const getContentController = () => getServiceWorker()?.controller ?? null
 export function subscribeContentController(listener) {
-  navigator.serviceWorker?.addEventListener('controllerchange', listener)
-  return () => navigator.serviceWorker?.removeEventListener('controllerchange', listener)
+  const worker = getServiceWorker()
+  worker?.addEventListener('controllerchange', listener)
+  return () => worker?.removeEventListener('controllerchange', listener)
 }
 
 // No controller (dev, initial load, unsupported browser) retains online-only F2 access.

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { getServiceWorker } from '../utils/browserSafety.js'
 import UpdateNotice from './UpdateNotice.jsx'
 import { getRegistrationState, subscribeRegistration } from '../pwa/register.js'
 
@@ -28,10 +29,10 @@ export default function PwaStatus() {
   async function repairShell() {
     setRepairing(true)
     setRepairError(false)
-    const controller = navigator.serviceWorker?.controller
+    const controller = getServiceWorker()?.controller
     const id = ++generation.current
     const ready = await checkShell(controller, true)
-    if (id === generation.current && controller === navigator.serviceWorker?.controller) {
+    if (id === generation.current && controller === getServiceWorker()?.controller) {
       setShell(ready ? 'ready' : 'missing')
       setRepairError(!ready)
     }
@@ -39,7 +40,7 @@ export default function PwaStatus() {
   }
   useEffect(() => {
     let alive = true
-    const worker = navigator.serviceWorker
+    const worker = getServiceWorker()
     const refresh = async () => {
       const id = ++generation.current
       setOnline(navigator.onLine)

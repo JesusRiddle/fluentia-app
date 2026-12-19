@@ -18,8 +18,11 @@ export function matchingVoices(voices, locale) {
 }
 
 export function createWebSpeechAdapter(browser = globalThis) {
-    const synthesis = browser.speechSynthesis;
-    const Utterance = browser.SpeechSynthesisUtterance;
+    let synthesis, Utterance;
+    try {
+        synthesis = browser.speechSynthesis;
+        Utterance = browser.SpeechSynthesisUtterance;
+    } catch { synthesis = undefined; }
     let currentUtterance;
     return {
         available: Boolean(typeof synthesis?.speak === 'function' && typeof synthesis?.cancel === 'function' && typeof Utterance === 'function'),

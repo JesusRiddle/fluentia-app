@@ -1,3 +1,5 @@
+import { getServiceWorker } from '../utils/browserSafety.js'
+
 let registrationState = 'pending'
 let updateState = 'idle'
 let registration = null
@@ -21,11 +23,11 @@ function publishUpdate(state) {
   updateState = state
   updateListeners.forEach(listener => listener())
 }
-function observeRegistration(reg) {
+function observeRegistration(reg, container) {
   const observed = new WeakSet()
   const refresh = () => {
-    if (reg.waiting && navigator.serviceWorker.controller) publishUpdate('waiting')
-    else if (reg.installing && navigator.serviceWorker.controller) publishUpdate('installing')
+    if (reg.waiting && container.controller) publishUpdate('waiting')
+    else if (reg.installing && container.controller) publishUpdate('installing')
     else if (updateState !== 'failed') publishUpdate('idle')
   }
   const observe = () => {
@@ -41,7 +43,7 @@ function observeRegistration(reg) {
     refresh()
   }
   reg.addEventListener('updatefound', observe)
-  navigator.serviceWorker.addEventListener('controllerchange', refresh)
+  container.addEventListener('controllerchange', refresh)
   window.addEventListener('online', () => void checkForUpdate())
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) void checkForUpdate()
@@ -59,16 +61,17 @@ export async function checkForUpdate() {
   } finally { checking = false }
 }
 export async function registerShell() {
-  if (!import.meta.env.PROD || !window.isSecureContext || !('serviceWorker' in navigator)) {
+  const worker = getServiceWorker()
+  if (!import.meta.env.PROD || !window.isSecureContext || !worker) {
     publish('unsupported')
     return null
   }
   try {
-    registration = await navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js', {
+    registration = await worker.register(import.meta.env.BASE_URL + 'sw.js', {
       scope: import.meta.env.BASE_URL,
       updateViaCache: 'none',
     })
-    observeRegistration(registration)
+    observeRegistration(registration, worker)
     publish('registered')
     return registration
   } catch {

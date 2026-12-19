@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { getServiceWorker } from '../utils/browserSafety.js'
 import { connectContentWorker } from './contentClient.js'
 import { getContentController, subscribeContentController } from '../utils/contentJson.js'
 
@@ -111,7 +112,8 @@ export function useContentControl() {
     void refresh()
     for (const event of ['focus', 'online', 'offline']) window.addEventListener(event, changed)
     document.addEventListener('visibilitychange', visible)
-    navigator.serviceWorker?.addEventListener('message', message)
+    const worker = getServiceWorker()
+    worker?.addEventListener('message', message)
     return () => {
       alive = false
       revision++
@@ -119,7 +121,7 @@ export function useContentControl() {
       session.current = null
       for (const event of ['focus', 'online', 'offline']) window.removeEventListener(event, changed)
       document.removeEventListener('visibilitychange', visible)
-      navigator.serviceWorker?.removeEventListener('message', message)
+      worker?.removeEventListener('message', message)
     }
   }, [controller])
   return { view: view.controller === controller ? view : { state: 'checking', online: navigator.onLine }, session }

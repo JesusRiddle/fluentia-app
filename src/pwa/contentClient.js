@@ -1,15 +1,17 @@
+import { getServiceWorker } from '../utils/browserSafety.js'
 import { currentBundlePath } from './contentProtocol.js'
 // Status only inspects; download and deletion require explicit calls from the interface.
 const TIMEOUT = 15000
 function request(controller, message, onProgress, long = false) {
   return new Promise((resolve, reject) => {
-    if (!controller || navigator.serviceWorker?.controller !== controller) return reject(new Error('Incompatible controller'))
+    const worker = getServiceWorker()
+    if (!controller || worker?.controller !== controller) return reject(new Error('Incompatible controller'))
     const channel = new MessageChannel()
     let timer
     const finish = (error, result) => {
       clearTimeout(timer)
       channel.port1.close()
-      navigator.serviceWorker.removeEventListener('controllerchange', changed)
+      worker.removeEventListener('controllerchange', changed)
       if (error) reject(error)
       else resolve(result)
     }
@@ -19,9 +21,9 @@ function request(controller, message, onProgress, long = false) {
       // A stalled operation can be reconciled by status/retry; a timeout never claims cancellation or readiness.
       timer = setTimeout(() => finish(new Error('Content worker did not respond')), long ? 120000 : TIMEOUT)
     }
-    navigator.serviceWorker.addEventListener('controllerchange', changed)
+    worker.addEventListener('controllerchange', changed)
     channel.port1.onmessage = event => {
-      if (navigator.serviceWorker.controller !== controller) return changed()
+      if (getServiceWorker()?.controller !== controller) return changed()
       if (message.contentId && (event.data?.contentId !== message.contentId || event.data?.operationId !== message.operationId)) {
         return finish(new Error('Unexpected content response'))
       }
@@ -36,11 +38,11 @@ function request(controller, message, onProgress, long = false) {
 }
 
 export async function connectContentWorker() {
-  const controller = navigator.serviceWorker?.controller
+  const controller = getServiceWorker()?.controller
   const bundlePath = currentBundlePath()
   if (!controller || !bundlePath) return null
   const result = await request(controller, { type: 'FLUENTIA_GET_CONTENT_MANIFEST', bundlePath })
-  if (!result?.descriptor || result.descriptor.bundlePath !== bundlePath || navigator.serviceWorker.controller !== controller) return null
+  if (!result?.descriptor || result.descriptor.bundlePath !== bundlePath || getServiceWorker()?.controller !== controller) return null
   const { descriptor } = result
   const send = (type, operationId, onProgress, long) => request(controller, { type, bundlePath, contentId: descriptor.contentId, operationId }, onProgress, long)
   return {

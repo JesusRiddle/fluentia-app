@@ -1,6 +1,6 @@
 # Fase 7 — Auditoría integral y aceptación
 
-Estado: 7.01 definida. Baseline `7a255f1`: [push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424706565) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424710789) aprobados. Aplican el [seguimiento](README.md) y los contratos F1–F6.
+Estado: 7.01–7.02 implementadas; CI de 7.02 pendiente. Registro 7.01 `5249da0` aprobado ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425174364), [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425180791)). Baseline `7a255f1`: [push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424706565) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424710789) aprobados. Aplican el [seguimiento](README.md) y los contratos F1–F6.
 
 ## Objetivo y condiciones de salida
 
@@ -9,7 +9,7 @@ Una sola web/PWA, estudio textual online aunque fallen las capacidades offline, 
 | Etapa | Entregable y criterio de salida |
 |---|---|
 | 7.01 ✅ | Baseline, pendientes y matriz de aceptación acordados en este plan. |
-| 7.02 | Continuidad web: revisar acceso sin instalación/SW, fallo de descriptor, almacenamiento denegado, voces ausentes, fallo de Manos libres y regreso textual. Completar regresiones faltantes sin duplicar las existentes. |
+| 7.02 ✅ | Continuidad web: revisar acceso sin instalación/SW, fallo de descriptor, almacenamiento denegado, voces ausentes, fallo de Manos libres y regreso textual. Completar regresiones faltantes sin duplicar las existentes. |
 | 7.03 | Recuperación: camino completo de checkpoint desde interfaz, plazo original, descarte, sustitución, errores de cuota de la DB de progreso, preservación de datos y aviso no bloqueante. |
 | 7.04 | Continuidad manos libres: reloj, rondas, consumo acotado, pausa/recuperación y pantalla encendida. Evaluar Wake Lock como mejora mínima si está disponible: solo durante reproducción visible y con liberación al pausar, terminar, desmontar u ocultar; sin dependencia ni garantía cuando el sistema lo deniegue. Preparar escenario de 60 minutos simulado y físico. |
 | 7.05 | Preparar candidato y procedimiento de publicación/rollback: revisar cambios frente a main, CI, alcance, compatibilidad de datos y evidencia; sin tocar despliegue ni publicar. |
@@ -37,6 +37,11 @@ Primero en reposo: verificar voces locales de español e idioma objetivo y conte
 
 Registrar fecha, SHA, dispositivo/Android/Chrome, motor de voz, origen y resultado por caso: aprobado/falló/no ejecutado. Conservar evidencia sin datos personales. No publicar ni tocar main hasta obtener autorización; si faltan pruebas físicas, informar que el objetivo original no está certificado.
 
+## Implementación 7.02
+
+- Acceso a Service Worker, gestor de almacenamiento y síntesis de voz protegido ante ausencia o excepción del navegador; sin alterar el protocolo, el motor pedagógico ni el fallback online. Las suscripciones liberan el contenedor original.
+- La regresión existente de conectividad incorpora denegación conjunta de APIs, cambio de preferencias en memoria, búsqueda, Flashcards y Práctica textual, aviso de progreso no guardado y salida de Manos libres sin voz. Las suites anteriores ya cubren descriptor/caché dañados y registro bloqueado. No se añade una suite independiente; validación acumulativa pendiente.
+
 ## Siguiente
 
-7.02. Mantener KISS, resolver solo defectos comprobados y reservar ejecución manual de suites para 7.06; la CI automática permanece activa. No modificar mazos, catálogo, despliegue ni main.
+7.03. Mantener KISS, resolver solo defectos comprobados y reservar ejecución manual de suites para 7.06; la CI automática permanece activa. No modificar mazos, catálogo, despliegue ni main.
