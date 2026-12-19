@@ -1,0 +1,33 @@
+{
+  "id": "/fluentia-app/",
+  "name": "Fluentia",
+  "short_name": "Fluentia",
+  "description": "Aprende vocabulario y expresiones en cinco idiomas.",
+  "lang": "es",
+  "start_url": "/fluentia-app/",
+  "scope": "/fluentia-app/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#6D5CE7",
+  "background_color": "#F7F7FA",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

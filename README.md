@@ -1,19 +1,18 @@
 # Fluentia
 
-Practica vocabulario y expresiones desde el español con tarjetas y ejercicios. El contenido está organizado por nivel, categoría y tema.
+Vocabulario y expresiones desde el español mexicano, organizados por nivel, categoría y tema.
 
-**[Abrir Fluentia](https://jesusriddle.github.io/fluentia-app/)**
+**[Abrir Fluentia](https://jesusriddle.github.io/fluentia-app/)** · [Guía editorial](GUIA_EDITORIAL.md)
 
-## Cómo usarla
+## Estudio
 
-1. Elige un idioma: inglés, francés, italiano, portugués o alemán. El alemán se incorpora por módulo, así que todavía no está disponible en todos los temas.
-2. Usa **Buscar tema** para encontrar un mazo o **Buscar palabras y frases** para encontrar tarjetas en todos los mazos. Prueba con «coladera baño» y abre la tarjeta que te interese.
-3. En **Flashcards**, voltea las tarjetas, escucha la pronunciación y marca las que quieras repasar. En los módulos que ya incluyen ejemplos, puedes leer y escuchar la frase en el reverso y ver su traducción al español.
-4. En **Práctica**, escucha la palabra o expresión y elige su equivalente en español.
+- Elige inglés, francés, italiano, portugués o alemán; busca un tema o una palabra/frase.
+- Flashcards: voltear tarjetas, pronunciación, ejemplos disponibles y marcas para repasar.
+- Práctica: escuchar o leer la palabra/expresión y elegir su equivalente en español.
 
 ## Desarrollo local
 
-Fluentia usa React y Vite. Usa **Node.js 22 (22.13.0 o posterior)** y npm.
+React/Vite, Node.js 22 (22.13.0 o posterior).
 
 ```bash
 git clone https://github.com/JesusRiddle/fluentia-app.git
@@ -22,13 +21,8 @@ npm ci
 npm run dev
 ```
 
-Abre la URL que indique Vite. Antes de abrir un PR, ejecuta `npm run lint` y `npm run build`. Puedes probar la compilación con `npm run preview`.
+Para probar el Service Worker, ejecutar `npm run build` y `npm run preview`; dev no lo registra. Validar lint/build y CI según el [seguimiento técnico](docs/offline/README.md).
 
-## Editar contenido
+## Desarrollo offline
 
-- Los mazos están en [`public/data/`](public/data/). Sigue la [guía editorial](GUIA_EDITORIAL.md) para revisar traducciones, ejemplos e identificadores.
-- Registra los mazos nuevos en [`src/data/modules.js`](src/data/modules.js) con su nivel y categoría. Los conteos y los índices de búsqueda se generan al iniciar o compilar la app.
-
-Los PR hacia `main` se validan con GitHub Actions. Cuando se integra un cambio a `main`, se publica automáticamente en GitHub Pages si pasan las validaciones.
-
-Proyecto de [Víctor Pacheco](https://github.com/JesusRiddle).
+Rama experimental `feature/offline-learning`, [PR #56 en borrador](https://github.com/JesusRiddle/fluentia-app/pull/56). Objetivo: estudiar hasta una hora sin conexión en caminadora, con audífonos y mínima interacción. Una sola web/PWA: instalación, descarga, voz local y modo Manos libres son opcionales, todavía no publicados. F1–F5 aprobadas técnicamente; F6 aprobada técnicamente (6.01–6.07): contrato, persistencia, recuperación activa, repetición espaciada, reconocimiento y continuidad de Manos libres; suites acumulativas F1–F6 verdes. F7 iniciada (auditoría integral y aceptación; 7.01–7.06 aprobadas; auditoría posterior con CI pendiente, 7.07 física diferida; ver candidato en PR #56). Android físico pendiente de ejecución por el usuario. Ver [estado, reglas, evidencia y prompt](docs/offline/README.md) y [plan F7](docs/offline/phase-07-acceptance-plan.md). No publicar ni modificar main sin autorización.
