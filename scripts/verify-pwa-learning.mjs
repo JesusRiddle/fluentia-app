@@ -145,6 +145,25 @@ try {
     await page.setViewportSize({ width, height: 844 })
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Horizontal overflow at ' + width)
   }
+  // A second tab can remove other marks while the first tab's filtered list is open.
+  await page.getByLabel('Buscar tema').fill('saludos')
+  await page.getByRole('button', { name: /^Flashcards:/ }).first().click()
+  await page.locator('.flashcard-container').waitFor()
+  await page.getByRole('checkbox', { name: 'Solo para repasar' }).check()
+  assert.match(await page.locator('.progress-count').textContent(), /1\s*\/\s*2/)
+  const marksTab = await context.newPage()
+  await marksTab.goto(base)
+  await marksTab.evaluate(({ key, id }) => {
+    const storageKey = 'fluentia:review-cards:v1'
+    const marks = JSON.parse(localStorage.getItem(storageKey) || '{}')
+    marks[key] = [id]
+    localStorage.setItem(storageKey, JSON.stringify(marks))
+  }, { key: JSON.stringify([deck.level || 'A1', deck.module || '', 'de']), id: String(deck.cards[0].id) })
+  await marksTab.close()
+  await page.bringToFront()
+  await page.getByRole('button', { name: 'Quitar de para repasar' }).click()
+  assert.equal(await page.getByRole('checkbox', { name: 'Solo para repasar' }).isChecked(), false)
+  await page.locator('.flashcard-container').waitFor()
   assert.deepEqual(errors, [])
   console.log('Learning regression verified: five languages, keyboard flip, simulated TTS, review persistence, practice, theme, timer controls and responsive home')
 } finally { await browser.close() }

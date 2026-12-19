@@ -122,4 +122,9 @@ Corrección CI de 6.04: los handlers de gesto usan el timestamp de sus eventos (
 - Cierre técnico: `60a3638`, [push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50409828653) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50409836947) aprobados. Tres unidades, lint (0 errores, dos avisos de refs usados como contadores de generación), build, integridad, identidad, búsqueda, auditoría de dependencias y 14 suites Chromium. Shell 576 042 bytes de 1 MiB; cuatro vulnerabilidades moderadas de desarrollo, cero en producción. No se modificaron dependencias.
 - Límites: la recuperación de checkpoint se verifica en storage real y reproducción/restauración de ronda en unidades; la ruta completa de recuperación en interfaz, cuota específica de la DB de progreso y sesión física de 60 min siguen como comprobaciones de aceptación integral, no certificadas por esta suite. Persisten riesgo de pérdida de datos del sitio, reloj local, sinonimia y voces offline dependientes del dispositivo. No se introducen correcciones especulativas.
 
-F6 cerrada técnicamente. F7 requiere autorización; no iniciada. La fuente de estado general es el [seguimiento](README.md).
+### Auditoría ampliada
+
+- Revisados los contratos F1–F6 y los flujos de identidad, progreso, selección, Práctica y Manos libres. Corregido un caso de Flashcards: al quitar una marca tras cambios en otra pestaña, reconciliar índice y filtro con las marcas combinadas, sin cambiar su clave histórica ni la evidencia pedagógica. Añadida regresión Chromium; CI de esta corrección pendiente.
+- Mantener como aceptación integral la recuperación desde interfaz, cuota de progreso y sesión física de 60 minutos. No confundir el cierre técnico previo con validación física.
+
+F7 no iniciada. La fuente de estado general es el [seguimiento](README.md).

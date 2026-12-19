@@ -136,12 +136,16 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
         if (reviewOnly && isMarked) {
             cancelAudio();
             setIsFlipped(false);
-            if (cards.length === 1) {
-                setSelection(null);
-                setReviewOnly(false);
-                setCurrentIndex(Math.min(originalIndexRef.current, Math.max(0, allCards.length - 1)));
+            // Reconcile the filtered view with the merged marks, not the old tab snapshot.
+            const marked = new Set(nextMarked);
+            const remaining = cards.filter(card => marked.has(String(card.id)));
+            if (remaining.length) {
+                setCurrentIndex(Math.min(currentIndex, remaining.length - 1));
             } else {
-                setCurrentIndex(Math.min(currentIndex, cards.length - 2));
+                setSelection(null);
+                const remainingInRange = allCards.some(card => marked.has(String(card.id)));
+                setReviewOnly(remainingInRange);
+                setCurrentIndex(remainingInRange ? 0 : Math.min(originalIndexRef.current, Math.max(0, allCards.length - 1)));
             }
         }
     };
