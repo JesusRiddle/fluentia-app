@@ -81,24 +81,32 @@ try {
   assert.equal(results.claimed.record.deadline, 61000)
   assert.deepEqual(results.after, results.snapshot)
   assert.equal(results.savedMark, 'fixture')
-  // Real per-origin Chromium quota override, confined to this fresh test context.
-  const cdp = await context.newCDPSession(page)
-  const origin = new URL(base).origin
-  await cdp.send('Storage.overrideQuotaForOrigin', { origin, quotaSize: 1 })
-  try {
-    const quota = await page.evaluate(async () => {
-      const db = await import('./learningStorage.js')
-      return db.saveProgress({ moduleId: 'fixture', cardId: 'quota', targetLang: 'en',
-        track: 'recall', attemptId: 'quota-' + 'x'.repeat(65536), at: 5000, outcome: 'correct' })
-    })
-    assert.equal(quota.status, 'unavailable', 'Quota override must deny a learning DB write')
-  } finally {
-    await cdp.send('Storage.overrideQuotaForOrigin', { origin })
-  }
+  // Inject a quota exception only on the actual progress write, without relying on
+  // Chromium's quota accounting for tiny IndexedDB transactions.
+  const quota = await page.evaluate(async () => {
+    const db = await import('./learningStorage.js')
+    const originalPut = IDBObjectStore.prototype.put
+    let rejected = 0
+    IDBObjectStore.prototype.put = function (...args) {
+      if (this.name === 'progress' && args[0]?.cardId === 'quota') {
+        rejected++
+        throw new DOMException('Quota exhausted', 'QuotaExceededError')
+      }
+      return originalPut.apply(this, args)
+    }
+    try {
+      const result = await db.saveProgress({ moduleId: 'fixture', cardId: 'quota', targetLang: 'en',
+        track: 'recall', attemptId: 'quota-attempt', at: 5000, outcome: 'correct' })
+      return { status: result.status, rejected }
+    } finally {
+      IDBObjectStore.prototype.put = originalPut
+    }
+  })
+  assert.deepEqual(quota, { status: 'unavailable', rejected: 1 }, 'Quota failure must abort the learning DB write')
   const afterQuota = await page.evaluate(async () => {
     const db = await import('./learningStorage.js')
     return db.readProgress('fixture', 'en')
   })
   assert.deepEqual(afterQuota, results.snapshot, 'Failed quota write must preserve confirmed learning records')
-  console.log('Learning IndexedDB concurrency, scope, corruption, recovery, expiry, denial, quota and resource isolation verified')
+  console.log('Learning IndexedDB concurrency, scope, corruption, recovery, expiry, denial, injected quota failure and resource isolation verified')
 } finally { await browser.close() }
