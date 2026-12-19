@@ -1,6 +1,6 @@
 # Fase 7 — Auditoría integral y aceptación
 
-Estado: 7.01–7.03 aprobadas; 7.04 implementada, CI pendiente. Registro 7.01 `5249da0` aprobado ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425174364), [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425180791)). Baseline `7a255f1`: [push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424706565) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424710789) aprobados. Aplican el [seguimiento](README.md) y los contratos F1–F6.
+Estado: 7.01–7.04 aprobadas; 7.05 preparada, CI documental pendiente. Registro 7.01 `5249da0` aprobado ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425174364), [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425180791)). Baseline `7a255f1`: [push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424706565) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424710789) aprobados. Aplican el [seguimiento](README.md) y los contratos F1–F6.
 
 ## Objetivo y condiciones de salida
 
@@ -12,7 +12,7 @@ Una sola web/PWA, estudio textual online aunque fallen las capacidades offline, 
 | 7.02 ✅ | Continuidad web: revisar acceso sin instalación/SW, fallo de descriptor, almacenamiento denegado, voces ausentes, fallo de Manos libres y regreso textual. Completar regresiones faltantes sin duplicar las existentes. |
 | 7.03 ✅ | Recuperación: camino completo de checkpoint desde interfaz, plazo original, descarte, sustitución, errores de cuota de la DB de progreso, preservación de datos y aviso no bloqueante. |
 | 7.04 ✅ | Continuidad manos libres: reloj, rondas, consumo acotado, pausa/recuperación y pantalla encendida. Evaluar Wake Lock como mejora mínima si está disponible: solo durante reproducción visible y con liberación al pausar, terminar, desmontar u ocultar; sin dependencia ni garantía cuando el sistema lo deniegue. Preparar escenario de 60 minutos simulado y físico. |
-| 7.05 | Preparar candidato y procedimiento de publicación/rollback: revisar cambios frente a main, CI, alcance, compatibilidad de datos y evidencia; sin tocar despliegue ni publicar. |
+| 7.05 ✅ | Preparar candidato y procedimiento de publicación/rollback: revisar cambios frente a main, CI, alcance, compatibilidad de datos y evidencia; sin tocar despliegue ni publicar. |
 | 7.06 | Cierre técnico: ejecutar todas las unidades, lint/build, seguridad, inventario e integridad y regresiones acumulativas F1–F7; corregir defectos, verificar Actions y fijar SHA exacto aprobado. |
 | 7.07 | Aceptación física en Android por el usuario sobre origen aislado: P01–P10, C01–C12, voces, recuperación y sesión de 60 min. Registrar resultados y fallos sin declararlos aprobados por simulación. |
 | 7.08 | Decisión de cierre: resolver bloqueos de aceptación, sincronizar documentación/PR y presentar recomendación de publicación; merge/publicación solo con autorización expresa. |
@@ -51,8 +51,36 @@ Registrar fecha, SHA, dispositivo/Android/Chrome, motor de voz, origen y resulta
 
 - Una solicitud opcional de [Screen Wake Lock](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API) por tramo de reproducción visible. Liberación en pausa, final, error, ocultamiento, pagehide y desmontaje, incluso cuando la solicitud se resuelve tarde. Si no está disponible, se deniega o el sistema lo revoca, el audio sigue según su contrato y se avisa que hay que mantener la pantalla encendida. No se intenta reproducir en segundo plano ni reanudar automáticamente.
 - Se reutiliza la selección calculada mientras no cambien mazo, idioma, rango, historial, marcas o referencia temporal; sin cambios en el motor TTS, plazo, rondas ni checkpoints.
-- Regresión unitaria de 60 minutos con reloj controlado, mazo de una tarjeta, 60 rondas y final en el plazo original. Regresión UI del ciclo de Wake Lock con concesión/denegación simuladas y liberación al pausar, terminar, ocultar y salir. Suites manuales diferidas a 7.06, CI pendiente; el protocolo físico de arriba sigue siendo obligatorio.
+- Regresión unitaria de 60 minutos con reloj controlado, mazo de una tarjeta, 60 rondas y final en el plazo original. Regresión UI del ciclo de Wake Lock con concesión/denegación simuladas y liberación al pausar, terminar, ocultar y salir. CI de `b7d141a` aprobado ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50435383618), [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50435387565)); el protocolo físico de arriba sigue siendo obligatorio.
+
+## Implementación 7.05 — Candidato y rollback
+
+**Preselección (sin publicar):** fuente `b7d141aed62b5150c79c16542fcc5fc1ba161fca`, CI push/PR aprobados en 7.04. Comparación contra main `5a8092730e009feb386ea3bd61c75cc221080144`: 156 commits por delante, ninguno por detrás, 94 archivos (73 nuevos, 20 modificados, 1 generado eliminado). Cambios en shell/PWA, almacenamiento, TTS, aprendizaje, CI y guías; ningún mazo de `public/data/`, catálogo ni workflow de despliegue modificado. El contador generado `src/data/cardCounts.json` se sustituye por generación en build. PR sin conflictos, en borrador. La CI de 7.05 documenta este estado; el candidato definitivo y su build se fijarán en 7.06.
+
+**Referencia de retorno:** main anterior `5a8092730e009feb386ea3bd61c75cc221080144`; punta de `gh-pages` `79b20f9509518d9a7efff1a27a55254bce201b86`, mensaje de deploy de ese main y sin `sw.js`. Es la referencia Git del sitio anterior, no una comprobación de la URL pública en vivo. Revalidar ambas referencias justo antes de publicar.
+
+**Compatibilidad:** tema e idioma mantienen `fluentia_settings_v1` y `fluentia_target_lang`; marcas mantienen `fluentia:review-cards:v1` y clave por nivel/módulo/idioma. La DB `fluentia-app-learning` v1 (progress/sessions) y `fluentia-app-content-v1` v1 (records y cachés exactas) son nuevas e independientes. La web antigua no lee el historial nuevo ni permite offline, pero no necesita migrarlo/borrarlo. Al regresar a una versión compatible se debe verificar su lectura; los checkpoints vencidos no se recuperan. No bajar ninguna versión de IDB ni limpiar datos de sitio, recursos de otros proyectos o preferencias.
+
+### Puertas antes de publicar (7.06–7.08)
+
+1. Fijar SHA aprobado por CI acumulativo y mantener el artefacto `dist` completo con inventario/hash, shell, descriptor, recursos y `sw.js`. Guardar referencia/artefacto de retorno y verificar que main y gh-pages no cambiaron. No recrear un candidato a partir de archivos parciales. Node 22, `npm ci` y lockfile intacto.
+2. Probar exactamente ese SHA en origen local aislado según protocolos F2/F3 (puertos 4173/4174), con datos sintéticos, incluyendo recuperación/reinstalación, hora offline Android y retiro del worker descrito abajo. Verificar también web sin SW. Si se reconstruye el artefacto, comprobar identidad/inventario de salida; si cambia el código o los datos, reevaluar.
+3. Solo con autorización expresa y aceptación registrada: integrar PR a main. El workflow existente `deploy.yml` ejecuta lint/build y publica al push a main; por eso ni merge ni ejecución manual de deploy por ahora. Comprobar que el árbol de integración coincide con el candidato y registrar SHA de fuente, commit de gh-pages, estado del deploy y smoke online/PWA (navegación, mazo, búsqueda, Flashcards/Práctica, descarga y voz). Si falla, detener el avance y decidir reparación o retorno. No afirmar éxito de publicación hasta verificar el resultado.
+
+### Retorno sin pérdida de datos (solo si está autorizado)
+
+- Preferir fix forward cuando la web sigue funcionando; si hay fallo grave en web, corrupción o actualización incompatible, restaurar el último build **completo** válido. Para volver a otra versión PWA compatible, publicar sus bytes incluidos descriptor y worker; activación natural tras cerrar clientes, verificar shell/contenido sin borrar otro paquete.
+- En este primer lanzamiento el sitio anterior no tiene worker. Revertir solo HTML/assets o quitar `sw.js` no retira necesariamente un worker ya activo (ver [ciclo de actualización](https://web.dev/learn/pwa/update)). Preparar en una rama de recuperación autorizada el árbol de la web anterior y un `public/sw.js` temporal que se sirva exactamente en `/fluentia-app/sw.js`, mismo scope, HTTP 200 y JavaScript; no interceptar fetch, no precache, no `skipWaiting`, ni `clients.claim` ni borrados. Ejemplo mínimo para validar en origen aislado:
+
+```js
+self.addEventListener('activate', event => {
+  event.waitUntil(self.registration.unregister());
+});
+```
+
+- Validar que la compilación conserva el sitio anterior y sirve el worker de retiro. Conectar, pedir cerrar **todas** las ventanas/standalone de Fluentia tras permitir la actualización, reabrir online y comprobar que no hay registro/controlador de ese scope; repetir si la actualización está esperando. Consultar [unregister](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/unregister): el retorno de la promesa no basta como evidencia. No retirar otros scopes. Conservar el script disponible para clientes antiguos y offline que regresen después; no prometer un rollback instantáneo sin red.
+- Simular ida/retorno antes de publicar: desde candidato con progreso, marca, idioma y paquete de prueba, volver a web online anterior + worker de retiro; comprobar web textual y que no hay registro del scope al cerrar/reabrir; volver al candidato y comprobar historial, marcas y preferencias intactos. No certificar offline en la web antigua; conservar evidencias. Si el retiro falla, corregir en aislamiento antes de autorizar la publicación. No realizar este procedimiento sobre producción durante 7.05.
 
 ## Siguiente
 
-7.05. Mantener KISS, resolver solo defectos comprobados y reservar ejecución manual de suites para 7.06; la CI automática permanece activa. No modificar mazos, catálogo, despliegue ni main.
+7.06. Mantener KISS, resolver solo defectos comprobados y reservar ejecución manual de suites para 7.06; la CI automática permanece activa. No modificar mazos, catálogo, despliegue ni main.
