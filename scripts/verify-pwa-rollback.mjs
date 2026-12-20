@@ -33,9 +33,9 @@ try {
   browser = await chromium.launch()
   const context = await browser.newContext()
   let page = await context.newPage()
-  const shell = () => page.getByText('Aplicación base disponible sin conexión', { exact:true }).waitFor({ timeout:30000 })
+  const shell = () => page.getByText('App lista para abrir sin internet', { exact:true }).waitFor({ timeout:30000 })
   const content = () => page.getByRole('region', { name:'Contenido sin conexión' })
-  const ready = () => content().getByText('Contenido disponible sin conexión', { exact:true }).waitFor({ timeout:60000 })
+  const ready = () => content().getByText('Contenido descargado', { exact:true }).waitFor({ timeout:60000 })
   const openMode = async mode => {
     await page.getByLabel('Buscar tema').fill('saludos')
     await page.getByRole('button', { name:new RegExp('^' + mode + ':') }).first().click()

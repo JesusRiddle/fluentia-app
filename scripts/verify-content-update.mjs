@@ -54,8 +54,8 @@ try {
   const context = await browser.newContext()
   const get = (tab, text) => tab.getByRole('region', { name: 'Contenido sin conexión' }).getByText(text, { exact: true })
   const state = (tab, text) => get(tab, text).waitFor({ timeout: 60000 })
-  const ready = tab => state(tab, 'Contenido disponible sin conexión')
-  const shell = tab => tab.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor({ timeout: 30000 })
+  const ready = tab => state(tab, 'Contenido descargado')
+  const shell = tab => tab.getByText('App lista para abrir sin internet', { exact: true }).waitFor({ timeout: 30000 })
   const button = (tab, text) => tab.getByRole('region', { name: 'Contenido sin conexión' }).getByRole('button', { name: text, exact: true })
   const open = async () => { const tab = await context.newPage(); await tab.goto(base); await openSettings(tab); await shell(tab); return tab }
   const read = (tab, path, bundlePath) => tab.evaluate(async ({ path, bundlePath }) => {
@@ -94,7 +94,7 @@ try {
   failInstall = true
   await a.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update())
   await openSettings(a)
-  await a.getByText('No se pudo comprobar o preparar la actualización.', { exact: false }).waitFor({ timeout: 30000 })
+  await a.getByText('No se pudo actualizar.', { exact: false }).waitFor({ timeout: 30000 })
   const before = hits
   assert.deepEqual(await read(b, deck.path, old.bundlePath), { status: 200, version: old.contentId, body: original })
   assert.equal(hits, before, 'Old page read newer network deck instead of its published version')
@@ -131,7 +131,7 @@ try {
   await context.setOffline(false)
   failPayload = true
   await button(fresh, 'Actualizar contenido').click()
-  await state(fresh, 'El servidor no entregó el contenido esperado. Reintenta.')
+  await state(fresh, 'No se pudo descargar el contenido correcto. Inténtalo de nuevo.')
   await state(fresh, 'Contenido no descargado')
   assert.deepEqual(await pointer(fresh, old.contentId), previous)
   assert.ok(await has(fresh, previous.cacheName))

@@ -15,7 +15,7 @@ export async function closeSettings(page) {
 
 export async function checkShell(page, timeout = 30000) {
   await openSettings(page)
-  await page.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor({ timeout })
+  await page.getByText('App lista para abrir sin internet', { exact: true }).waitFor({ timeout })
   await closeSettings(page)
 }
 

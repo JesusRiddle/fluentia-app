@@ -72,8 +72,8 @@ try {
     await page.getByRole('button', { name: '← Regresar', exact: true }).click()
     await page.getByRole('button', { name: 'Temas', exact: true }).click()
     await openSettings(page)
-    await page.getByRole('button', { name: 'Reparar aplicación offline' }).click()
-    await page.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor({ timeout: 35000 })
+    await page.getByRole('button', { name: 'Reparar app' }).click()
+    await page.getByText('App lista para abrir sin internet', { exact: true }).waitFor({ timeout: 35000 })
     await closeSettings(page)
     assert.deepEqual(await getDescriptor(page), { path: descriptorPath, descriptor })
   }

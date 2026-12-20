@@ -1259,11 +1259,11 @@ html, body {
 .settings-body .pwa-status, .settings-body .pwa-update, .settings-body .pwa-install {
     margin: 0 0 12px; padding: 0; text-align: left; justify-content: flex-start;
 }
-.settings-body .content-control { margin: 0 0 12px; }
-.settings-body .content-info { flex-basis: 100%; }
+.settings-body .content-control { margin: 0 0 12px; gap: 8px; }
+.settings-body .content-control .content-actions:empty { display: none; }
+.settings-body .content-info { flex-basis: 100%; position: relative; }
 .settings-body .content-actions { width: 100%; }
 .settings-body .content-actions .pill-btn { max-width: 100%; white-space: normal; }
-.settings-note { font-size: .85rem; color: var(--muted); }
 .voice-settings { display: grid; gap: 8px; width: 100%; }
 .voice-settings h3 { margin: 0; font-size: 1rem; color: var(--text); }
 .voice-settings label { display: grid; gap: 4px; }
@@ -1274,3 +1274,43 @@ html, body {
 }
 .voice-settings .pill-btn { min-height: 44px; justify-self: start; }
 .voice-settings p { margin: 0; }
+
+/* Short, contextual feedback inside settings. */
+.settings-dialog { --settings-success: #14673F; }
+[data-theme="dark"] .settings-dialog { --settings-success: #85DDA9; }
+.settings-connectivity, .settings-voice { margin: 0 0 12px; }
+.settings-connectivity { padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.settings-status-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.settings-status-row h3, .settings-body .content-info h2, .voice-settings h3 {
+    display: flex; align-items: center; gap: 8px;
+    margin: 0 0 6px; font-size: 1rem; color: var(--text);
+}
+.settings-status-row h3 { margin: 0; }
+.settings-status-row svg, .settings-body .content-info h2 svg, .voice-settings h3 svg {
+    width: 19px; height: 19px; flex-shrink: 0; color: var(--primary-dark);
+}
+.settings-status-pill {
+    border-radius: 999px; padding: 5px 10px; background: var(--card-bg);
+    border: 1px solid var(--card-border); color: var(--muted); font-size: .8rem; font-weight: 700;
+}
+.settings-status-pill.is-online {
+    color: var(--settings-success);
+    background: color-mix(in srgb, var(--settings-success) 8%, var(--card-bg));
+}
+.settings-detail, .settings-repair p {
+    margin: 6px 0 0; font-size: .82rem; line-height: 1.4; color: var(--muted);
+}
+.settings-success { color: var(--settings-success); font-weight: 650; }
+.settings-success::before { content: "✓"; margin-right: 6px; }
+.settings-repair { margin-top: 8px; }
+.settings-repair .pill-btn { min-height: 44px; }
+.settings-update {
+    margin: 0 0 12px; padding: 12px 14px; background: var(--primary-soft);
+    border: 1px solid var(--card-border); border-radius: var(--radius);
+    font-size: .85rem; line-height: 1.4; color: var(--text); overflow-wrap: anywhere;
+}
+.settings-update p { margin: 0 0 8px; }
+.settings-update-title { font-size: 1rem; font-weight: 750; color: var(--primary-dark); }
+.settings-update .pill-btn { min-height: 44px; }
+.settings-voice { font-size: .85rem; color: var(--muted); }
+.settings-voice .voice-settings select { font-size: .9rem; }

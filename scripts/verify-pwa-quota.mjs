@@ -8,7 +8,7 @@ try {
   const page = await context.newPage()
   await page.goto(base)
   await openSettings(page)
-  await page.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor()
+  await page.getByText('App lista para abrir sin internet', { exact: true }).waitFor()
   // Chromium DevTools allows an actual per-origin quota override.
   const cdp = await context.newCDPSession(page)
   const origin = new URL(base).origin
@@ -17,7 +17,7 @@ try {
     for (const key of await caches.keys()) if (key.startsWith('fluentia-app-')) await caches.delete(key)
     window.dispatchEvent(new Event('focus'))
   })
-  await page.getByText('Almacenamiento offline no verificado', { exact: true }).waitFor()
+  await page.getByText('La app necesita reparación', { exact: true }).waitFor()
   await cdp.send('Storage.overrideQuotaForOrigin', { origin, quotaSize: 1 })
   const failed = await page.evaluate(async () => {
     try {
@@ -26,13 +26,13 @@ try {
     } catch (error) { return error.name === 'QuotaExceededError' }
   })
   assert.ok(failed, 'Quota override must cause real Cache Storage write failure')
-  await page.getByRole('button', { name: 'Reparar aplicación offline' }).click()
-  await page.getByText('No se pudo reparar esta versión.', { exact: false }).waitFor({ timeout: 35000 })
-  await page.getByText('Almacenamiento offline no verificado', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Reparar app' }).click()
+  await page.getByText('No se pudo reparar la app.', { exact: false }).waitFor({ timeout: 35000 })
+  await page.getByText('La app necesita reparación', { exact: true }).waitFor()
   assert.equal(await page.evaluate(async () => (await (await caches.open('other-project-test')).match('/sentinel')).text()), 'keep')
   await cdp.send('Storage.overrideQuotaForOrigin', { origin })
-  await page.getByRole('button', { name: 'Reparar aplicación offline' }).click()
-  await page.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor({ timeout: 35000 })
+  await page.getByRole('button', { name: 'Reparar app' }).click()
+  await page.getByText('App lista para abrir sin internet', { exact: true }).waitFor({ timeout: 35000 })
   await context.setOffline(true)
   await page.reload()
   await page.locator('.brand h1').waitFor()

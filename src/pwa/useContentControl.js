@@ -7,19 +7,19 @@ export const contentBusy = state => ['preparing', 'downloading', 'verifying', 'c
 
 const errors = {
   network: 'Se interrumpió la conexión. Reconecta e inténtalo de nuevo.',
-  timeout: 'La operación tardó demasiado. Comprueba el estado y reintenta.',
-  quota: 'No hay espacio suficiente. Libera almacenamiento e inténtalo de nuevo.',
-  integrity: 'El contenido no coincide con esta versión. Comprueba si hay una actualización.',
-  'invalid-response': 'El servidor no entregó el contenido esperado. Reintenta.',
-  incompatible: 'No se pudo verificar esta versión. Comprueba la aplicación base y vuelve a abrir Fluentia si hay una actualización.',
+  timeout: 'La operación tardó demasiado. Inténtalo de nuevo.',
+  quota: 'No hay espacio suficiente. Libera espacio e inténtalo de nuevo.',
+  integrity: 'El contenido no corresponde a esta versión de Fluentia. Busca una actualización.',
+  'invalid-response': 'No se pudo descargar el contenido correcto. Inténtalo de nuevo.',
+  incompatible: 'No se pudo comprobar esta versión. Revisa si hay una actualización.',
   'other-clients': 'Cierra las otras pestañas o ventanas de Fluentia e inténtalo de nuevo.',
-  storage: 'No se pudo acceder al almacenamiento. Comprueba el estado e inténtalo de nuevo.',
+  storage: 'No se pudo acceder a la descarga. Inténtalo de nuevo.',
 }
 const resultNotice = (result, deleting) => {
   if (result.state === 'error') return errors[result.error] || errors.storage
   if (result.state === 'cancelled') return 'Descarga cancelada.'
   if (result.state === 'busy') return 'Hay otra operación en curso.'
-  if (result.state === 'unsupported') return 'Este navegador no admite la descarga segura de contenido.'
+  if (result.state === 'unsupported') return 'Este navegador no permite descargar contenido'
   if (deleting === 'previous' && result.state === 'ready') return 'Versiones anteriores eliminadas. Se conserva el contenido actual.'
   if (deleting && result.state === 'not-downloaded') return 'Contenido eliminado. Tus repasos y ajustes se conservan.'
   return ''

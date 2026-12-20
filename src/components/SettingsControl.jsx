@@ -32,8 +32,7 @@ export default function SettingsControl({ targetLang, isHome }) {
       </div>
       <div className="settings-body">
         <PwaStatus />
-        <ContentControl hidden={!isHome} />
-        {!isHome && <p className="settings-note">Regresa a temas para gestionar el contenido descargado.</p>}
+        <ContentControl readOnly={!isHome} />
         <VoiceControl targetLang={targetLang} />
         {isHome && <InstallControl />}
       </div>

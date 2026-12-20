@@ -65,17 +65,23 @@ export default function PwaStatus() {
       worker?.removeEventListener('controllerchange', refresh)
     }
   }, [registration])
-  const text = shell === 'ready' ? 'Aplicación base disponible sin conexión'
-    : registration === 'unsupported' ? 'Modo sin conexión no disponible en este entorno'
-    : registration === 'failed' ? 'No se pudo preparar el modo sin conexión'
-    : shell === 'missing' ? 'Almacenamiento offline no verificado'
-    : 'Preparando disponibilidad sin conexión…'
-  return <><div className="pwa-status" role="status" aria-label="Estado de conectividad">
-    <span>{online ? 'Conexión detectada' : 'Sin conexión'}</span>
-    <span>{text}</span>
-    <span>Voces: disponibilidad sin conexión no verificada</span>
-  </div>{shell === 'missing' && online && <section className="pwa-update" aria-label="Reparación offline">
-    <button type="button" className="pill-btn" disabled={repairing} onClick={repairShell}>{repairing ? 'Reparando…' : 'Reparar aplicación offline'}</button>
-    {repairError && <p role="status">No se pudo reparar esta versión. Comprueba la conexión o termina tu sesión y vuelve a abrir Fluentia cuando haya una actualización.</p>}
-  </section>}<UpdateNotice /></>
+  const text = shell === 'ready' ? 'App lista para abrir sin internet'
+    : registration === 'unsupported' ? 'Este navegador no permite usar la app sin internet'
+    : registration === 'failed' ? 'No se pudo preparar el uso sin internet'
+    : shell === 'missing' ? 'La app necesita reparación'
+    : 'Preparando el uso sin internet…'
+  return <>
+    <section className="settings-connectivity" aria-label="Estado de conectividad">
+      <div className="settings-status-row">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/></svg>Conexión</h3>
+        <span className={`settings-status-pill${online ? ' is-online' : ''}`} role="status">{online ? 'En línea' : 'Sin conexión'}</span>
+      </div>
+      <p className={`settings-detail${shell === 'ready' ? ' settings-success' : ''}`} role="status">{text}</p>
+      {shell === 'missing' && online && <div className="settings-repair" aria-label="Reparación offline">
+        <button type="button" className="pill-btn" disabled={repairing} onClick={repairShell}>{repairing ? 'Reparando…' : 'Reparar app'}</button>
+        {repairError && <p role="status">No se pudo reparar la app. Comprueba tu conexión e inténtalo de nuevo.</p>}
+      </div>}
+    </section>
+    <UpdateNotice online={online} />
+  </>
 }

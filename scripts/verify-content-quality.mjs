@@ -15,11 +15,11 @@ try {
   const start = performance.now()
   await page.goto(base)
   await openSettings(page)
-  const shell = page.getByText('Aplicación base disponible sin conexión', { exact: true })
+  const shell = page.getByText('App lista para abrir sin internet', { exact: true })
   await shell.waitFor()
   const startupMs = performance.now() - start
   const control = page.getByRole('region', { name: 'Contenido sin conexión' })
-  const ready = control.getByText('Contenido disponible sin conexión', { exact: true })
+  const ready = control.getByText('Contenido descargado', { exact: true })
   const cdp = await context.newCDPSession(page)
   const usage = () => cdp.send('Storage.getUsageAndQuota', { origin }).then(result => result.usage)
   const baselineUsage = await usage()
