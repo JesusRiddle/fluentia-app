@@ -44,11 +44,13 @@ try {
         top: el.getBoundingClientRect().top,
         contentBottom: el.previousElementSibling?.getBoundingClientRect().bottom,
         viewport: window.innerHeight,
-        buttons: [...el.querySelectorAll('button')].map(button => button.getBoundingClientRect().height)
+        buttons: [...el.querySelectorAll('button')].map(button => button.getBoundingClientRect().height),
+        overflow: document.documentElement.scrollWidth > innerWidth || el.scrollWidth > el.clientWidth
       }))
       assert.equal(layout.position, 'fixed')
       assert.ok(Math.abs(layout.bottom - layout.viewport) <= 1, 'Navigation must stay at the viewport bottom')
-      assert.ok(layout.buttons.every(height => height >= 44), 'Navigation buttons need 44px touch targets')
+      assert.ok(layout.buttons.every(height => height >= (expectedButtons === 2 ? 72 : 44)), 'Navigation touch targets are too small')
+      assert.equal(layout.overflow, false, 'Fixed navigation must not overflow horizontally')
       if (top !== 0) assert.ok(layout.contentBottom <= layout.top, 'The final study controls must scroll above the fixed bar')
     }
   }
@@ -58,7 +60,11 @@ try {
   await page.getByRole('heading', { name: 'Idioma no disponible' }).waitFor()
   await page.getByLabel('Idioma objetivo').selectOption('en')
   await page.locator('.flashcard-container').waitFor()
-  await assertFixedNavigation(2)
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 844 })
+    await assertFixedNavigation(2)
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
   assert.equal(await page.getByRole('group', { name: 'Orden de tarjetas' }).count(), 0)
   assert.equal(await page.getByText(/^Evocación:/).count(), 0)
   const mark = page.getByRole('button', { name: 'Marcar para repasar' })
