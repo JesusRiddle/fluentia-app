@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import NumberRangeFilter from './NumberRangeFilter';
 import { useLearningProgress } from '../utils/useLearningProgress.js';
 import { isId } from '../utils/learningProgress.js';
-import { buildLearningPlan, orderLearningCards } from '../utils/learningSelection.js';
+import { buildLearningPlan } from '../utils/learningSelection.js';
 import { REVIEW_STORAGE_KEY, readReviews, reviewModuleKey, markedCardIds } from '../utils/reviewMarks.js';
 import { filterCardsByNumberRange, isNumbersModule } from '../utils/numberRanges';
 
@@ -17,7 +17,6 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
     const [speechRate, setSpeechRate] = useState(1.0);
     const [range, setRange] = useState('all');
     const [reviewOnly, setReviewOnly] = useState(false);
-    const [selection, setSelection] = useState(null);
     const [reviews, setReviews] = useState(() => readReviews() ?? {});
     const localReviewsOnly = useRef(false);
     const originalIndexRef = useRef(initialIndex);
@@ -43,20 +42,16 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
     const moduleKey = reviewModuleKey(moduleData, targetLang);
     const markedSet = markedCardIds(reviews, moduleData, targetLang);
     const allCards = filterCardsByNumberRange(moduleData, range);
-    const scopedCards = reviewOnly
+    const cards = reviewOnly
         ? allCards.filter(card => markedSet.has(String(card.id)))
         : allCards;
-    const plan = buildLearningPlan(scopedCards, {
+    const { clockSkew } = buildLearningPlan(cards, {
         moduleId: moduleData.moduleId, targetLang, snapshot: learning.snapshot,
         markedIds: markedSet, now: learning.now
     });
-    const { counts } = plan;
-    const cardsById = selection ? new Map(scopedCards.map(card => [card.id, card])) : null;
-    const cards = selection ? selection.ids.map(id => cardsById.get(id)).filter(Boolean) : scopedCards;
     const totalCards = cards.length;
     const currentCard = cards[currentIndex];
     const assessment = learning.attempts.get(currentCard?.id);
-    const currentEntry = plan.entries.find(entry => entry.card.id === currentCard?.id);
     const canAssess = Boolean(isId(moduleData.moduleId) && isId(currentCard?.id) &&
         typeof currentCard.es === 'string' && currentCard.es.trim() &&
         typeof currentCard.translations?.[targetLang] === 'string' && currentCard.translations[targetLang].trim());
@@ -78,24 +73,8 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
     };
 
 
-    const changeLearningOrder = kind => {
-        cancelAudio();
-        setIsFlipped(false);
-        setCurrentIndex(0);
-        if (kind === 'catalog') {
-            setSelection(null);
-            return;
-        }
-        const notice = counts.unavailable
-            ? (counts.unavailable === plan.entries.length ? 'Ordenado sin historial disponible.' : 'Ordenado con historial parcial.')
-            : kind === 'review' && counts.review === 0
-                ? 'No hay repaso pendiente en los datos disponibles; se incluye repaso libre.' : null;
-        setSelection({ kind, ids: orderLearningCards(plan, kind).map(card => card.id), notice });
-    };
-
     const changeRange = newRange => {
         cancelAudio();
-        setSelection(null);
         setIsFlipped(false);
         setCurrentIndex(0);
         originalIndexRef.current = 0;
@@ -105,7 +84,6 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
 
     const toggleReviewOnly = () => {
         cancelAudio();
-        setSelection(null);
         setIsFlipped(false);
         if (reviewOnly) {
             setReviewOnly(false);
@@ -133,19 +111,27 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
         try { localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(next)); }
         catch { localReviewsOnly.current = true; }
 
+        // Animate the visual icon, not the touch target; rapid taps replace the previous animation.
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const icon = event.currentTarget.querySelector('.review-star-icon');
+            icon?.getAnimations?.().forEach(animation => animation.cancel());
+            icon?.animate?.(isMarked
+                ? [{ transform: 'scale(1)' }, { transform: 'scale(.78)' }, { transform: 'scale(1)' }]
+                : [{ transform: 'scale(1)' }, { transform: 'scale(1.28) rotate(-10deg)' }, { transform: 'scale(1)' }],
+                { duration: 240, easing: 'ease-out' });
+        }
+
         if (reviewOnly && isMarked) {
             cancelAudio();
             setIsFlipped(false);
             // Reconcile the filtered view with the merged marks, not the old tab snapshot.
             const marked = new Set(nextMarked);
-            const remaining = cards.filter(card => marked.has(String(card.id)));
+            const remaining = allCards.filter(card => marked.has(String(card.id)));
             if (remaining.length) {
                 setCurrentIndex(Math.min(currentIndex, remaining.length - 1));
             } else {
-                setSelection(null);
-                const remainingInRange = allCards.some(card => marked.has(String(card.id)));
-                setReviewOnly(remainingInRange);
-                setCurrentIndex(remainingInRange ? 0 : Math.min(originalIndexRef.current, Math.max(0, allCards.length - 1)));
+                setReviewOnly(false);
+                setCurrentIndex(Math.min(originalIndexRef.current, Math.max(0, allCards.length - 1)));
             }
         }
     };
@@ -262,34 +248,8 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                 </label>
             </div>
 
-            <section className="learning-selection" aria-label="Evocación y selección de tarjetas">
-                {learning.snapshot.status === 'loading' ? <p className="hint">Consultando historial…</p>
-                    : learning.snapshot.status === 'ok' ? (
-                        <p className="hint">
-                            Evocación: {counts.unassessed} sin evaluar · {counts.due} pendientes · {counts.scheduled} programadas
-                            {counts.unavailable > 0 && ` · ${counts.unavailable} sin historial disponible`}
-                        </p>
-                    ) : <p className="hint">Evocación: historial no disponible</p>}
-                <div className="learning-order" role="group" aria-label="Orden de tarjetas">
-                    {[['catalog', 'Orden del mazo'], ['vocabulary', 'Vocabulario'], ['review', 'Repaso prioritario']].map(([kind, label]) => (
-                        <button key={kind} type="button" className="pill-btn"
-                            aria-pressed={(selection?.kind ?? 'catalog') === kind}
-                            onClick={() => changeLearningOrder(kind)}>{label}</button>
-                    ))}
-                </div>
-                {selection?.notice && <p className="hint" role="status">{selection.notice}</p>}
-                {plan.clockSkew && <p className="hint" role="status">Hay resultados con fecha futura. Comprueba la hora del dispositivo.</p>}
-            </section>
-
+            {clockSkew && <p className="hint" role="status">Hay resultados con fecha futura. Comprueba la hora del dispositivo.</p>}
             {learning.warning && <p className="hint" role="status">{learning.warning}</p>}
-            {currentEntry && learning.snapshot.status !== 'loading' && (
-                <p className="hint learning-card-status">
-                    {currentEntry.status === 'unassessed' ? 'Sin evaluar' :
-                        currentEntry.status === 'due' ? 'Repaso pendiente' :
-                        currentEntry.status === 'scheduled' ? `Próxima revisión: ${new Date(currentEntry.record.dueAt).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })}` :
-                        'Historial no disponible para esta tarjeta'}
-                </p>
-            )}
 
             {!currentCard ? (
                 <div className="review-empty card">
@@ -424,40 +384,12 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                         <button
                             type="button"
                             className={`review-star ${isMarked ? 'is-marked' : ''}`}
-                            style={{
-                                top: '3px',
-                                right: '3px',
-                                width: '56px',
-                                height: '56px',
-                                padding: 0,
-                                border: 'none',
-                                background: 'transparent',
-                                boxShadow: 'none',
-                                touchAction: 'manipulation'
-                            }}
                             onClick={toggleCurrentMark}
                             aria-pressed={isMarked}
                             aria-label={isMarked ? 'Quitar de para repasar' : 'Marcar para repasar'}
                             title={isMarked ? 'Quitar de para repasar' : 'Marcar para repasar'}
                         >
-                            <span
-                                aria-hidden="true"
-                                style={{
-                                    width: '38px',
-                                    height: '38px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    borderRadius: '50%',
-                                    border: '1px solid var(--card-border)',
-                                    background: 'var(--card-bg)',
-                                    color: isMarked ? '#C98914' : 'var(--muted)',
-                                    boxShadow: 'var(--shadow-sm)',
-                                    fontSize: '1.35rem',
-                                    lineHeight: 1,
-                                    pointerEvents: 'none'
-                                }}
-                            >
+                            <span className="review-star-icon" aria-hidden="true">
                                 {isMarked ? '★' : '☆'}
                             </span>
                         </button>

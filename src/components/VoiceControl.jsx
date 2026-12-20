@@ -44,7 +44,7 @@ export default function VoiceControl({ targetLang }) {
                         {local.map((voice, index) => <option key={index} value={String(index)}>{voice.name} ({voice.lang})</option>)}
                     </select>
                 </label>{' '}
-                <button type="button" className="pill-btn" onClick={() => refresh(n => n + 1)}>Actualizar voces</button>
+                <button type="button" className="pill-btn" onClick={() => refresh(n => n + 1)}>Detectar voces</button>
                 <p role="status">{message}</p>
                 {!local.length && <p>Revisa las voces instaladas en los ajustes de síntesis de voz del dispositivo. Puedes continuar estudiando con texto.</p>}
             </div>}

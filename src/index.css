@@ -875,26 +875,36 @@ html, body {
 .review-star {
     position: absolute;
     z-index: 5;
-    border: 1px solid var(--card-border);
-    background: var(--card-bg);
-    color: var(--muted);
+    top: 3px;
+    right: 3px;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border: none;
     border-radius: 50%;
-    line-height: 1;
+    background: transparent;
+    color: var(--muted);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--shadow-sm);
-    width: 38px;
-    height: 38px;
-    top: 12px;
-    right: 12px;
-    font-size: 1.35rem;
+    touch-action: manipulation;
 }
 
-.review-star.is-marked {
-    color: #C98914;
+.review-star.is-marked { color: #C98914; }
+
+.review-star-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--card-border);
     background: var(--card-bg);
+    box-shadow: var(--shadow-sm);
+    font-size: 1.35rem;
+    line-height: 1;
+    pointer-events: none;
 }
 
 .review-star:focus-visible, .review-filter input:focus-visible {
