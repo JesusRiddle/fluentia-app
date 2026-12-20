@@ -1,6 +1,6 @@
 # Guía editorial de Fluentia
 
-Versión 1.2 · 18/12/2026. Referencia para crear, ampliar y auditar módulos JSON de `public/data/`. Reglas: O = obligatoria, C = obligatoria si aplica, R = recomendada. Las reglas específicas prevalecen. No exige revisar retroactivamente todos los mazos; aplicar a cada alta o revisión autorizada.
+Versión 1.3 · 20/12/2026. Referencia para crear, ampliar y auditar módulos JSON de `public/data/`. Reglas: O = obligatoria, C = obligatoria si aplica, R = recomendada. Las reglas específicas prevalecen. No exige revisar retroactivamente todos los mazos; aplicar a cada alta o revisión autorizada.
 
 ## 1. Idiomas
 
@@ -16,11 +16,11 @@ Versión 1.2 · 18/12/2026. Referencia para crear, ampliar y auditar módulos JS
 - **IDI-01 (O).** Respetar la referencia española y variante de cada idioma.
 - **IDI-02 (O).** Equivalencia natural, idiomática y real; preservar significado, intención, intensidad y registro.
 - **IDI-03 (O).** Completar todas las traducciones habilitadas; sin vacíos, marcadores ni traducciones inventadas.
-- **IDI-04 (C).** Alemán: cobertura completa del módulo antes de declararlo disponible. Todos los mazos disponibles de la baseline F3 ya tienen los cinco idiomas.
+- **IDI-04 (C).** Alemán: cobertura completa del módulo antes de declararlo disponible.
 - **IDI-05 (R).** Verificar dudas con fuentes lingüísticas fiables de la variante.
 - **IDI-06 (O).** Un JSON multilingüe por módulo; idioma en `translations` y `notes` si corresponde.
 - **IDI-07 (O).** Definir clave, variante, escritura y convenciones antes de incorporar otro idioma.
-- **IDI-08 (O).** Migrar módulos completos: omitir idioma no habilitado en todas sus tarjetas; nunca traducciones parciales ni primera tarjeta provisional. Nuevas tarjetas completas en todos los idiomas habilitados. App comprueba primera tarjeta; CI rechaza cobertura parcial.
+- **IDI-08 (O).** Habilitar idiomas por módulos completos: omitir idioma no habilitado en todas sus tarjetas; nunca traducciones parciales ni primera tarjeta provisional. Nuevas tarjetas completas en todos los idiomas habilitados. App comprueba primera tarjeta; CI rechaza cobertura parcial.
 - **IDI-09 (O).** Conservar IDs, orden semántico, otros idiomas y metadatos; no eliminar conceptos por dificultad. Ejecutar las tres pasadas editoriales.
 - **IDI-10 (C).** Nuevo idioma requiere actualización coordinada del selector App, locales de `ttsEngine.js`, VoiceControl, `contentManifest.js`, índices/generadores y pruebas de los modos y buscador; no duplicar configuración de voz.
 
@@ -92,7 +92,7 @@ MCER: A1 elemental, A2 cotidiano, B1 autónomo, B2 complejo y matizado, C1 avanz
 - **IMG-02 (O).** `image_url` vacío para nuevas tarjetas, preservar rutas existentes salvo cambio explícito.
 - **IMG-03 (C).** Colores: muestra por `hex` válido sin archivo; vacío para conceptos sin color concreto (claro/oscuro).
 - **EJE-01 (O).** `examples` opcional e independiente; cada idioma objetivo tiene `text` y `es` no vacíos. Sin clave española independiente ni habilitar idioma por ejemplo.
-- **EJE-02 (O), EJE-07 (C).** Al crear/revisar integralmente, una frase por idioma habilitado y tarjeta elegible. No ejemplos para oraciones ya completas; para palabras, números, símbolos, fórmulas o expresiones breves, añadir si ilustran uso pertinente. Omitir sin valor, justificar excepción; módulos no migrados siguen disponibles.
+- **EJE-02 (O), EJE-07 (C).** Al crear/revisar integralmente, una frase por idioma habilitado y tarjeta elegible. No ejemplos para oraciones ya completas; para palabras, números, símbolos, fórmulas o expresiones breves, añadir si ilustran uso pertinente. Omitir sin valor, justificar excepción; la ausencia de ejemplos no impide disponibilidad.
 - **EJE-03 (O), EJE-04 (O).** Frase breve, completa, natural y contextualizada, con término/flexión válida y sentido concreto. Nivel, variante y registro apropiados; sin complejidad ni vocabulario accesorio innecesarios.
 - **EJE-05 (O).** Español mexicano natural y fiel a cada frase; puede variar la frase entre idiomas.
 - **EJE-06 (O).** Ortografía, puntuación, apóstrofos, artículos, género y registro naturales; sin mayúsculas artificiales ni barras de flexión.
@@ -110,12 +110,12 @@ Ejemplo de fragmento (no sustituye traducción ni notas):
 ## 7. Compatibilidad con Práctica, offline y progreso
 
 - **PRA-01 (O), PRA-02 (R).** Revisar coincidencias de español y traducciones/alternativas dentro del módulo por idioma; distinguir duplicados de equivalencias legítimas. Desambiguar naturalmente sin alterar objetivo.
-- **PRA-03 (O).** Documentar ambigüedad legítima, no inventar diferencias ni eliminar tarjetas válidas. F6 excluye distractores con solapamiento textual normalizado y omite preguntas potencialmente ambiguas; no cambiar lógica dentro de edición de mazos.
-- **PRA-04 (C).** Práctica genera de dos a cuatro opciones realmente distintas; si no hay dos, omite la pregunta y ofrece Flashcards. Requisito técnico, no cuota editorial. Ver [contrato F6](docs/offline/phase-06-learning-plan.md#selección-ambigüedad-y-sesiones).
+- **PRA-03 (O).** Documentar ambigüedad legítima, no inventar diferencias ni eliminar tarjetas válidas. Práctica excluye distractores con solapamiento textual normalizado y omite preguntas potencialmente ambiguas; no cambiar lógica dentro de edición de mazos.
+- **PRA-04 (C).** Práctica genera de dos a cuatro opciones realmente distintas; si no hay dos, omite la pregunta y ofrece Flashcards. Requisito técnico, no cuota editorial. Ver [contrato de aprendizaje](docs/offline/phase-06-learning-plan.md#selección-ambigüedad-y-sesiones).
 - **OFF-01 (O).** Mazo multilingüe como fuente única; índices, conteos, imágenes y descriptor generados, no editarlos ni duplicarlos por modo.
 - **OFF-02 (O).** Texto/ejemplos independientes de audio/imágenes; normalización en motor común, no en texto.
 - **OFF-03 (O).** Identidad y marcas permanentes; preferencias/progreso fuera de JSON y paquete descargable, conservar al reparar o actualizar.
-- **OFF-04 (O).** Exposición, audio y posición no acreditan dominio; El [contrato F6](docs/offline/phase-06-learning-plan.md#evidencia-y-alcance-pedagógico) separa evocación productiva, reconocimiento y exposición; no cambiar mazos ni introducir datos personales en repo.
+- **OFF-04 (O).** Exposición, audio y posición no acreditan dominio; el [contrato de aprendizaje](docs/offline/phase-06-learning-plan.md#evidencia-y-alcance-pedagógico) separa evocación productiva, reconocimiento y exposición; no cambiar mazos ni introducir datos personales en repo.
 
 ## 8. Procedimiento editorial
 
@@ -127,4 +127,4 @@ Identificar módulo, tema, nivel e idiomas; revisar contenido relacionado; edita
 
 Resolver hallazgos y repetir comprobaciones afectadas. Entregar JSON completo y cambios; no publicar errores conocidos. CI valida estructura, cobertura, identidad e índices, no calidad lingüística/pedagógica. Documentar excepciones y dudas pendientes; no certificar una revisión no realizada.
 
-Estado técnico y alcance: [seguimiento offline](docs/offline/README.md).
+Estado técnico y alcance: [mantenimiento PWA](docs/offline/README.md).

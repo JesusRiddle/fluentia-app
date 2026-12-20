@@ -1,25 +1,23 @@
-# Fase 4 — Motor TTS y voces locales
-
-9/9 etapas aprobadas técnicamente; [evidencia](README.md#evidencia-técnica-consolidada). Audio físico diferido.
+# Voz local — Motor TTS
 
 ## Contrato
 
 - Motor único `src/utils/ttsEngine.js` con adaptador Web Speech inyectable; locales es-MX, en-US, fr-FR, it-IT, pt-BR, de-DE. `prepareSpeechText.js` transforma separador ` / ` sin editar texto visible. No voces descargadas por Fluentia, servicios remotos ni fallback silencioso.
 - Inventario dinámico (voiceschanged y actualización manual). Solo voces localService === true del idioma compatible, coincidencia exacta preferida; fallback únicamente a otra voz local del mismo idioma. localService no acredita audio offline.
 - Preferencia independiente `fluentia_tts_voices_v1` por idioma (URI/locale/nombre); automática/restablecimiento, voz desaparecida, storage corrupto/denegado recuperables. No cambiar claves previas.
-- Estados idle, starting, speaking, paused, error; propietario y generación por solicitud, reemplazo/cancelación invalidan callbacks tardíos. Cleanup solo propio; no nueva síntesis si falla cancelar. API speak/cancel/pause/resume/consulta y suscripción. Timeout inicio 10 s, reproducción 15–300 s por texto/velocidad, suspendido en pausa voluntaria. `onComplete` (F5) solo fin natural, nunca error/interrupción.
+- Estados idle, starting, speaking, paused, error; propietario y generación por solicitud, reemplazo/cancelación invalidan callbacks tardíos. Cleanup solo propio; no nueva síntesis si falla cancelar. API speak/cancel/pause/resume/consulta y suscripción. Timeout inicio 10 s, reproducción 15–300 s por texto/velocidad, suspendido en pausa voluntaria. `onComplete` solo fin natural, nunca error/interrupción.
 - StudyMode y PracticeMode comparten motor sin alterar marcas/puntuación/temporizador. VoiceControl separa diagnóstico de shell/contenido, errores de API, voz ausente, gesto requerido, timeout y fallo genérico; recuperación por gesto y alternativa textual.
-- La configuración de español se usa en Manos libres F5. No prometer reproducción física con pantalla apagada.
+- La configuración de español se usa en Manos libres. No prometer reproducción física con pantalla apagada.
 
-## Etapas
+## Regresiones
 
-4.01 contrato; 4.02 motor; 4.03 voces; 4.04 preferencias; 4.05 estados/cancelación/timeout; 4.06 integración; 4.07 diagnóstico; 4.08 pruebas; 4.09 cierre. Todas aprobadas en CI. `verify-tts-engine.mjs` valida seis locales, selección, desaparición, storage, propietarios, eventos tardíos y timeout; Chromium usa voz simulada.
+`verify-tts-engine.mjs` valida seis locales, selección, desaparición, storage, propietarios, eventos tardíos y timeout; Chromium usa voz simulada.
 
-## Protocolo Android físico (diferido)
+## Protocolo Android físico
 
-Usar [origen aislado F3](phase-03-android-validation.md), SHA aprobado, Chrome y motor de voz registrados.
+Usar [prueba sin cable](phase-07-acceptance-plan.md#prueba-física-sin-cable) en producción o candidato aislado con SHA aprobado; registrar Chrome y motor de voz.
 1. Descargar contenido y voces desde ajustes del sistema con internet; modo avión, Wi-Fi apagado y USB desconectado.
 2. Para los cinco idiomas objetivo: elegir voz local, oír palabra/ejemplo y repetir Práctica; pausa, reanudación, cancelación y navegación.
-3. Español: detección/selección y audio audible en Manos libres F5.
+3. Español: detección/selección y audio audible en Manos libres.
 4. Retirar voz o elegir idioma sin voz local: diagnóstico y texto sin fallback remoto; restaurar y reintentar.
-5. Registrar resultado por idioma/modo/dispositivo; no inferir audio de localService o CI. Bloqueo/llamadas/Bluetooth en F5.
+5. Registrar resultado por idioma/modo/dispositivo; no inferir audio de localService o CI. Bloqueo/llamadas/Bluetooth en [Manos libres](phase-05-hands-free-plan.md#validación-física).

@@ -2,15 +2,25 @@
 
 Vocabulario y expresiones desde el español mexicano, organizados por nivel, categoría y tema.
 
-**[Abrir Fluentia](https://jesusriddle.github.io/fluentia-app/)** · [Guía editorial](GUIA_EDITORIAL.md)
+**[Abrir Fluentia](https://jesusriddle.github.io/fluentia-app/)** · [Guía editorial](GUIA_EDITORIAL.md) · [Mantenimiento y evolución PWA](docs/offline/README.md)
 
-## Estudio
+## Estudiar
 
-- Elige inglés, francés, italiano, portugués o alemán; busca un tema o una palabra/frase.
-- Flashcards: voltear tarjetas, pronunciación, ejemplos disponibles y marcas para repasar.
-- Práctica: escuchar o leer la palabra/expresión y elegir su equivalente en español.
+Elige inglés, francés, italiano, portugués o alemán; busca por tema, palabra o frase.
 
-## Desarrollo local
+- **Flashcards:** intenta recordar antes de voltear; consulta traducción, notas, ejemplos y pronunciación. Marca para repasar o autoevalúa tu recuerdo.
+- **Práctica:** escucha o lee la expresión y elige su equivalente en español. Orden aleatorio, vocabulario o repaso prioritario; la primera respuesta (o pista) determina la evidencia de reconocimiento.
+- **Manos libres:** escucha español, haz una pausa para recordar y escucha la traducción; ejemplos opcionales, rondas y plazo de 1–60 minutos. No registra aciertos por escuchar.
+
+## Usar sin conexión
+
+La web y la app instalable son la misma PWA. Con internet, abre **Ajustes** desde temas: instala si lo deseas, verifica «App lista para abrir sin internet», descarga el contenido y prepara las voces locales de español e idioma objetivo en el dispositivo. La instalación no descarga mazos ni voces. Antes de salir de la red, comprueba audio y acceso a un mazo no visitado. Si falla la voz, puedes estudiar texto; si falla la capacidad offline, sigue usando la web con conexión.
+
+Si aparece una nueva versión en Ajustes, posponla o elige «Actualizar ahora» desde temas, sin sesión, temporizador, operaciones de contenido ni otras ventanas de Fluentia. Si cambió el paquete, descarga la versión correspondiente antes de volver a estudiar sin red. No borres datos del sitio: allí viven tus preferencias, marcas y progreso.
+
+La PWA está publicada; **la sesión física de 60 minutos sin red ni cable sigue pendiente**. No se garantiza reproducción con pantalla bloqueada ni almacenamiento permanente.
+
+## Desarrollo
 
 React/Vite, Node.js 22 (22.13.0 o posterior).
 
@@ -21,8 +31,4 @@ npm ci
 npm run dev
 ```
 
-Para probar el Service Worker, ejecutar `npm run build` y `npm run preview`; dev no lo registra. Validar lint/build y CI según el [seguimiento técnico](docs/offline/README.md).
-
-## Desarrollo offline
-
-Rama experimental `feature/offline-learning`, [PR #56 en borrador](https://github.com/JesusRiddle/fluentia-app/pull/56). Objetivo: estudiar hasta una hora sin conexión en caminadora, con audífonos y mínima interacción. Una sola web/PWA: instalación, descarga, voz local y modo Manos libres son opcionales, todavía no publicados. F1–F5 aprobadas técnicamente; F6 aprobada técnicamente (6.01–6.07): contrato, persistencia, recuperación activa, repetición espaciada, reconocimiento y continuidad de Manos libres; suites acumulativas F1–F6 verdes. F7 iniciada (auditoría integral y aceptación; 7.01–7.06 aprobadas; auditoría posterior con CI pendiente, 7.07 física diferida; ver candidato en PR #56). Android físico pendiente de ejecución por el usuario. Ver [estado, reglas, evidencia y prompt](docs/offline/README.md) y [plan F7](docs/offline/phase-07-acceptance-plan.md). No publicar ni modificar main sin autorización.
+Para probar la PWA, usa `npm run build` y `npm run preview`; dev no registra el Service Worker. Consulta el [flujo de cambios, validación y publicación](docs/offline/README.md). Los mazos JSON son la fuente educativa; índices y conteos se generan automáticamente.
