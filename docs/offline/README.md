@@ -37,7 +37,7 @@ Instalación, reconexión, descarga, persistencia y audio italiano sin red se re
 
 1. Verificar acceso GitHub, HEAD, comparación con main, PR y Actions pendientes. Acumular lote actual en `feature/ui-polish-next`; no reabrir ramas de migración, alterar main, merge ni publicar sin autorización.
 2. Contrastar contrato/implementación, corregir bloqueos reales y actualizar solo referencias afectadas. Reservar suites manuales y validación acumulativa para el cierre del lote.
-3. CI (`.github/workflows/ci.yml`) valida PR hacia main y permite ejecución manual sobre la rama elegida; su push automático aún apunta a la rama histórica `feature/offline-learning`, por lo que un push a la rama actual no implica CI. Revisar/ajustar el disparador mediante un cambio autorizado de CI, no asumir verde.
+3. CI (`.github/workflows/ci.yml`) valida PR hacia main y permite ejecución manual sobre la rama elegida. No ejecuta por push directo: acumular cambios sin abrir PR hasta el cierre del lote; si hay PR abierto, GitHub valida sus actualizaciones. No asumir verde sin comprobar el SHA.
 4. Al cierre, ejecutar/verificar [validación integral](phase-07-acceptance-plan.md), fijar SHA y evidencia; informar fallos y pendientes. El workflow de deploy se dispara por push a main o manualmente: no activarlo durante el lote. Publicar solo con autorización expresa.
 
 ## Riesgos que se mantienen

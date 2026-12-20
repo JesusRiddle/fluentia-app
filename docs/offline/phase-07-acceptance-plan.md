@@ -10,7 +10,7 @@ La migración está publicada; esto es el protocolo permanente para cambios post
   - Shell y contenido íntegros, dos builds, cancelación, cuota/corrupción, actualización natural y explícita protegida, limpieza selectiva y conservación de datos y cachés ajenas.
   - Primera evidencia por dirección, intervalos y ambigüedad; checkpoint recuperado explícitamente en UI con plazo original, descarte, sustitución, cuota de progreso inducida sin perder datos confirmados.
   - Manos libres: audio simulado, ronda de mazo corto, pausa/error/ocultamiento/pérdida de propietario, reloj controlado de 60 minutos y Wake Lock simulado. Teclado, tema, foco, controles y responsive; no certifica WCAG.
-- Revisar resultados reales por SHA, fallos, vulnerabilidades y limitaciones; no ocultar errores ni forzar dependencias. CI de push o dispatch exitoso conserva `fluentia-candidate-<SHA>` por 60 días: fuente, tar.gz de dist e inventario SHA-256. Extraer y verificar `sha256sum -c candidate-dist.sha256` desde el directorio padre de dist. No usar un artefacto parcial. PR CI no genera ese artefacto.
+- Revisar resultados reales por SHA, fallos, vulnerabilidades y limitaciones; no ocultar errores ni forzar dependencias. CI de dispatch exitoso conserva `fluentia-candidate-<SHA>` por 60 días: fuente, tar.gz de dist e inventario SHA-256. Extraer y verificar `sha256sum -c candidate-dist.sha256` desde el directorio padre de dist. No usar un artefacto parcial. PR CI no genera ese artefacto.
 - Si cambió código/datos después, revalidar; las suites anteriores no aprueban otro SHA. No equiparar Chromium, voz simulada, cuota inducida o reloj controlado con aceptación física.
 
 ## Prueba física sin cable
