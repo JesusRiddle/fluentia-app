@@ -20,14 +20,38 @@ try {
   await page.route('**/data/' + unavailable.file, route => route.fulfill({ json: fixture }))
   await page.goto(base)
   await page.locator('.brand h1').waitFor()
+  const assertFixedNavigation = async expectedButtons => {
+    const nav = page.getByRole('navigation', { name: 'Navegación de tarjetas' })
+    await nav.waitFor()
+    assert.equal(await nav.getByRole('button').count(), expectedButtons)
+    for (const top of [0, 100000]) {
+      await page.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), top)
+      const layout = await nav.evaluate(el => ({
+        position: getComputedStyle(el).position,
+        bottom: el.getBoundingClientRect().bottom,
+        top: el.getBoundingClientRect().top,
+        contentBottom: el.previousElementSibling?.getBoundingClientRect().bottom,
+        viewport: window.innerHeight,
+        buttons: [...el.querySelectorAll('button')].map(button => button.getBoundingClientRect().height)
+      }))
+      assert.equal(layout.position, 'fixed')
+      assert.ok(Math.abs(layout.bottom - layout.viewport) <= 1, 'Navigation must stay at the viewport bottom')
+      assert.ok(layout.buttons.every(height => height >= 44), 'Navigation buttons need 44px touch targets')
+      if (top !== 0) assert.ok(layout.contentBottom <= layout.top, 'The final study controls must scroll above the fixed bar')
+    }
+  }
   await page.getByLabel('Idioma objetivo').selectOption('de')
   await page.getByLabel('Buscar tema').fill(unavailable.title)
   await page.getByRole('button', { name: 'Flashcards: ' + unavailable.title, exact: true }).click()
   await page.getByRole('heading', { name: 'Idioma no disponible' }).waitFor()
   await page.getByLabel('Idioma objetivo').selectOption('en')
   await page.locator('.flashcard-container').waitFor()
+  await assertFixedNavigation(2)
   await page.getByRole('button', { name: '← Regresar', exact: true }).click()
   await page.unroute('**/data/' + unavailable.file)
+  await page.getByRole('button', { name: 'Práctica: ' + unavailable.title, exact: true }).click()
+  await assertFixedNavigation(3)
+  await page.getByRole('button', { name: '← Regresar', exact: true }).click()
   await page.getByRole('button', { name: 'Palabras y frases', exact: true }).click()
   const search = page.getByRole('searchbox', { name: 'Buscar palabras y frases' })
   await search.fill('hola')
@@ -59,5 +83,5 @@ try {
   await page.getByText('¡Tiempo de estudio cumplido!', { exact: true }).waitFor({ state: 'detached' })
   assert.ok(await page.evaluate(() => window.vibrations.at(-1) === 0))
   assert.deepEqual(errors, [])
-  console.log('Final regression verified: simulated missing German translation, exact global-search card, keyboard focus, deadline, alarm state and simulated vibration')
+  console.log('Final regression verified: simulated missing German translation, exact global-search card, keyboard focus, fixed mobile navigation in Flashcards and Practice, deadline, alarm state and simulated vibration')
 } finally { await browser.close() }

@@ -213,7 +213,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
     };
 
     return (
-        <main className="view">
+        <main className="view learning-navigation-view">
             <div className="progress-top study-controls">
                 <div className="study-range-group">
                     {isNumbersModule(moduleData) && <NumberRangeFilter value={range} onChange={changeRange} />}
@@ -500,26 +500,26 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                         </div>
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '16px' }}>
-                        <button
-                            type="button"
-                            className="secondary-btn"
-                            style={{ height: '44px' }}
-                            onClick={() => changeCard(currentIndex - 1)}
-                            disabled={currentIndex === 0}
-                        >
-                            ⏮ Anterior
-                        </button>
-                        <button
-                            type="button"
-                            className="secondary-btn"
-                            style={{ height: '44px' }}
-                            onClick={() => changeCard(currentIndex + 1)}
-                            disabled={currentIndex === totalCards - 1}
-                        >
-                            Siguiente ⏭
-                        </button>
-                    </div>
+                    <nav className="learning-bottom-bar" aria-label="Navegación de tarjetas">
+                        <div className="learning-bottom-actions">
+                            <button
+                                type="button"
+                                className="secondary-btn"
+                                onClick={() => changeCard(currentIndex - 1)}
+                                disabled={currentIndex === 0}
+                            >
+                                ⏮ Anterior
+                            </button>
+                            <button
+                                type="button"
+                                className="secondary-btn"
+                                onClick={() => changeCard(currentIndex + 1)}
+                                disabled={currentIndex === totalCards - 1}
+                            >
+                                Siguiente ⏭
+                            </button>
+                        </div>
+                    </nav>
                 </>
             )}
         </main>

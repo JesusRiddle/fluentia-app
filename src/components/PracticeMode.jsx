@@ -166,7 +166,7 @@ export default function PracticeMode({
     if (!moduleData?.cards) return null;
 
     return (
-        <main className="view practice-view">
+        <main className="view practice-view learning-navigation-view">
 
             {/* Controles superiores */}
             <div className="progress-top study-controls">
@@ -446,9 +446,8 @@ export default function PracticeMode({
                                 ['saved', 'duplicate'].includes(assessment.status) ? 'Guardado' : 'Solo esta sesión'}
                     </p>}
 
-                    {/* Barra inferior fija de práctica */}
-                    <div className="practice-bottom-bar">
-                        <div className="practice-bottom-actions">
+                    <nav className="learning-bottom-bar" aria-label="Navegación de tarjetas">
+                        <div className="learning-bottom-actions">
                             <button
                                 type="button"
                                 className="ghost-btn"
@@ -476,10 +475,7 @@ export default function PracticeMode({
                                 Siguiente ⏭
                             </button>
                         </div>
-                    </div>
-
-
-
+                    </nav>
                 </>
             )}
         </main>
