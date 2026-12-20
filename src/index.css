@@ -840,6 +840,19 @@ html, body {
     cursor: not-allowed;
 }
 
+/* Larger fixed targets for Flashcards, without changing Practice navigation. */
+.flashcards-navigation-view.learning-navigation-view {
+    padding-bottom: calc(138px + env(safe-area-inset-bottom, 0px));
+}
+
+.flashcards-navigation-view .learning-bottom-actions { gap: 12px; }
+.flashcards-navigation-view .learning-bottom-actions button {
+    min-height: 72px;
+    padding: 12px 8px;
+    font-size: 1.1rem;
+    touch-action: manipulation;
+}
+
 /* Flashcards: selección persistente de tarjetas para repasar */
 
 .review-toolbar {

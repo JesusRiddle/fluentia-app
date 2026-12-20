@@ -216,7 +216,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
     };
 
     return (
-        <main className="view learning-navigation-view">
+        <main className="view learning-navigation-view flashcards-navigation-view">
             <div className="progress-top study-controls">
                 <div className="study-range-group">
                     {isNumbersModule(moduleData) && <NumberRangeFilter value={range} onChange={changeRange} />}
