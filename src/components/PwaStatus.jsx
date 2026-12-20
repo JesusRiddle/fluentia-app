@@ -19,7 +19,7 @@ function checkShell(controller, repair = false) {
   })
 }
 
-export default function PwaStatus() {
+export default function PwaStatus({ studyIdle, contentIdle, applying, onPrepareUpdate }) {
   const registration = useSyncExternalStore(subscribeRegistration, getRegistrationState)
   const [online, setOnline] = useState(navigator.onLine)
   const [shell, setShell] = useState('checking')
@@ -77,11 +77,11 @@ export default function PwaStatus() {
         <span className={`settings-status-pill${online ? ' is-online' : ''}`} role="status">{online ? 'En línea' : 'Sin conexión'}</span>
       </div>
       <p className={`settings-detail${shell === 'ready' ? ' settings-success' : ''}`} role="status">{text}</p>
-      {shell === 'missing' && online && <div className="settings-repair" aria-label="Reparación offline">
+      {shell === 'missing' && online && !applying && <div className="settings-repair" aria-label="Reparación offline">
         <button type="button" className="pill-btn" disabled={repairing} onClick={repairShell}>{repairing ? 'Reparando…' : 'Reparar app'}</button>
         {repairError && <p role="status">No se pudo reparar la app. Comprueba tu conexión e inténtalo de nuevo.</p>}
       </div>}
     </section>
-    <UpdateNotice online={online} />
+    <UpdateNotice online={online} studyIdle={studyIdle} contentIdle={contentIdle && !repairing} onPrepareUpdate={onPrepareUpdate} />
   </>
 }

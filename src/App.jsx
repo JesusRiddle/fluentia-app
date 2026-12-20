@@ -30,6 +30,7 @@ function App() {
   const [initialStudyIndex, setInitialStudyIndex] = useState(0);
   const pending = useRef(null);
   const [loadState, setLoadState] = useState(null);
+  const [timerActive, setTimerActive] = useState(false);
 
   const cancelLoad = () => {
     pending.current?.abort();
@@ -133,14 +134,15 @@ function App() {
             /> <span>Auto-Play</span>
           </label>
 
-          <StudyTimer />
+          <StudyTimer onActivityChange={setTimerActive} />
 
           <button onClick={toggleTheme} className="icon-btn" title="Cambiar Tema" aria-label="Cambiar tema claro u oscuro">
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
-          <SettingsControl targetLang={targetLang} isHome={currentView === 'home'} />
+          <SettingsControl targetLang={targetLang} isHome={currentView === 'home'}
+            studyIdle={currentView === 'home' && !timerActive && !loadState?.loading} onPrepareUpdate={cancelLoad} />
         </div>
       </header>
       <VoiceNotice />

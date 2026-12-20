@@ -1314,3 +1314,9 @@ html, body {
 .settings-update .pill-btn { min-height: 44px; }
 .settings-voice { font-size: .85rem; color: var(--muted); }
 .settings-voice .voice-settings select { font-size: .9rem; }
+
+/* Destructive actions are unmistakable in both themes. */
+.pill-btn.content-danger { background: #B42336; border-color: #B42336; color: #fff; font-weight: 700; }
+.pill-btn.content-danger:hover { background: #941C2C; border-color: #941C2C; }
+.settings-update .content-actions { margin-top: 8px; }
+.settings-update .pill-btn:disabled { opacity: .55; cursor: not-allowed; }

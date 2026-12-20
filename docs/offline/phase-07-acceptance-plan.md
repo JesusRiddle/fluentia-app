@@ -22,7 +22,7 @@ Una sola web/PWA, estudio textual online aunque fallen las capacidades offline, 
 | Riesgo | Evidencia |
 |---|---|
 | Web utilizable ante fallo offline | Navegación de temas/búsqueda, Flashcards y Práctica textual sin SW/IDB/voz; error recuperable cuando falten recursos sin red. |
-| Recursos y actualizaciones | Shell y paquete íntegros, descarga explícita, cancelación, cuota/corrupción, actualización natural/limpieza selectiva y preservación de datos. Reutilizar regresiones F2/F3. |
+| Recursos y actualizaciones | Shell y paquete íntegros, descarga explícita, cancelación, cuota/corrupción, actualización natural o explícita protegida/limpieza selectiva y preservación de datos. Reutilizar regresiones F2/F3. |
 | Aprendizaje verificable | Identidad estable, intervalos, una primera evidencia por sesión y dirección, sin evidencia por reproducción; DB independiente; datos confirmados intactos tras fallos. Reutilizar F6. |
 | Restauración desde UI | Inicio, avance, recarga/salida y reapertura, recuperación explícita en dos pasos, mismo plazo y tarjeta/ronda compatible; descarte/fin no ofrecen sesión obsoleta. No reproducir automáticamente al recuperar. |
 | Manos libres | Plazo original, rondas sucesivas incluso con mazo corto, audio local, evocación y ejemplos; sin avance por error, ocultamiento o pérdida de propietario. Sesión continua visible, pantalla encendida cuando el equipo lo permita. |
@@ -90,7 +90,7 @@ self.addEventListener('activate', event => {
 
 ## Auditoría transversal posterior al cierre técnico
 
-- F1–F2: se contrastaron alcance, PWA/manifest, registro, precache, continuidad online, reparación y actualización natural. Sin cambios de arquitectura ni alcance.
+- F1–F2: se contrastaron alcance, PWA/manifest, registro, precache, continuidad online, reparación y actualización natural. La mejora UX posterior añade activación explícita protegida y conserva la activación natural.
 - F3: descriptor anclado, verificación por recurso, locks, staging y punteros, cancelación, cuota, borrado y fallback; no se identificó un defecto que justifique cambiar el protocolo. Se mantienen riesgos residuales documentados (cuota física, última comprobación de clientes y almacenamiento expulsable).
 - F4–F5: voz local, propietario del TTS, límites, cancelación, plazo, Wake Lock opcional y regreso textual. No se promete audio con pantalla bloqueada ni en segundo plano.
 - F6–F7: identidad, evidencia y progreso separados del contenido, intervalos, selección, ambigüedad, checkpoints y rollback. Detectada una carrera: tras preparar una recuperación, otra pestaña podía reclamarla antes de continuar; el audio antiguo seguía aunque la escritura fuera rechazada como superseded. Revalidar la propiedad al continuar y detener al detectar sustitución al iniciar/escribir, sin borrar el checkpoint nuevo ni bloquear estudio por indisponibilidad de IDB. El gesto de inicio sigue síncrono; puede sonar un fragmento hasta detectar la pérdida. Añadidas regresiones UI y del writer real. También se conserva la protección contra retroceso del reloj antes de reclamar.
@@ -99,4 +99,4 @@ self.addEventListener('activate', event => {
 
 ## Siguiente
 
-7.07 en curso. Validar cambios de navegación inferior y diálogo Ajustes sobre el nuevo candidato tras CI; continuar pruebas físicas de audio, manos libres y recuperación. Mantener KISS, resolver solo defectos comprobados y reservar ejecución manual de suites para 7.06; la CI automática permanece activa. No modificar mazos, catálogo, despliegue ni main.
+7.07 en curso. Validar cambios de navegación inferior y diálogo Ajustes sobre el nuevo candidato tras CI; continuar pruebas físicas de audio, manos libres y recuperación. Mantener KISS, resolver solo defectos comprobados y reservar ejecución manual de suites para 7.06; la CI automática permanece activa. No modificar mazos, catálogo ni configuración de despliegue; integrar a main solo tras CI verde y autorización expresa. La aceptación física restante puede ejecutarse sobre el sitio publicado si el usuario acepta diferirla.

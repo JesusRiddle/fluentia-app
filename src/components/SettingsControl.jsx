@@ -3,12 +3,16 @@ import PwaStatus from './PwaStatus'
 import ContentControl from './ContentControl'
 import VoiceControl from './VoiceControl'
 import InstallControl from './InstallControl'
+import { contentBusy, useContentControl } from '../pwa/useContentControl'
 import { getUpdateState, subscribeUpdate } from '../pwa/register'
 
-export default function SettingsControl({ targetLang, isHome }) {
+export default function SettingsControl({ targetLang, isHome, studyIdle, onPrepareUpdate }) {
   const dialog = useRef(null)
   const update = useSyncExternalStore(subscribeUpdate, getUpdateState)
-  const attention = update === 'waiting' || update === 'failed'
+  const control = useContentControl()
+  const applying = update === 'applying'
+  const contentIdle = !contentBusy(control.view.state) && !['checking', 'error', 'unavailable'].includes(control.view.state)
+  const attention = update === 'waiting' || update === 'failed' || applying
   return <>
     <button type="button" className="icon-btn settings-trigger"
       aria-label="Ajustes" aria-haspopup="dialog" aria-controls="app-settings"
@@ -20,21 +24,23 @@ export default function SettingsControl({ targetLang, isHome }) {
       </svg>
       {attention && <span className="settings-indicator" aria-hidden="true" />}
     </button>
-    <dialog id="app-settings" className="settings-dialog" ref={dialog} aria-labelledby="settings-title">
+    <dialog id="app-settings" className="settings-dialog" ref={dialog} aria-labelledby="settings-title" onCancel={event => { if (applying) event.preventDefault() }}>
       <div className="settings-heading">
         <h2 id="settings-title">Ajustes</h2>
         <button type="button" className="icon-btn" aria-label="Cerrar ajustes"
-          onClick={() => dialog.current?.close()} autoFocus>
+          onClick={() => dialog.current?.close()} disabled={applying} autoFocus>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="m6 6 12 12M18 6 6 18" />
           </svg>
         </button>
       </div>
       <div className="settings-body">
-        <PwaStatus />
-        <ContentControl readOnly={!isHome} />
-        <VoiceControl targetLang={targetLang} />
-        {isHome && <InstallControl />}
+        <PwaStatus studyIdle={studyIdle} contentIdle={contentIdle} applying={applying} onPrepareUpdate={onPrepareUpdate} />
+        {!applying && <>
+          <ContentControl readOnly={!isHome} control={control} />
+          <VoiceControl targetLang={targetLang} />
+          {isHome && <InstallControl />}
+        </>}
       </div>
     </dialog>
   </>

@@ -69,13 +69,17 @@ try {
     }
   }
   const remove = control.getByRole('button', { name: 'Eliminar contenido', exact: true })
+  assert.ok(await remove.evaluate(element => element.classList.contains('content-danger')))
   await remove.focus()
   await remove.press('Enter')
   const dialog = page.getByRole('dialog', { name: '¿Eliminar contenido descargado?' })
   await dialog.waitFor()
+  assert.ok(await dialog.getByRole('button', { name: 'Conservar' }).evaluate(element => document.activeElement === element))
+  assert.ok(await dialog.getByRole('button', { name: 'Eliminar descarga' }).evaluate(element => element.classList.contains('content-danger')))
   await page.keyboard.press('Escape')
   await dialog.waitFor({ state: 'hidden' })
   assert.ok(await remove.evaluate(element => document.activeElement === element))
+  await ready.waitFor()
   await closeSettings(page)
   await page.getByRole('button', { name: 'Palabras y frases', exact: true }).click()
   await page.getByRole('searchbox', { name: 'Buscar palabras y frases' }).fill('hola')

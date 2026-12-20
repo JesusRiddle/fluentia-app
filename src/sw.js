@@ -140,6 +140,24 @@ function handleContentOperation(event) {
 self.addEventListener('message', event => {
   const type = event.data?.type
   if (!event.ports[0]) return
+  if (type === 'FLUENTIA_APPLY_UPDATE') {
+    event.waitUntil((async () => {
+      let result = 'failed'
+      try {
+        if (event.source?.id && scopedClient(event.source.url) && await inspectShell()) {
+          const windows = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true }))
+            .filter(window => scopedClient(window.url))
+          if (windows.length !== 1 || windows[0].id !== event.source.id) result = 'other-clients'
+          else {
+            await self.skipWaiting()
+            result = 'accepted'
+          }
+        }
+      } catch { /* leave natural activation available */ }
+      event.ports[0].postMessage(result)
+    })())
+    return
+  }
   if (type === 'FLUENTIA_GET_CONTENT_MANIFEST') {
     event.waitUntil(inspectContentManifest(event.data.bundlePath, event.source?.url).then(result => event.ports[0].postMessage(result)))
     return

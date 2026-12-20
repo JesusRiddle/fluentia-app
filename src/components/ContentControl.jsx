@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useContentSpace } from '../pwa/useContentSpace.js'
-import { contentBusy, useContentControl } from '../pwa/useContentControl.js'
+import { contentBusy } from '../pwa/useContentControl.js'
 
 const decimal = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 })
 const size = bytes => decimal.format(bytes / 1e6) + ' MB'
@@ -22,8 +22,8 @@ const labels = {
   error: 'No se pudo comprobar el contenido',
 }
 
-export default function ContentControl({ readOnly }) {
-  const { view, session } = useContentControl()
+export default function ContentControl({ readOnly, control }) {
+  const { view, session } = control
   const dialog = useRef(null)
   const confirmed = useRef(null)
   const [previous, setPrevious] = useState(false)
@@ -59,8 +59,8 @@ export default function ContentControl({ readOnly }) {
       </button>}
       {owned && ['preparing', 'downloading', 'verifying'].includes(state) && <button type="button" className="pill-btn" onClick={() => action('cancel')}>Cancelar descarga</button>}
       {state === 'ready' && canPersist && persistence !== 'granted' && <button type="button" className="pill-btn" disabled={persistence === 'requesting'} title="Reduce el riesgo de que el dispositivo elimine la descarga" onClick={persist}>Proteger descarga</button>}
-      {canRemove && <button type="button" className="pill-btn" onClick={() => confirm(false)}>{state === 'cleanup-pending' ? 'Reintentar eliminación' : 'Eliminar contenido'}</button>}
-      {state === 'ready' && view.obsoleteVersions && <button type="button" className="pill-btn" onClick={() => confirm(true)}>Eliminar versiones anteriores</button>}
+      {canRemove && <button type="button" className="pill-btn content-danger" onClick={() => confirm(false)}>{state === 'cleanup-pending' ? 'Reintentar eliminación' : 'Eliminar contenido'}</button>}
+      {state === 'ready' && view.obsoleteVersions && <button type="button" className="pill-btn content-danger" onClick={() => confirm(true)}>Eliminar versiones anteriores</button>}
       {['error', 'unavailable', 'unsupported'].includes(state) && <button type="button" className="pill-btn" onClick={() => action('refresh')}>Comprobar contenido</button>}
     </div>}
     <dialog ref={dialog} className="content-dialog" aria-labelledby="content-delete-title" aria-describedby="content-delete-description">
@@ -68,7 +68,7 @@ export default function ContentControl({ readOnly }) {
       <p id="content-delete-description">{previous ? 'Se eliminarán las descargas de versiones anteriores. Cierra las demás ventanas de Fluentia. Tu contenido actual, repasos y ajustes se conservarán.' : 'Se eliminará la descarga de este dispositivo. Tus repasos y ajustes se conservarán. Puedes descargar el contenido de nuevo.'}</p>
       <form method="dialog" className="content-actions">
         <button type="submit" className="pill-btn" autoFocus>Conservar</button>
-        <button type="submit" className="pill-btn content-primary" onClick={() => { if (confirmed.current === session.current) action(previous ? 'cleanPrevious' : 'remove') }}>{previous ? 'Eliminar versiones' : 'Eliminar descarga'}</button>
+        <button type="submit" className="pill-btn content-danger" onClick={() => { if (confirmed.current === session.current) action(previous ? 'cleanPrevious' : 'remove') }}>{previous ? 'Eliminar versiones' : 'Eliminar descarga'}</button>
       </form>
     </dialog>
   </section>
