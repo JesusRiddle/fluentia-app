@@ -1,31 +1,17 @@
-# Fase 3 — Contenido descargable
+# Contenido descargable — Operación y regresiones
 
-9/9 etapas aprobadas en CI. Android físico diferido. Contrato normativo: [descriptor, almacenamiento y lectura](phase-03-content-contract.md). Evidencia y riesgos actuales: [seguimiento](README.md).
+El paquete abarca todos los mazos disponibles y cinco índices, no voces ni imágenes opcionales. Una fuente educativa. El estado listo exige publicación verificada, no conexión reportada, voz o instalación.
 
-## Alcance
+## Operación
 
-Descarga explícita de todos los mazos disponibles y cinco índices, utilización offline después de cerrar/reabrir, sin descargar voces ni imágenes opcionales. Una fuente educativa, sin editar mazos ni catálogo. El estado ready exige publicación verificada; no depende de voz, conexión reportada o instalación.
+Desde temas → Ajustes → Contenido sin conexión: descarga, consulta avance, cancela antes de commit, reintenta/repara cuando corresponda o protege la descarga si el navegador lo permite. La estimación de espacio es orientativa. Eliminar descarga o versiones anteriores requiere confirmación; los datos pedagógicos y el shell no se borran. Consulta durante estudio, gestión desde temas. Ver [contrato técnico](phase-03-content-contract.md) y [actualización PWA](phase-02-pwa-plan.md).
 
-## Etapas
+## Regresiones a conservar
 
-| ID | Entregable aprobado técnicamente |
-|---|---|
-| 3.01 | Inventario real, cobertura, IDs, tamaño e imágenes |
-| 3.02 | Descriptor inmutable anclado al shell |
-| 3.03 | Motor de descarga, staging, integridad, cancelación |
-| 3.04 | Lectura compatible, búsqueda y aprendizaje textual offline |
-| 3.05 | Control de descarga, recuperación y eliminación por gesto |
-| 3.06 | Cuota, persistencia, corrupción, expulsión y diarios |
-| 3.07 | Versionado, clientes y limpieza conservadora |
-| 3.08 | Calidad, rendimiento, seguridad y CI |
-| 3.09 | Validación acumulativa y protocolo físico |
+- Inventario exacto y reproducibilidad de dos builds, fixtures de cambio, cobertura, índices e identidad. Conteos no son cuotas ni evidencia lingüística.
+- Interrupción, cancelación en espera de lectores, descarga parcial, 503/HTML/corrupción/redirección, cuota real CDP y reinicio persistente no publican datos incompletos. Reintento conserva el puntero anterior hasta commit.
+- Flashcards, ejemplos, marcas, Práctica textual, búsqueda en cinco idiomas, tarjeta exacta y retorno con paquete. Sin paquete, error recuperable offline; acceso online incluso con descriptor ausente/dañado sin certificar identidad.
+- Dos builds, sesión/temporizador, dos clientes, nueva ventana durante lock de limpieza, fallo de instalación/descarga y conservación de progreso y cachés ajenas. El riesgo posterior al último censo permanece.
+- Teclado, foco, contraste, tema y ancho; latencia/heap de página y uso CDP son orientativos, no memoria total ni certificación WCAG.
 
-## Aceptación y evidencia
-
-- Inventario es exacto al build, no conteos fijos ni validación de calidad lingüística. Dos builds idénticos y fixtures aislados de cambio de contenido comprueban reproducibilidad.
-- Interrupciones, cancelación, descarga parcial, 503/HTML/corrupción/redirección y reinicio persistente no publican datos incompletos. Reintento, reparación y cuota real CDP preservan puntero anterior.
-- Flashcards, ejemplos, marcas, Práctica textual, búsqueda en cinco idiomas, tarjeta exacta y retorno funcionan con paquete descargado. Sin descarga, error recuperable offline; online mantiene acceso incluso con descriptor ausente/dañado, sin certificar versión ni paquete.
-- Dos builds, sesión/temporizador, dos clientes, fallo de instalación/descarga, activación natural y limpieza selectiva sin borrar progreso. Pruebas focalizadas de lock y nueva ventana aprobadas en auditoría 69cc574; subsisten límites del [seguimiento](README.md).
-- Calidad: teclado, foco, contraste, tema y ancho; métricas de latencia y uso orientativas, no certificación WCAG ni memoria total. CI de build/identidad/búsqueda y cuatro suites F3 sumadas a nueve F2.
-
-**Pendiente físico:** [C01–C12](phase-03-android-validation.md) junto con P01–P10 F2. No certificar audio, bloqueo ni permanencia del almacenamiento.
+[Protocolo físico C01–C12](phase-03-android-validation.md). No certificar cuota, audio ni permanencia del almacenamiento por simulación.

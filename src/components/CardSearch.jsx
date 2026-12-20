@@ -117,7 +117,7 @@ export default function CardSearch({ targetLang, query, page, onQuery, onPage, o
                         type="search"
                         value={query}
                         maxLength={160}
-                        placeholder="Coladera, coladera baño…"
+                        placeholder="Hola, café, hasta mañana…"
                         aria-describedby="home-card-search-hint"
                         onChange={(event) => changeQuery(event.target.value)}
                     />
