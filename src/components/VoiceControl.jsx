@@ -34,7 +34,7 @@ export default function VoiceControl({ targetLang }) {
             {ttsEngine.available && <div className="voice-settings">
                 <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>Voces y pronunciación</h3>
                 <label>Idioma{' '}
-                    <select value={language || targetLang} onChange={event => setLanguage(event.target.value)}>
+                    <select aria-label="Idioma" value={language || targetLang} onChange={event => setLanguage(event.target.value)}>
                         <option value="es">Español (manos libres)</option>
                         <option value="en">Inglés</option>
                         <option value="fr">Francés</option>
@@ -44,7 +44,7 @@ export default function VoiceControl({ targetLang }) {
                     </select>
                 </label>{' '}
                 <label>Voz{' '}
-                    <select value={selected < 0 ? '' : String(selected)} disabled={!ttsEngine.available}
+                    <select aria-label="Voz" value={selected < 0 ? '' : String(selected)} disabled={!ttsEngine.available}
                         onChange={event => {
                             ttsEngine.setPreferredVoice(locale, event.target.value === '' ? null : local[Number(event.target.value)]);
                             refresh(n => n + 1);
