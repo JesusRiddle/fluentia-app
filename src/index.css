@@ -7,7 +7,7 @@
     --card-bg: #FFFFFF;
     --card-border: #E7E7EE;
     --text: #171923;
-    --muted: #737784;
+    --muted: #686C79;
     --primary: #6D5CE7;
     --primary-dark: #5A48D8;
     --primary-soft: #F0EDFF;
@@ -714,6 +714,7 @@ html, body {
     .header-language {
         flex: 0 1 102px;
         width: 102px;
+        min-width: 0;
         max-width: 102px;
         padding: 6px 3px;
         font-size: 0.73rem;
@@ -725,10 +726,6 @@ html, body {
         flex: 0 0 auto;
         margin: 0;
         padding: 7px 3px;
-    }
-
-    .auto-play-toggle span {
-        display: none;
     }
 
     .auto-play-toggle input {
@@ -755,6 +752,14 @@ html, body {
     .view {
         padding: 10px 16px 32px;
     }
+}
+
+/* Mantener accesible Auto-Play sin saturar la barra compacta. */
+@media (max-width: 640px) {
+    .study-timer-btn.is-running, .study-timer-btn.is-ringing { width: auto; gap: 2px; }
+}
+@media (max-width: 350px) {
+    .auto-play-toggle span { display: none; }
 }
 
 /* Móviles especialmente estrechos */
@@ -792,14 +797,14 @@ html, body {
 }
 
 /* ==========================================
-   FLUENTIA — Barra inferior fija: Práctica
+   FLUENTIA — Barra inferior fija: Flashcards y Práctica
    ========================================== */
 
-.practice-view {
-    padding-bottom: 110px;
+.learning-navigation-view {
+    padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
 }
 
-.practice-bottom-bar {
+.learning-bottom-bar {
     position: fixed;
     bottom: 0;
     left: 0;
@@ -812,15 +817,16 @@ html, body {
     padding-bottom: max(12px, env(safe-area-inset-bottom));
 }
 
-.practice-bottom-actions {
+.learning-bottom-actions {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 10px;
     max-width: 786px;
     margin: 0 auto;
 }
 
-.practice-bottom-actions button {
+.learning-bottom-actions button {
     width: 100%;
     min-width: 0;
     min-height: 44px;
@@ -829,7 +835,7 @@ html, body {
     white-space: nowrap;
 }
 
-.practice-bottom-actions button:disabled {
+.learning-bottom-actions button:disabled {
     opacity: 0.4;
     cursor: not-allowed;
 }
@@ -839,9 +845,9 @@ html, body {
 .review-toolbar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 6px 16px;
     margin: 0 0 14px;
     color: var(--muted);
     font-size: 0.83rem;
@@ -851,7 +857,8 @@ html, body {
 .review-filter {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 5px;
+    min-height: 44px;
     cursor: pointer;
 }
 
@@ -869,26 +876,36 @@ html, body {
 .review-star {
     position: absolute;
     z-index: 5;
-    border: 1px solid var(--card-border);
-    background: var(--card-bg);
-    color: var(--muted);
+    top: 3px;
+    right: 3px;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border: none;
     border-radius: 50%;
-    line-height: 1;
+    background: transparent;
+    color: var(--muted);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--shadow-sm);
-    width: 38px;
-    height: 38px;
-    top: 12px;
-    right: 12px;
-    font-size: 1.35rem;
+    touch-action: manipulation;
 }
 
-.review-star.is-marked {
-    color: #C98914;
+.review-star.is-marked { color: #C98914; }
+
+.review-star-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--card-border);
     background: var(--card-bg);
+    box-shadow: var(--shadow-sm);
+    font-size: 1.35rem;
+    line-height: 1;
+    pointer-events: none;
 }
 
 .review-star:focus-visible, .review-filter input:focus-visible {
@@ -907,27 +924,27 @@ html, body {
 }
 
 @media (max-width: 480px) {
-    .practice-view {
-        padding-bottom: 105px;
+    .learning-navigation-view {
+        padding-bottom: calc(105px + env(safe-area-inset-bottom, 0px));
     }
 
-    .practice-bottom-bar {
+    .learning-bottom-bar {
         padding: 10px 12px;
         padding-bottom: max(10px, env(safe-area-inset-bottom));
     }
 
-    .practice-bottom-actions {
+    .learning-bottom-actions {
         gap: 6px;
     }
 
-    .practice-bottom-actions button {
+    .learning-bottom-actions button {
         font-size: 0.75rem;
         padding: 10px 4px;
     }
 
     .review-toolbar {
         font-size: 0.76rem;
-        gap: 6px;
+        gap: 0 12px;
     }
 }
 
@@ -1118,3 +1135,188 @@ html, body {
     line-height: 1.5;
     color: var(--muted);
 }
+
+/* PWA installation: home only, in settings. */
+.pwa-install {
+    max-width: 850px;
+    margin: 10px auto 0;
+    padding: 0 16px;
+    text-align: center;
+}
+
+.pwa-install .pill-btn { min-height: 44px; }
+.pwa-install .pill-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.pwa-install .pill-btn:disabled { opacity: .65; cursor: wait; }
+.pwa-install-help, .pwa-install-message {
+    max-width: 560px;
+    margin: 8px auto;
+    color: var(--muted);
+    font-size: .85rem;
+    line-height: 1.5;
+}
+.pwa-install-help p { margin: 6px 0; }
+
+.pwa-status, .pwa-load { max-width: 850px; margin: 8px auto; padding: 0 16px; text-align: center; color: var(--muted); font-size: .8rem; }
+.pwa-status { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
+.pwa-load p { margin: 8px 0; }
+.pwa-load .pill-btn { min-height: 44px; margin: 4px; }
+
+.pwa-update { max-width: 650px; margin: 8px auto; padding: 0 16px; text-align: center; color: var(--muted); font-size: .85rem; }
+.pwa-update p { margin: 6px 0; }
+.pwa-update .pill-btn { min-height: 44px; }
+
+.flashcard-container:focus-visible, .pwa-update .pill-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+    .flashcard-inner, html, body { transition-duration: 0s; }
+}
+
+.practice-written-question {
+  margin: 4px 0;
+  color: var(--text);
+  font-size: 1.15rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.content-control { max-width: 818px; margin: 12px auto; padding: 14px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--card-bg); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.content-control[hidden] { display: none; }
+.content-info { flex: 1 1 220px; min-width: 0; }
+.content-info h2, .content-dialog h2 { margin: 0 0 6px; font-size: 1rem; color: var(--text); }
+.content-info p, .content-dialog p { margin: 4px 0; font-size: .85rem; overflow-wrap: anywhere; }
+.content-meta, .content-progress { color: var(--muted); font-size: .8rem; }
+.content-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.content-actions .pill-btn { min-height: 44px; }
+.content-actions .pill-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.content-actions .pill-btn:disabled { opacity: .6; cursor: not-allowed; }
+.content-primary { border-color: var(--primary); color: var(--primary); font-weight: 700; }
+.content-progress { display: grid; gap: 4px; margin-top: 8px; }
+.content-progress progress { width: 100%; accent-color: var(--primary); }
+.content-dialog { max-width: min(420px, calc(100vw - 32px)); padding: 20px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg); color: var(--text); }
+.content-dialog::backdrop { background: #0008; }
+.content-dialog .content-actions { justify-content: flex-end; margin-top: 16px; }
+@media (max-width: 850px) { .content-control { margin-inline: 16px; } }
+
+@media (prefers-reduced-motion: reduce) { .content-actions .pill-btn { transition: none; } }
+
+/* Hands-free controls reuse the application palette and touch targets. */
+.hands-free-view { display: grid; gap: 14px; }
+.hands-free-view h2, .hands-free-view p { margin: 0; }
+.hands-free-view fieldset {
+    display: grid; gap: 12px; min-width: 0; padding: 16px;
+    border: 1px solid var(--card-border); border-radius: var(--radius);
+    background: var(--card-bg);
+}
+.hands-free-view label, .hands-free-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.hands-free-view label { justify-content: space-between; }
+.hands-free-view input[type="number"] {
+    width: 5rem; min-height: 44px; padding: 6px;
+    border: 1px solid var(--card-border); border-radius: var(--radius-sm);
+    background: var(--bg); color: var(--text); font: inherit;
+}
+.hands-free-view .pill-btn { min-height: 44px; }
+.hands-free-view :is(input, button):focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+/* Self-assessment is optional and separate from card navigation. */
+.recall-assessment { text-align: center; margin-top: 12px; }
+.recall-assessment .hint { margin: 0 0 6px; }
+.recall-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.recall-actions .pill-btn { min-height: 44px; }
+.recall-actions .pill-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+.learning-selection { text-align: center; margin: 0 0 12px; }
+.learning-selection .hint, .learning-card-status { margin: 0 0 6px; text-align: center; }
+.learning-order { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px 0; }
+.learning-order .pill-btn { min-height: 44px; }
+.learning-order .pill-btn[aria-pressed="true"] { background: var(--primary); color: #fff; border-color: var(--primary); }
+.learning-order .pill-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+.hands-free-recovery { height: auto; min-height: 0; display: grid; gap: 8px; padding: 14px; text-align: left; }
+.hands-free-view select { max-width: 100%; min-height: 44px; }
+
+/* Ajustes: diálogo nativo, independiente de la sesión de estudio. */
+.settings-trigger { position: relative; }
+.settings-indicator {
+    position: absolute; top: 4px; right: 4px;
+    width: 8px; height: 8px; border-radius: 50%; background: var(--primary);
+}
+.settings-dialog {
+    width: min(480px, calc(100% - 24px));
+    max-height: min(85dvh, 720px);
+    padding: 0; border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+    background: var(--bg); color: var(--text); box-shadow: var(--shadow-lg);
+    font-family: var(--font); overflow: hidden;
+}
+.settings-dialog[open] { display: flex; flex-direction: column; }
+.settings-dialog::backdrop { background: #080a1599; }
+.settings-heading {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-shrink: 0; padding: 8px 16px; background: var(--card-bg);
+    border-bottom: 1px solid var(--card-border);
+}
+.settings-heading h2 { margin: 0; font-size: 1.15rem; }
+.settings-heading .icon-btn { width: 44px; height: 44px; }
+.settings-body { overflow-y: auto; min-height: 0; padding: 12px 16px 16px; overscroll-behavior: contain; }
+.settings-body .pwa-status, .settings-body .pwa-update, .settings-body .pwa-install {
+    margin: 0 0 12px; padding: 0; text-align: left; justify-content: flex-start;
+}
+.settings-body .content-control { margin: 0 0 12px; gap: 8px; }
+.settings-body .content-control .content-actions:empty { display: none; }
+.settings-body .content-info { flex-basis: 100%; position: relative; }
+.settings-body .content-actions { width: 100%; }
+.settings-body .content-actions .pill-btn { max-width: 100%; white-space: normal; }
+.voice-settings { display: grid; gap: 8px; width: 100%; }
+.voice-settings h3 { margin: 0; font-size: 1rem; color: var(--text); }
+.voice-settings label { display: grid; gap: 4px; }
+.voice-settings select {
+    min-height: 44px; min-width: 0; width: 100%; padding: 6px 10px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--card-bg); color: var(--text); font: inherit;
+}
+.voice-settings .pill-btn { min-height: 44px; justify-self: start; }
+.voice-settings p { margin: 0; }
+
+/* Short, contextual feedback inside settings. */
+.settings-dialog { --settings-success: #14673F; }
+[data-theme="dark"] .settings-dialog { --settings-success: #85DDA9; }
+.settings-connectivity, .settings-voice { margin: 0 0 12px; }
+.settings-connectivity { padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.settings-status-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.settings-status-row h3, .settings-body .content-info h2, .voice-settings h3 {
+    display: flex; align-items: center; gap: 8px;
+    margin: 0 0 6px; font-size: 1rem; color: var(--text);
+}
+.settings-status-row h3 { margin: 0; }
+.settings-status-row svg, .settings-body .content-info h2 svg, .voice-settings h3 svg {
+    width: 19px; height: 19px; flex-shrink: 0; color: var(--primary-dark);
+}
+.settings-status-pill {
+    border-radius: 999px; padding: 5px 10px; background: var(--card-bg);
+    border: 1px solid var(--card-border); color: var(--muted); font-size: .8rem; font-weight: 700;
+}
+.settings-status-pill.is-online {
+    color: var(--settings-success);
+    background: color-mix(in srgb, var(--settings-success) 8%, var(--card-bg));
+}
+.settings-detail, .settings-repair p {
+    margin: 6px 0 0; font-size: .82rem; line-height: 1.4; color: var(--muted);
+}
+.settings-success { color: var(--settings-success); font-weight: 650; }
+.settings-success::before { content: "✓"; margin-right: 6px; }
+.settings-repair { margin-top: 8px; }
+.settings-repair .pill-btn { min-height: 44px; }
+.settings-update {
+    margin: 0 0 12px; padding: 12px 14px; background: var(--primary-soft);
+    border: 1px solid var(--card-border); border-radius: var(--radius);
+    font-size: .85rem; line-height: 1.4; color: var(--text); overflow-wrap: anywhere;
+}
+.settings-update p { margin: 0 0 8px; }
+.settings-update-title { font-size: 1rem; font-weight: 750; color: var(--primary-dark); }
+.settings-update .pill-btn { min-height: 44px; }
+.settings-voice { font-size: .85rem; color: var(--muted); }
+.settings-voice .voice-settings select { font-size: .9rem; }
+
+/* Destructive actions are unmistakable in both themes. */
+.pill-btn.content-danger { background: #B42336; border-color: #B42336; color: #fff; font-weight: 700; }
+.pill-btn.content-danger:hover { background: #941C2C; border-color: #941C2C; }
+.settings-update .content-actions { margin-top: 8px; }
+.settings-update .pill-btn:disabled { opacity: .55; cursor: not-allowed; }

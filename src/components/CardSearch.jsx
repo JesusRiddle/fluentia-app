@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { getContentController, subscribeContentController, loadContentJson } from "../utils/contentJson";
+import { getServiceWorker } from '../utils/browserSafety.js';
+import { loadErrorMessage } from "../utils/loadError";
 import { MODULES } from "../data/modules";
 import { cardSearchPage, normalizeCardSearch, prepareCardSearch } from "../utils/cardSearch";
 
@@ -7,25 +10,13 @@ const urls = import.meta.glob("../data/card-search/*.json", {
     import: "default",
     query: "?url&no-inline",
 });
-const indexes = new Map();
 const availableModules = MODULES.filter((module) => module.available);
 
-function loadIndex(language) {
-    if (!indexes.has(language)) {
-        const url = urls[`../data/card-search/${language}.json`];
-        const request = (url ? fetch(url) : Promise.reject(new Error("Índice no disponible")))
-            .then((response) => {
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                return response.json();
-            })
-            .then((index) => prepareCardSearch(index, availableModules))
-            .catch((error) => {
-                indexes.delete(language);
-                throw error;
-            });
-        indexes.set(language, request);
-    }
-    return indexes.get(language);
+async function loadIndex(language, signal) {
+    const url = urls[`../data/card-search/${language}.json`];
+    if (!url) throw new Error("Índice no disponible");
+    const { data, version } = await loadContentJson(url, { signal });
+    return { index: prepareCardSearch(data, availableModules), version };
 }
 
 export default function CardSearch({ targetLang, query, page, onQuery, onPage, onSelectModule }) {
@@ -34,22 +25,44 @@ export default function CardSearch({ targetLang, query, page, onQuery, onPage, o
     const [opening, setOpening] = useState(null);
     const pendingCard = useRef(null);
     const [openError, setOpenError] = useState("");
+    const controller = useSyncExternalStore(subscribeContentController, getContentController);
     const readyToSearch = normalizeCardSearch(query).length >= 2;
-    const status = loaded?.language === targetLang && loaded?.attempt === attempt ? loaded : null;
+    const status = loaded?.language === targetLang && loaded?.attempt === attempt && loaded?.controller === controller ? loaded : null;
     const index = status?.index;
 
     useEffect(() => {
         if (!readyToSearch) return;
-        let ignore = false;
-        loadIndex(targetLang).then(
-            (index) => { if (!ignore) setLoaded({ language: targetLang, attempt, index }); },
-            () => { if (!ignore) setLoaded({ language: targetLang, attempt, error: true }); },
+        const abort = new AbortController();
+        loadIndex(targetLang, abort.signal).then(
+            (result) => { if (!abort.signal.aborted) setLoaded({ language: targetLang, attempt, controller, ...result }); },
+            (error) => { if (!abort.signal.aborted) setLoaded({ language: targetLang, attempt, controller, error: loadErrorMessage("la búsqueda", error) }); },
         );
-        return () => { ignore = true; };
-    }, [targetLang, readyToSearch, attempt]);
+        return () => abort.abort();
+    }, [targetLang, readyToSearch, attempt, controller]);
+
+    // An explicit removal invalidates any loaded search index, but never a study session.
+    // A completed download also recovers a search that previously failed offline.
+    useEffect(() => {
+        const changed = event => {
+            const message = event.data;
+            if (event.source !== controller || message?.type !== "FLUENTIA_CONTENT_CHANGED" || message.phase !== "finished") return;
+            const removed = message.operation === "FLUENTIA_CONTENT_DELETE" && ["not-downloaded", "error"].includes(message.resultState);
+            const downloaded = message.operation === "FLUENTIA_CONTENT_START" && message.resultState === "ready";
+            if (removed) {
+                pendingCard.current?.abort();
+                pendingCard.current = null;
+                setOpening(null);
+                setOpenError("");
+            }
+            if (removed || (downloaded && !index)) setAttempt(value => value + 1);
+        };
+        const worker = getServiceWorker();
+        worker?.addEventListener("message", changed);
+        return () => worker?.removeEventListener("message", changed);
+    }, [controller, index]);
 
     // Leaving this search or changing languages discards pending navigation.
-    useEffect(() => () => pendingCard.current?.abort(), [targetLang]);
+    useEffect(() => () => pendingCard.current?.abort(), [targetLang, controller]);
 
     const results = useMemo(
         () => index && cardSearchPage({ index, query, page }),
@@ -80,10 +93,11 @@ export default function CardSearch({ targetLang, query, page, onQuery, onPage, o
         setOpening(result);
         setOpenError("");
         try {
-            await onSelectModule(result.module, "study", result.id, controller.signal);
-        } catch {
+            await onSelectModule(result.module, "study", result.id, controller.signal, status?.version);
+        } catch (error) {
             if (!controller.signal.aborted) {
-                setOpenError("No se pudo abrir la tarjeta. Vuelve a intentarlo.");
+                setOpenError(loadErrorMessage("la tarjeta", error));
+                if (error?.contentError === "incompatible") setAttempt(value => value + 1);
             }
         } finally {
             if (pendingCard.current === controller) {
@@ -123,7 +137,7 @@ export default function CardSearch({ targetLang, query, page, onQuery, onPage, o
             {openError && <p role="alert" className="home-empty">{openError}</p>}
             {readyToSearch && status?.error && (
                 <div className="home-empty">
-                    <p role="alert">No se pudo cargar la búsqueda.</p>
+                    <p role="alert">{status.error}</p>
                     <button className="secondary-btn" type="button" onClick={() => setAttempt(attempt + 1)}>
                         Reintentar
                     </button>

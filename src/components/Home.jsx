@@ -35,12 +35,12 @@ function initialNavigation() {
     }
 }
 
-export default function Home({ onSelectModule, targetLang }) {
+export default function Home({ onSelectModule, targetLang, onNavigationChange }) {
     const [navigation, setNavigation] = useState(initialNavigation);
     const { level, category, query, page, searchKind, cardQuery, cardPage } = navigation;
 
     useEffect(() => {
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(navigation));
+        try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(navigation)); } catch { /* Storage may be unavailable. */ }
     }, [navigation]);
 
     const selectedLevel = LEVELS.find((item) => item.id === level);
@@ -82,6 +82,7 @@ export default function Home({ onSelectModule, targetLang }) {
         : matchingModules;
 
     function selectLevel(nextLevel) {
+        onNavigationChange();
         setNavigation((current) => ({
             ...current,
             level: nextLevel,
@@ -92,6 +93,7 @@ export default function Home({ onSelectModule, targetLang }) {
     }
 
     function selectCategory(nextCategory) {
+        onNavigationChange();
         setNavigation((current) => ({
             ...current,
             category: nextCategory,
@@ -101,6 +103,7 @@ export default function Home({ onSelectModule, targetLang }) {
     }
 
     function backToCategories() {
+        onNavigationChange();
         setNavigation((current) => ({
             ...current,
             category: null,
@@ -125,11 +128,11 @@ export default function Home({ onSelectModule, targetLang }) {
 
             <nav className="home-search-modes" aria-label="Tipo de búsqueda">
                 <button type="button" className="home-level" aria-pressed={searchKind === "topics"}
-                    onClick={() => setNavigation((current) => ({ ...current, searchKind: "topics" }))}>
+                    onClick={() => { onNavigationChange(); setNavigation((current) => ({ ...current, searchKind: "topics" })); }}>
                     Temas
                 </button>
                 <button type="button" className="home-level" aria-pressed={searchKind === "cards"}
-                    onClick={() => setNavigation((current) => ({ ...current, searchKind: "cards" }))}>
+                    onClick={() => { onNavigationChange(); setNavigation((current) => ({ ...current, searchKind: "cards" })); }}>
                     Palabras y frases
                 </button>
             </nav>
@@ -170,26 +173,28 @@ export default function Home({ onSelectModule, targetLang }) {
                             value={query}
                             placeholder="Saludos, restaurante, colores…"
                             aria-describedby="home-search-hint"
-                            onChange={(event) =>
+                            onChange={(event) => {
+                                onNavigationChange();
                                 setNavigation((current) => ({
                                     ...current,
                                     query: event.target.value,
                                     page: 1,
-                                }))
-                            }
+                                }));
+                            }}
                         />
 
                         {query && (
                             <button
                                 type="button"
                                 className="secondary-btn"
-                                onClick={() =>
-                                    setNavigation((current) => ({
+                                onClick={() => {
+                                onNavigationChange();
+                                setNavigation((current) => ({
                                         ...current,
                                         query: "",
                                         page: 1,
-                                    }))
-                                }
+                                    }));
+                            }}
                             >
                                 Limpiar
                             </button>
@@ -325,6 +330,12 @@ export default function Home({ onSelectModule, targetLang }) {
                                             <span className="home-action-icon" aria-hidden="true">🎮</span>
                                             <span>Práctica</span>
                                         </button>
+                                        <button type="button" className="secondary-btn" disabled={!item.available}
+                                            aria-label={`Manos libres: ${item.title}`}
+                                            onClick={() => onSelectModule(item, "hands-free")}>
+                                            <span className="home-action-icon" aria-hidden="true">🎧</span>
+                                            <span>Manos libres</span>
+                                        </button>
                                     </div>
                                 </article>
                             );
@@ -342,12 +353,13 @@ export default function Home({ onSelectModule, targetLang }) {
                             type="button"
                             className="secondary-btn"
                             disabled={currentPage === 1}
-                            onClick={() =>
+                            onClick={() => {
+                                onNavigationChange();
                                 setNavigation((current) => ({
                                     ...current,
                                     page: currentPage - 1,
-                                }))
-                            }
+                                }));
+                            }}
                         >
                             Anterior
                         </button>
@@ -360,12 +372,13 @@ export default function Home({ onSelectModule, targetLang }) {
                             type="button"
                             className="secondary-btn"
                             disabled={currentPage === pageCount}
-                            onClick={() =>
+                            onClick={() => {
+                                onNavigationChange();
                                 setNavigation((current) => ({
                                     ...current,
                                     page: currentPage + 1,
-                                }))
-                            }
+                                }));
+                            }}
                         >
                             Siguiente
                         </button>

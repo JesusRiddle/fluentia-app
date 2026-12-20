@@ -14,10 +14,11 @@ function vibrate(pattern) {
     if (typeof navigator.vibrate === 'function') navigator.vibrate(pattern);
 }
 
-export default function StudyTimer() {
+export default function StudyTimer({ onActivityChange }) {
     const [isRunning, setIsRunning] = useState(false);
     const [seconds, setSeconds] = useState(0);
     const [isRinging, setIsRinging] = useState(false);
+    useEffect(() => { onActivityChange?.(isRunning || isRinging); }, [isRunning, isRinging, onActivityChange]);
     const [showStopConfirm, setShowStopConfirm] = useState(false);
     const deadlineRef = useRef(0);
     const holdRef = useRef(null);

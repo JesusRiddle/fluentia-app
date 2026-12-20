@@ -1,33 +1,38 @@
-import { prepareSpeechText } from '../utils/prepareSpeechText';
-import { useEffect, useRef, useState } from 'react';
+import optionalMissingImages from '../data/optionalMissingImages.json';
+import { ttsEngine, TTS_LOCALES as ttsVoices } from '../utils/ttsEngine';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import NumberRangeFilter from './NumberRangeFilter';
+import { useLearningProgress } from '../utils/useLearningProgress.js';
+import { isId } from '../utils/learningProgress.js';
+import { buildLearningPlan } from '../utils/learningSelection.js';
+import { REVIEW_STORAGE_KEY, readReviews, reviewModuleKey, markedCardIds } from '../utils/reviewMarks.js';
 import { filterCardsByNumberRange, isNumbersModule } from '../utils/numberRanges';
 
-const STORAGE_KEY = 'fluentia:review-cards:v1';
+const missingImages = new Set(optionalMissingImages);
 
-function loadReviews() {
-    try {
-        const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
-    } catch {
-        return {};
-    }
-}
+const filterReviewCards = (cards, reviewOnly, marked, forgotten) =>
+    reviewOnly || forgotten ? cards.filter(card =>
+        (reviewOnly && marked.has(String(card.id))) || forgotten?.has(String(card.id))) : cards;
 
 export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, initialIndex = 0 }) {
+    const learning = useLearningProgress(moduleData?.moduleId, targetLang, 'recall');
     const [currentIndex, setCurrentIndex] = useState(initialIndex);
     const [isFlipped, setIsFlipped] = useState(false);
     const [speechRate, setSpeechRate] = useState(1.0);
     const [range, setRange] = useState('all');
     const [reviewOnly, setReviewOnly] = useState(false);
-    const [reviews, setReviews] = useState(loadReviews);
+    // Freeze the failed-card IDs while the filter is active; refresh on re-entry.
+    const [forgottenIds, setForgottenIds] = useState(null);
+    const [reviews, setReviews] = useState(() => readReviews() ?? {});
+    const localReviewsOnly = useRef(false);
     const originalIndexRef = useRef(initialIndex);
     const audioTimeoutRef = useRef(null);
-    const [isSpeaking, setIsSpeaking] = useState(false);
-    const [isPaused, setIsPaused] = useState(false);
-    const speechIdRef = useRef(0);
-    const audioSourceRef = useRef(null);
-    const [audioSource, setAudioSource] = useState(null);
+    const [owner] = useState(() => Symbol('study'));
+    const speech = useSyncExternalStore(ttsEngine.subscribe, ttsEngine.getState);
+    const isSpeaking = speech.owner === owner && ['starting', 'speaking', 'paused'].includes(speech.status);
+    const isPaused = speech.owner === owner && speech.status === 'paused';
+    const [source, setAudioSource] = useState(null);
+    const audioSource = isSpeaking ? source : null;
     // Gestos táctiles: el deslizamiento navega; un toque sigue volteando.
     const touchStartRef = useRef(null);
     const ignoreFlipUntilRef = useRef(0);
@@ -35,32 +40,30 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
 
     useEffect(() => () => {
         window.clearTimeout(audioTimeoutRef.current);
-        window.speechSynthesis.cancel();
-    }, []);
-
-    useEffect(() => {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews));
-        } catch {
-            // Private browsing or a full storage quota should not break study mode.
-        }
-    }, [reviews]);
+        ttsEngine.cancel(owner);
+    }, [owner]);
 
     if (!moduleData || !moduleData.cards) return null;
 
-    const moduleKey = JSON.stringify([
-        moduleData.level || 'A1',
-        moduleData.module || '',
-        targetLang
-    ]);
-    const markedIds = reviews[moduleKey] || [];
-    const markedSet = new Set(markedIds.map(String));
+    const moduleKey = reviewModuleKey(moduleData, targetLang);
+    const markedSet = markedCardIds(reviews, moduleData, targetLang);
     const allCards = filterCardsByNumberRange(moduleData, range);
-    const cards = reviewOnly
-        ? allCards.filter(card => markedSet.has(String(card.id)))
-        : allCards;
+    const plan = buildLearningPlan(allCards, {
+        moduleId: moduleData.moduleId, targetLang, snapshot: learning.snapshot,
+        markedIds: markedSet, now: learning.now
+    });
+    const { clockSkew } = plan;
+    const latestForgotten = new Set(plan.entries.filter(entry =>
+        entry.status !== 'unavailable' && entry.record?.lastOutcome === 'wrong'
+    ).map(entry => String(entry.card.id)));
+    const filterActive = reviewOnly || forgottenIds !== null;
+    const cards = filterReviewCards(allCards, reviewOnly, markedSet, forgottenIds);
     const totalCards = cards.length;
     const currentCard = cards[currentIndex];
+    const assessment = learning.attempts.get(currentCard?.id);
+    const canAssess = Boolean(isId(moduleData.moduleId) && isId(currentCard?.id) &&
+        typeof currentCard.es === 'string' && currentCard.es.trim() &&
+        typeof currentCard.translations?.[targetLang] === 'string' && currentCard.translations[targetLang].trim());
     const example = currentCard?.examples?.[targetLang];
     const hasExample = Boolean(currentCard?.translations?.[targetLang]?.trim() &&
         typeof example?.text === 'string' && example.text.trim() &&
@@ -73,13 +76,9 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
 
 
     const cancelAudio = () => {
-        speechIdRef.current += 1;
-        audioSourceRef.current = null;
-        setAudioSource(null);
         window.clearTimeout(audioTimeoutRef.current);
-        window.speechSynthesis.cancel();
-        setIsSpeaking(false);
-        setIsPaused(false);
+        ttsEngine.cancel(owner);
+        setAudioSource(null);
     };
 
 
@@ -89,116 +88,91 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
         setCurrentIndex(0);
         originalIndexRef.current = 0;
         setReviewOnly(false);
+        setForgottenIds(null);
         setRange(newRange);
     };
 
-    const toggleReviewOnly = () => {
+    const changeReviewFilters = (nextReviewOnly, nextForgotten) => {
         cancelAudio();
         setIsFlipped(false);
-        if (reviewOnly) {
-            setReviewOnly(false);
-            setCurrentIndex(Math.min(originalIndexRef.current, Math.max(0, allCards.length - 1)));
-        } else {
-            originalIndexRef.current = currentIndex;
-            const markedIndex = allCards
-                .filter(card => markedSet.has(String(card.id)))
-                .findIndex(card => card.id === currentCard?.id);
-            setCurrentIndex(Math.max(0, markedIndex));
-            setReviewOnly(true);
+        const nextActive = nextReviewOnly || nextForgotten !== null;
+        if (!filterActive && nextActive) {
+            originalIndexRef.current = Math.max(0, allCards.findIndex(card => card.id === currentCard?.id));
         }
+        setReviewOnly(nextReviewOnly);
+        setForgottenIds(nextForgotten);
+        if (!nextActive) {
+            setCurrentIndex(Math.min(originalIndexRef.current, Math.max(0, allCards.length - 1)));
+            return;
+        }
+        const nextCards = filterReviewCards(allCards, nextReviewOnly, markedSet, nextForgotten);
+        setCurrentIndex(Math.max(0, nextCards.findIndex(card => card.id === currentCard?.id)));
     };
 
     const toggleCurrentMark = event => {
         event.stopPropagation();
         if (!currentCard) return;
         const id = String(currentCard.id);
-        const nextMarked = isMarked
-            ? markedIds.filter(existingId => String(existingId) !== id)
-            : [...markedIds, id];
-        setReviews(previous => ({ ...previous, [moduleKey]: nextMarked }));
+        // Merge the latest persisted marks only on explicit changes; mounting never writes.
+        const previous = (localReviewsOnly.current ? null : readReviews()) ?? reviews;
+        const latest = Array.isArray(previous[moduleKey]) ? previous[moduleKey].map(String) : [];
+        const nextMarked = isMarked ? latest.filter(existingId => existingId !== id) : [...new Set([...latest, id])];
+        const next = { ...previous, [moduleKey]: nextMarked };
+        setReviews(next);
+        try { localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(next)); }
+        catch { localReviewsOnly.current = true; }
 
-        if (reviewOnly && isMarked) {
+        // Animate the visual icon, not the touch target; rapid taps replace the previous animation.
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const icon = event.currentTarget.querySelector('.review-star-icon');
+            icon?.getAnimations?.().forEach(animation => animation.cancel());
+            icon?.animate?.(isMarked
+                ? [{ transform: 'scale(1)' }, { transform: 'scale(.78)' }, { transform: 'scale(1)' }]
+                : [{ transform: 'scale(1)' }, { transform: 'scale(1.28) rotate(-10deg)' }, { transform: 'scale(1)' }],
+                { duration: 240, easing: 'ease-out' });
+        }
+
+        if (reviewOnly) {
+            // Account for changes made by other tabs and for the union of both filters.
+            const remaining = filterReviewCards(allCards, true, new Set(nextMarked), forgottenIds);
+            const sameCard = remaining.findIndex(card => card.id === currentCard.id);
+            if (sameCard >= 0) {
+                setCurrentIndex(sameCard);
+                return;
+            }
             cancelAudio();
             setIsFlipped(false);
-            if (cards.length === 1) {
+            if (remaining.length) {
+                setCurrentIndex(Math.min(currentIndex, remaining.length - 1));
+            } else if (forgottenIds !== null) {
+                setCurrentIndex(0);
+            } else {
                 setReviewOnly(false);
                 setCurrentIndex(Math.min(originalIndexRef.current, Math.max(0, allCards.length - 1)));
-            } else {
-                setCurrentIndex(Math.min(currentIndex, cards.length - 2));
             }
         }
-    };
-
-    const ttsVoices = {
-        en: 'en-US', fr: 'fr-FR', it: 'it-IT', pt: 'pt-BR', de: 'de-DE'
     };
 
     const playAudio = (source = 'word') => {
-        if (!currentCard) return;
-
         const text = source === 'example'
             ? (hasExample ? example.text : null)
-            : currentCard.translations?.[targetLang];
+            : currentCard?.translations?.[targetLang];
         if (!text) return;
-
         cancelAudio();
-        const speechId = speechIdRef.current;
-        audioSourceRef.current = source;
         setAudioSource(source);
-
-        const utterance = new SpeechSynthesisUtterance(prepareSpeechText(text));
-        utterance.lang = ttsVoices[targetLang] || 'en-US';
-        utterance.rate = speechRate;
-
-        utterance.onstart = () => {
-            if (speechId === speechIdRef.current) {
-                setIsSpeaking(true);
-                setIsPaused(false);
-            }
-        };
-
-        utterance.onpause = () => {
-            if (speechId === speechIdRef.current) {
-                setIsPaused(true);
-            }
-        };
-
-        utterance.onresume = () => {
-            if (speechId === speechIdRef.current) {
-                setIsPaused(false);
-            }
-        };
-
-        const finish = () => {
-            if (speechId === speechIdRef.current) {
-                audioSourceRef.current = null;
-                setAudioSource(null);
-                setIsSpeaking(false);
-                setIsPaused(false);
-            }
-        };
-
-        utterance.onend = finish;
-        utterance.onerror = finish;
-
-        window.speechSynthesis.speak(utterance);
+        ttsEngine.speak({ owner, text, locale: ttsVoices[targetLang], rate: speechRate });
     };
 
     const toggleAudio = (source = 'word') => {
-        if (audioSourceRef.current !== source || !isSpeaking) {
-            playAudio(source);
-        } else if (isPaused) {
-            window.speechSynthesis.resume();
-            setIsPaused(false);
-        } else {
-            window.speechSynthesis.pause();
-            setIsPaused(true);
-        }
+        if (audioSource !== source || !isSpeaking) playAudio(source);
+        else if (isPaused) ttsEngine.resume(owner);
+        else if (speech.status === 'starting') cancelAudio();
+        else ttsEngine.pause(owner);
     };
 
-    const handleFlip = () => {
+    const handleFlip = event => {
         // El navegador puede emitir un click después de terminar un swipe táctil.
-        if (Date.now() < ignoreFlipUntilRef.current) return;
+        if (event.timeStamp < ignoreFlipUntilRef.current) return;
         const next = !isFlipped;
         cancelAudio();
         setIsFlipped(next);
@@ -237,12 +211,12 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
         if (Math.abs(deltaX) < 60 || Math.abs(deltaX) < Math.abs(deltaY) * 1.3) return;
 
         // Bloquea el click sintético que voltearía la nueva tarjeta.
-        ignoreFlipUntilRef.current = Date.now() + 450;
+        ignoreFlipUntilRef.current = event.timeStamp + 450;
         changeCard(currentIndex + (deltaX < 0 ? 1 : -1));
     };
 
     return (
-        <main className="view">
+        <main className="view learning-navigation-view">
             <div className="progress-top study-controls">
                 <div className="study-range-group">
                     {isNumbersModule(moduleData) && <NumberRangeFilter value={range} onChange={changeRange} />}
@@ -264,7 +238,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                     aria-label="Navegar entre tarjetas"
                 />
             </div>
-            <p className="progress-percent">{progressPct}% completado</p>
+            <p className="progress-percent">Avance: {progressPct}%</p>
 
             <div className="hero" style={{ padding: '0 0 15px 0' }}>
                 <div className="hero-text">
@@ -273,31 +247,47 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                         <span>{(moduleData.displayTitle ?? moduleData.module)?.toUpperCase()}</span>
                     </h2>
                     <p className="hero-sub">
-                        {reviewOnly ? 'Para repasar · ' : 'Tarjeta '}
+                        {filterActive ? 'Para repasar · ' : 'Tarjeta '}
                         {totalCards ? currentIndex + 1 : 0} / {totalCards}
                     </p>
                 </div>
             </div>
 
-            <div className="review-toolbar">
-                <span className="review-counter">★ {markedInRange} para repasar</span>
+            <div className="review-toolbar" role="group" aria-label="Filtros de repaso">
                 <label className="review-filter">
                     <input
                         type="checkbox"
                         checked={reviewOnly}
-                        onChange={toggleReviewOnly}
+                        aria-label="Solo para repasar"
+                        aria-description={`${markedInRange} ${markedInRange === 1 ? 'tarjeta' : 'tarjetas'}`}
+                        onChange={event => changeReviewFilters(event.target.checked, forgottenIds)}
                     />
-                    <span>Solo para repasar</span>
+                    <span>Solo para repasar <span aria-hidden="true">({markedInRange})</span></span>
+                </label>
+                <label className="review-filter">
+                    <input
+                        type="checkbox"
+                        checked={forgottenIds !== null}
+                        disabled={forgottenIds === null && learning.snapshot.status !== 'ok'}
+                        aria-label="No recordadas"
+                        aria-description={learning.snapshot.status === 'ok' ? `${(forgottenIds ?? latestForgotten).size} ${(forgottenIds ?? latestForgotten).size === 1 ? 'tarjeta' : 'tarjetas'}` : 'Historial no disponible'}
+                        onChange={event => changeReviewFilters(reviewOnly, event.target.checked ? latestForgotten : null)}
+                    />
+                    <span>No recordadas {(forgottenIds !== null || learning.snapshot.status === 'ok') &&
+                        <span aria-hidden="true">({(forgottenIds ?? latestForgotten).size})</span>}</span>
                 </label>
             </div>
 
+            {clockSkew && <p className="hint" role="status">Hay resultados con fecha futura. Comprueba la hora del dispositivo.</p>}
+            {learning.warning && <p className="hint" role="status">{learning.warning}</p>}
+
             {!currentCard ? (
                 <div className="review-empty card">
-                    <p>{reviewOnly
-                        ? 'Todavía no tienes tarjetas marcadas en este módulo o rango.'
+                    <p>{filterActive
+                        ? 'No hay tarjetas que coincidan con los filtros seleccionados.'
                         : 'No hay tarjetas en este rango. Elige otro para continuar.'}</p>
-                    {reviewOnly && (
-                        <button className="pill-btn" onClick={toggleReviewOnly}>
+                    {filterActive && (
+                        <button className="pill-btn" onClick={() => changeReviewFilters(false, null)}>
                             Mostrar todas las tarjetas
                         </button>
                     )}
@@ -307,6 +297,14 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                     <div className="review-card-shell">
                         <div
                             className="flashcard-container"
+                            tabIndex={0}
+                            aria-label="Voltear tarjeta"
+                            onKeyDown={event => {
+                                if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+                                    event.preventDefault();
+                                    handleFlip(event);
+                                }
+                            }}
                             onClick={handleFlip}
                             onTouchStart={handleTouchStart}
                             onTouchEnd={handleTouchEnd}
@@ -315,7 +313,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                         >
                             <div key={currentCard.id} className={`flashcard-inner ${isFlipped ? 'is-flipped' : ''}`}>
                                 <div className="flashcard-front card" aria-hidden={isFlipped}>
-                                    {currentCard.image_url && (
+                                    {currentCard.image_url && !missingImages.has(currentCard.image_url) && (
                                         <img
                                             key={`img-${currentCard.id}`}
                                             src={currentCard.image_url}
@@ -324,7 +322,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                                             style={{ maxHeight: '140px', borderRadius: '12px', marginBottom: '15px', objectFit: 'cover', width: '100%' }}
                                         />
                                     )}
-                                    {currentCard.hex && !currentCard.image_url && (
+                                    {currentCard.hex && (!currentCard.image_url || missingImages.has(currentCard.image_url)) && (
                                         <div style={{ height: '140px', width: '100%', borderRadius: '12px', marginBottom: '15px', border: '2px solid var(--border)', backgroundColor: currentCard.hex }} />
                                     )}
                                     <h2 style={{ fontSize: '2.2rem', fontWeight: 800, color: 'var(--text)' }}>{currentCard.es}</h2>
@@ -334,7 +332,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                                             {currentCard.notes.es}
                                         </p>
                                     )}
-                                    <p className="hint flip-hint">Toca para voltear</p>
+                                    <p className="hint flip-hint">Intenta recordar y toca para voltear</p>
                                 </div>
 
                                 <div className="flashcard-back card" aria-hidden={!isFlipped}>
@@ -416,44 +414,34 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                         <button
                             type="button"
                             className={`review-star ${isMarked ? 'is-marked' : ''}`}
-                            style={{
-                                top: '3px',
-                                right: '3px',
-                                width: '56px',
-                                height: '56px',
-                                padding: 0,
-                                border: 'none',
-                                background: 'transparent',
-                                boxShadow: 'none',
-                                touchAction: 'manipulation'
-                            }}
                             onClick={toggleCurrentMark}
                             aria-pressed={isMarked}
                             aria-label={isMarked ? 'Quitar de para repasar' : 'Marcar para repasar'}
                             title={isMarked ? 'Quitar de para repasar' : 'Marcar para repasar'}
                         >
-                            <span
-                                aria-hidden="true"
-                                style={{
-                                    width: '38px',
-                                    height: '38px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    borderRadius: '50%',
-                                    border: '1px solid var(--card-border)',
-                                    background: 'var(--card-bg)',
-                                    color: isMarked ? '#C98914' : 'var(--muted)',
-                                    boxShadow: 'var(--shadow-sm)',
-                                    fontSize: '1.35rem',
-                                    lineHeight: 1,
-                                    pointerEvents: 'none'
-                                }}
-                            >
+                            <span className="review-star-icon" aria-hidden="true">
                                 {isMarked ? '★' : '☆'}
                             </span>
                         </button>
                     </div>
+
+                    {isFlipped && canAssess && (
+                        <div className="recall-assessment">
+                            {assessment ? (
+                                <p className="hint" role="status">
+                                    {assessment.outcome === 'correct' ? 'La recordé' : 'No la recordé'} · {assessment.status === 'saving' ? 'Guardando…' : ['saved', 'duplicate'].includes(assessment.status) ? 'Guardado' : 'Solo esta sesión'}
+                                </p>
+                            ) : (
+                                <>
+                                    <p className="hint">¿La recordaste antes de voltear?</p>
+                                    <div className="recall-actions">
+                                        <button type="button" className="pill-btn" onClick={() => learning.recordOutcome(currentCard.id, 'correct')}>La recordé</button>
+                                        <button type="button" className="pill-btn" onClick={() => learning.recordOutcome(currentCard.id, 'wrong')}>No la recordé</button>
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                    )}
 
                     <div style={{ textAlign: 'center', marginTop: '16px' }}>
                         <p style={{ fontSize: '0.8rem', color: 'var(--muted)', fontWeight: 700, margin: '0 0 8px' }}>
@@ -474,26 +462,26 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                         </div>
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '16px' }}>
-                        <button
-                            type="button"
-                            className="secondary-btn"
-                            style={{ height: '44px' }}
-                            onClick={() => changeCard(currentIndex - 1)}
-                            disabled={currentIndex === 0}
-                        >
-                            ⏮ Anterior
-                        </button>
-                        <button
-                            type="button"
-                            className="secondary-btn"
-                            style={{ height: '44px' }}
-                            onClick={() => changeCard(currentIndex + 1)}
-                            disabled={currentIndex === totalCards - 1}
-                        >
-                            Siguiente ⏭
-                        </button>
-                    </div>
+                    <nav className="learning-bottom-bar" aria-label="Navegación de tarjetas">
+                        <div className="learning-bottom-actions">
+                            <button
+                                type="button"
+                                className="secondary-btn"
+                                onClick={() => changeCard(currentIndex - 1)}
+                                disabled={currentIndex === 0}
+                            >
+                                ⏮ Anterior
+                            </button>
+                            <button
+                                type="button"
+                                className="secondary-btn"
+                                onClick={() => changeCard(currentIndex + 1)}
+                                disabled={currentIndex === totalCards - 1}
+                            >
+                                Siguiente ⏭
+                            </button>
+                        </div>
+                    </nav>
                 </>
             )}
         </main>
