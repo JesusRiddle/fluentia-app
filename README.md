@@ -1,5 +1,7 @@
 # Fluentia
 
+Versión 1.0.0 · PWA actualizable.
+
 Vocabulario y expresiones desde el español mexicano, organizados por nivel, categoría y tema.
 
 **[Abrir Fluentia](https://jesusriddle.github.io/fluentia-app/)** · [Guía editorial](GUIA_EDITORIAL.md) · [Mantenimiento y evolución PWA](docs/offline/README.md)

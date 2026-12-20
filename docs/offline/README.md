@@ -35,10 +35,10 @@ Instalación, reconexión, descarga, persistencia y audio italiano sin red se re
 
 ## Flujo de mantenimiento
 
-1. Verificar acceso GitHub, HEAD, comparación con main, PR y Actions pendientes. Acumular lote actual en `feature/ui-polish-next`; no reabrir ramas de migración, alterar main, merge ni publicar sin autorización.
+1. Verificar acceso GitHub, HEAD, comparación con main, PR y Actions pendientes. Acumular cada lote en una rama de trabajo desde main; no reabrir ramas de migración, alterar main, merge ni publicar sin autorización.
 2. Contrastar contrato/implementación, corregir bloqueos reales y actualizar solo referencias afectadas. Reservar suites manuales y validación acumulativa para el cierre del lote.
 3. CI (`.github/workflows/ci.yml`) valida PR hacia main y permite ejecución manual sobre la rama elegida. No ejecuta por push directo: acumular cambios sin abrir PR hasta el cierre del lote; si hay PR abierto, GitHub valida sus actualizaciones. No asumir verde sin comprobar el SHA.
-4. Al cierre, ejecutar/verificar [validación integral](phase-07-acceptance-plan.md), fijar SHA y evidencia; informar fallos y pendientes. El workflow de deploy se dispara por push a main o manualmente: no activarlo durante el lote. Publicar solo con autorización expresa.
+4. Al cierre, incrementar versión de `package.json` y raíz del lockfile en conjunto (patch: corrección; minor: funcionalidad compatible; major: cambio incompatible). Ejecutar/verificar [validación integral](phase-07-acceptance-plan.md), fijar SHA y evidencia e informar fallos y pendientes. El workflow de deploy se dispara por push a main o manualmente: no activarlo durante el lote. Publicar solo con autorización expresa. La versión 1.0.0 inicia el mantenimiento; la aceptación física de 60 minutos permanece pendiente hasta que se ejecute y registre.
 
 ## Riesgos que se mantienen
 
