@@ -204,7 +204,7 @@ export default function PracticeMode({
             </div>
 
             <p className="progress-percent">
-                Posición: {progressPct}%
+                Avance: {progressPct}%
             </p>
 
             {/* Encabezado del módulo */}

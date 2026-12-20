@@ -845,9 +845,9 @@ html, body {
 .review-toolbar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 6px 16px;
     margin: 0 0 14px;
     color: var(--muted);
     font-size: 0.83rem;
@@ -857,7 +857,8 @@ html, body {
 .review-filter {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 5px;
+    min-height: 44px;
     cursor: pointer;
 }
 
@@ -943,7 +944,7 @@ html, body {
 
     .review-toolbar {
         font-size: 0.76rem;
-        gap: 6px;
+        gap: 0 12px;
     }
 }
 

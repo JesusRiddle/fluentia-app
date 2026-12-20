@@ -10,6 +10,10 @@ import { filterCardsByNumberRange, isNumbersModule } from '../utils/numberRanges
 
 const missingImages = new Set(optionalMissingImages);
 
+const filterReviewCards = (cards, reviewOnly, marked, forgotten) =>
+    reviewOnly || forgotten ? cards.filter(card =>
+        (reviewOnly && marked.has(String(card.id))) || forgotten?.has(String(card.id))) : cards;
+
 export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, initialIndex = 0 }) {
     const learning = useLearningProgress(moduleData?.moduleId, targetLang, 'recall');
     const [currentIndex, setCurrentIndex] = useState(initialIndex);
@@ -17,6 +21,8 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
     const [speechRate, setSpeechRate] = useState(1.0);
     const [range, setRange] = useState('all');
     const [reviewOnly, setReviewOnly] = useState(false);
+    // Freeze the failed-card IDs while the filter is active; refresh on re-entry.
+    const [forgottenIds, setForgottenIds] = useState(null);
     const [reviews, setReviews] = useState(() => readReviews() ?? {});
     const localReviewsOnly = useRef(false);
     const originalIndexRef = useRef(initialIndex);
@@ -42,13 +48,16 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
     const moduleKey = reviewModuleKey(moduleData, targetLang);
     const markedSet = markedCardIds(reviews, moduleData, targetLang);
     const allCards = filterCardsByNumberRange(moduleData, range);
-    const cards = reviewOnly
-        ? allCards.filter(card => markedSet.has(String(card.id)))
-        : allCards;
-    const { clockSkew } = buildLearningPlan(cards, {
+    const plan = buildLearningPlan(allCards, {
         moduleId: moduleData.moduleId, targetLang, snapshot: learning.snapshot,
         markedIds: markedSet, now: learning.now
     });
+    const { clockSkew } = plan;
+    const latestForgotten = new Set(plan.entries.filter(entry =>
+        entry.status !== 'unavailable' && entry.record?.lastOutcome === 'wrong'
+    ).map(entry => String(entry.card.id)));
+    const filterActive = reviewOnly || forgottenIds !== null;
+    const cards = filterReviewCards(allCards, reviewOnly, markedSet, forgottenIds);
     const totalCards = cards.length;
     const currentCard = cards[currentIndex];
     const assessment = learning.attempts.get(currentCard?.id);
@@ -79,23 +88,25 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
         setCurrentIndex(0);
         originalIndexRef.current = 0;
         setReviewOnly(false);
+        setForgottenIds(null);
         setRange(newRange);
     };
 
-    const toggleReviewOnly = () => {
+    const changeReviewFilters = (nextReviewOnly, nextForgotten) => {
         cancelAudio();
         setIsFlipped(false);
-        if (reviewOnly) {
-            setReviewOnly(false);
-            setCurrentIndex(Math.min(originalIndexRef.current, Math.max(0, allCards.length - 1)));
-        } else {
+        const nextActive = nextReviewOnly || nextForgotten !== null;
+        if (!filterActive && nextActive) {
             originalIndexRef.current = Math.max(0, allCards.findIndex(card => card.id === currentCard?.id));
-            const markedIndex = allCards
-                .filter(card => markedSet.has(String(card.id)))
-                .findIndex(card => card.id === currentCard?.id);
-            setCurrentIndex(Math.max(0, markedIndex));
-            setReviewOnly(true);
         }
+        setReviewOnly(nextReviewOnly);
+        setForgottenIds(nextForgotten);
+        if (!nextActive) {
+            setCurrentIndex(Math.min(originalIndexRef.current, Math.max(0, allCards.length - 1)));
+            return;
+        }
+        const nextCards = filterReviewCards(allCards, nextReviewOnly, markedSet, nextForgotten);
+        setCurrentIndex(Math.max(0, nextCards.findIndex(card => card.id === currentCard?.id)));
     };
 
     const toggleCurrentMark = event => {
@@ -121,14 +132,20 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                 { duration: 240, easing: 'ease-out' });
         }
 
-        if (reviewOnly && isMarked) {
+        if (reviewOnly) {
+            // Account for changes made by other tabs and for the union of both filters.
+            const remaining = filterReviewCards(allCards, true, new Set(nextMarked), forgottenIds);
+            const sameCard = remaining.findIndex(card => card.id === currentCard.id);
+            if (sameCard >= 0) {
+                setCurrentIndex(sameCard);
+                return;
+            }
             cancelAudio();
             setIsFlipped(false);
-            // Reconcile the filtered view with the merged marks, not the old tab snapshot.
-            const marked = new Set(nextMarked);
-            const remaining = allCards.filter(card => marked.has(String(card.id)));
             if (remaining.length) {
                 setCurrentIndex(Math.min(currentIndex, remaining.length - 1));
+            } else if (forgottenIds !== null) {
+                setCurrentIndex(0);
             } else {
                 setReviewOnly(false);
                 setCurrentIndex(Math.min(originalIndexRef.current, Math.max(0, allCards.length - 1)));
@@ -221,7 +238,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                     aria-label="Navegar entre tarjetas"
                 />
             </div>
-            <p className="progress-percent">Posición: {progressPct}%</p>
+            <p className="progress-percent">Avance: {progressPct}%</p>
 
             <div className="hero" style={{ padding: '0 0 15px 0' }}>
                 <div className="hero-text">
@@ -230,21 +247,34 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
                         <span>{(moduleData.displayTitle ?? moduleData.module)?.toUpperCase()}</span>
                     </h2>
                     <p className="hero-sub">
-                        {reviewOnly ? 'Para repasar · ' : 'Tarjeta '}
+                        {filterActive ? 'Para repasar · ' : 'Tarjeta '}
                         {totalCards ? currentIndex + 1 : 0} / {totalCards}
                     </p>
                 </div>
             </div>
 
-            <div className="review-toolbar">
-                <span className="review-counter">★ {markedInRange} para repasar</span>
+            <div className="review-toolbar" role="group" aria-label="Filtros de repaso">
                 <label className="review-filter">
                     <input
                         type="checkbox"
                         checked={reviewOnly}
-                        onChange={toggleReviewOnly}
+                        aria-label="Solo para repasar"
+                        aria-description={`${markedInRange} ${markedInRange === 1 ? 'tarjeta' : 'tarjetas'}`}
+                        onChange={event => changeReviewFilters(event.target.checked, forgottenIds)}
                     />
-                    <span>Solo para repasar</span>
+                    <span>Solo para repasar <span aria-hidden="true">({markedInRange})</span></span>
+                </label>
+                <label className="review-filter">
+                    <input
+                        type="checkbox"
+                        checked={forgottenIds !== null}
+                        disabled={forgottenIds === null && learning.snapshot.status !== 'ok'}
+                        aria-label="No recordadas"
+                        aria-description={learning.snapshot.status === 'ok' ? `${(forgottenIds ?? latestForgotten).size} ${(forgottenIds ?? latestForgotten).size === 1 ? 'tarjeta' : 'tarjetas'}` : 'Historial no disponible'}
+                        onChange={event => changeReviewFilters(reviewOnly, event.target.checked ? latestForgotten : null)}
+                    />
+                    <span>No recordadas {(forgottenIds !== null || learning.snapshot.status === 'ok') &&
+                        <span aria-hidden="true">({(forgottenIds ?? latestForgotten).size})</span>}</span>
                 </label>
             </div>
 
@@ -253,11 +283,11 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
 
             {!currentCard ? (
                 <div className="review-empty card">
-                    <p>{reviewOnly
-                        ? 'Todavía no tienes tarjetas marcadas en este módulo o rango.'
+                    <p>{filterActive
+                        ? 'No hay tarjetas que coincidan con los filtros seleccionados.'
                         : 'No hay tarjetas en este rango. Elige otro para continuar.'}</p>
-                    {reviewOnly && (
-                        <button className="pill-btn" onClick={toggleReviewOnly}>
+                    {filterActive && (
+                        <button className="pill-btn" onClick={() => changeReviewFilters(false, null)}>
                             Mostrar todas las tarjetas
                         </button>
                     )}
