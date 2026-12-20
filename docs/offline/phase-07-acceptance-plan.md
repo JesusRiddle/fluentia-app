@@ -1,6 +1,6 @@
 # Fase 7 — Auditoría integral y aceptación
 
-Estado: 7.01–7.06 aprobadas en `dd6af87`; auditoría transversal adicional con corrección de checkpoint pendiente de CI; 7.07 diferida por el usuario, 7.08 condicionada a aceptación física. Registro 7.01 `5249da0` aprobado ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425174364), [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425180791)). Baseline `7a255f1`: [push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424706565) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424710789) aprobados. Aplican el [seguimiento](README.md) y los contratos F1–F6.
+Estado: 7.01–7.06 aprobadas en `dd6af87`; auditoría transversal adicional con corrección de checkpoint aprobada en `3e96210`; 7.07 en curso, 7.08 condicionada a aceptación física. Evidencia por SHA y CI del candidato vigente en el PR #56. Registro 7.01 `5249da0` aprobado ([push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425174364), [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50425180791)). Baseline `7a255f1`: [push](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424706565) y [PR](https://github.com/JesusRiddle/fluentia-app/actions/runs/50424710789) aprobados. Aplican el [seguimiento](README.md) y los contratos F1–F6.
 
 ## Objetivo y condiciones de salida
 
@@ -13,8 +13,8 @@ Una sola web/PWA, estudio textual online aunque fallen las capacidades offline, 
 | 7.03 ✅ | Recuperación: camino completo de checkpoint desde interfaz, plazo original, descarte, sustitución, errores de cuota de la DB de progreso, preservación de datos y aviso no bloqueante. |
 | 7.04 ✅ | Continuidad manos libres: reloj, rondas, consumo acotado, pausa/recuperación y pantalla encendida. Evaluar Wake Lock como mejora mínima si está disponible: solo durante reproducción visible y con liberación al pausar, terminar, desmontar u ocultar; sin dependencia ni garantía cuando el sistema lo deniegue. Preparar escenario de 60 minutos simulado y físico. |
 | 7.05 ✅ | Preparar candidato y procedimiento de publicación/rollback: revisar cambios frente a main, CI, alcance, compatibilidad de datos y evidencia; sin tocar despliegue ni publicar. |
-| 7.06 ✅ (revalidación de auditoría pendiente) | Cierre técnico: ejecutar todas las unidades, lint/build, seguridad, inventario e integridad y regresiones acumulativas F1–F7; corregir defectos, verificar Actions y fijar SHA exacto aprobado. |
-| 7.07 ⏸️ | Aceptación física en Android por el usuario sobre origen aislado: P01–P10, C01–C12, voces, recuperación y sesión de 60 min. Registrar resultados y fallos sin declararlos aprobados por simulación. |
+| 7.06 ✅ (revalidar cambios posteriores) | Cierre técnico: ejecutar todas las unidades, lint/build, seguridad, inventario e integridad y regresiones acumulativas F1–F7; corregir defectos, verificar Actions y fijar SHA exacto aprobado. |
+| 7.07 🔄 | Aceptación física en Android por el usuario sobre origen aislado: P01–P10, C01–C12, voces, recuperación y sesión de 60 min. Registrar resultados y fallos sin declararlos aprobados por simulación. |
 | 7.08 | Decisión de cierre: resolver bloqueos de aceptación, sincronizar documentación/PR y presentar recomendación de publicación; merge/publicación solo con autorización expresa. |
 
 ## Matriz de aceptación
@@ -99,4 +99,4 @@ self.addEventListener('activate', event => {
 
 ## Siguiente
 
-7.07 cuando el usuario retome la validación física, después del CI de esta auditoría. Mantener KISS, resolver solo defectos comprobados y reservar ejecución manual de suites para 7.06; la CI automática permanece activa. No modificar mazos, catálogo, despliegue ni main.
+7.07 en curso. Validar cambios de navegación inferior y diálogo Ajustes sobre el nuevo candidato tras CI; continuar pruebas físicas de audio, manos libres y recuperación. Mantener KISS, resolver solo defectos comprobados y reservar ejecución manual de suites para 7.06; la CI automática permanece activa. No modificar mazos, catálogo, despliegue ni main.

@@ -1,3 +1,4 @@
+import { checkShell } from './settings-test-helpers.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -10,13 +11,13 @@ try {
   context = await chromium.launchPersistentContext(profile)
   let page = context.pages()[0]
   await page.goto(base)
-  await page.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor({ timeout: 30000 })
+  await checkShell(page)
   await page.getByLabel('Idioma objetivo').selectOption('it')
   await context.close()
   context = await chromium.launchPersistentContext(profile, { offline: true })
   page = context.pages()[0]
   await page.goto(base)
-  await page.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor()
+  await checkShell(page)
   assert.equal(await page.getByLabel('Idioma objetivo').inputValue(), 'it')
   await page.getByLabel('Buscar tema').fill('saludos')
   await page.getByRole('button', { name: /^Flashcards:/ }).first().waitFor()

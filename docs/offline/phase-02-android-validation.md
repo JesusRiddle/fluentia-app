@@ -1,6 +1,6 @@
 # 2.10 — Validación Android
 
-Pendiente física, diferida por el usuario. Aplican P01–P10 y [C01–C12](phase-03-android-validation.md), audio F4 y Manos libres F5. No publicar ni probar sobre producción.
+Aceptación física en curso; evidencias por SHA en el PR #56. Aplican P01–P10 y [C01–C12](phase-03-android-validation.md), audio F4 y Manos libres F5. No publicar ni probar sobre producción.
 
 ## Entorno local aislado
 
@@ -28,7 +28,9 @@ adb reverse --list
 
 Elegir dispositivo con `adb -s SERIAL` si hay varios. Abrir Chrome en **http://localhost:4173/fluentia-app/**, origen reservado sin datos previos. Si localhost no admite instalación nativa, registrar fallo y solicitar HTTPS de pruebas aislado autorizado. No instalar APK/certificado, publicar, cambiar flags ni limpiar datos globales.
 
-## Casos (todos pendientes)
+## Casos
+
+En compilaciones con engranaje, abrir **Ajustes** para comprobar conectividad, instalación y shell. Cerrar el diálogo antes de estudiar.
 
 | ID | Acción y aceptación |
 |---|---|

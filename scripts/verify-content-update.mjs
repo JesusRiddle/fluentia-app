@@ -1,3 +1,4 @@
+import { openSettings, closeSettings } from './settings-test-helpers.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { spawnSync } from 'node:child_process'
@@ -56,7 +57,7 @@ try {
   const ready = tab => state(tab, 'Contenido disponible sin conexión')
   const shell = tab => tab.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor({ timeout: 30000 })
   const button = (tab, text) => tab.getByRole('region', { name: 'Contenido sin conexión' }).getByRole('button', { name: text, exact: true })
-  const open = async () => { const tab = await context.newPage(); await tab.goto(base); await shell(tab); return tab }
+  const open = async () => { const tab = await context.newPage(); await tab.goto(base); await openSettings(tab); await shell(tab); return tab }
   const read = (tab, path, bundlePath) => tab.evaluate(async ({ path, bundlePath }) => {
     const response = await fetch(new URL(path, location.href), { cache: 'no-store', headers: { 'X-Fluentia-Bundle': bundlePath } })
     return { status: response.status, version: response.headers.get('X-Fluentia-Content'), body: await response.text() }
@@ -79,6 +80,7 @@ try {
   assert.ok(previous)
   const b = await open()
   await ready(b)
+  await closeSettings(a)
   await a.getByLabel('Idioma objetivo').selectOption('fr')
   await a.getByLabel('Buscar tema').fill('saludos')
   await a.getByRole('button', { name: /^Flashcards:/ }).first().click()
@@ -91,6 +93,7 @@ try {
   root = second
   failInstall = true
   await a.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update())
+  await openSettings(a)
   await a.getByText('No se pudo comprobar o preparar la actualización.', { exact: false }).waitFor({ timeout: 30000 })
   const before = hits
   assert.deepEqual(await read(b, deck.path, old.bundlePath), { status: 200, version: old.contentId, body: original })
@@ -106,6 +109,7 @@ try {
   for (const entry of old.resources.filter(entry => entry.type === 'index')) {
     assert.equal((await read(b, entry.path, old.bundlePath)).version, old.contentId)
   }
+  await closeSettings(a)
   await a.locator('.study-timer-btn.is-running').waitFor()
   await a.getByRole('button', { name: '← Regresar', exact: true }).waitFor()
   await context.setOffline(false)
@@ -184,6 +188,7 @@ try {
   assert.ok(await has(fresh, 'other-project-test'))
   await context.setOffline(true)
   await fresh.reload()
+  await openSettings(fresh)
   await shell(fresh)
   await ready(fresh)
   assert.equal((await read(fresh, deck.path, next.bundlePath)).version, next.contentId)

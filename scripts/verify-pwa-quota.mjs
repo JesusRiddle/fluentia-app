@@ -1,3 +1,4 @@
+import { openSettings } from './settings-test-helpers.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 const base = 'http://127.0.0.1:4173/fluentia-app/'
@@ -6,6 +7,7 @@ try {
   const context = await browser.newContext()
   const page = await context.newPage()
   await page.goto(base)
+  await openSettings(page)
   await page.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor()
   // Chromium DevTools allows an actual per-origin quota override.
   const cdp = await context.newCDPSession(page)

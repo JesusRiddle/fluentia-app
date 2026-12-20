@@ -1,3 +1,4 @@
+import { openSettings, closeSettings, checkShell, verifySettingsLayout } from './settings-test-helpers.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { createServer } from 'node:http'
@@ -52,7 +53,7 @@ const base = 'http://127.0.0.1:' + server.address().port + prefix
 
 async function connect(tab, offline = false) {
   await tab.goto(base)
-  await tab.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor({ timeout: 30000 })
+  await checkShell(tab)
   // The test adapter is injected as a module from the test server only, not precached.
   if (offline) {
     await tab.evaluate(source => {
@@ -372,13 +373,14 @@ try {
   assert.equal(requests, requestsBeforeStudy, 'Offline study unexpectedly reached the server')
   assert.equal(imageRequests, 0, 'Missing optional image fetched')
   await page.reload()
-  await page.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor()
+  await checkShell(page)
   await page.getByRole('button', { name: 'Palabras y frases', exact: true }).click()
   await search.fill('hola')
   await resultCard.getByRole('button', { name: /^Abrir tarjeta:/ }).click()
   await page.getByRole('button', { name: 'Quitar de para repasar', exact: true }).waitFor()
   // Production download control: explicit deletion, cancel, retry, repair, offline and responsive UI.
   await page.getByRole('button', { name: '← Regresar', exact: true }).click()
+  await openSettings(page)
   const control = page.getByRole('region', { name: 'Contenido sin conexión' })
   const ready = control.getByText('Contenido disponible sin conexión', { exact: true })
   await ready.waitFor()
@@ -396,6 +398,7 @@ try {
   await remove.click()
   await confirm.getByRole('button', { name: 'Eliminar descarga', exact: true }).click()
   await control.getByText('Contenido no descargado', { exact: true }).waitFor()
+  await closeSettings(page)
   await page.getByRole('alert').filter({ hasText: 'sin conexión' }).waitFor()
   assert.equal(await page.getByRole('button', { name: /^Abrir tarjeta:/ }).count(), 0, 'Deleted index remained available in search')
   assert.equal(await published(page), undefined)
@@ -405,6 +408,7 @@ try {
   assert.ok(await page.evaluate(() => caches.has('other-project-test')))
   assert.equal(await page.evaluate(() => localStorage.getItem('fluentia_target_lang')), 'de')
   assert.ok(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('fluentia:review-cards:v1'))).length > 1))
+  await openSettings(page)
   await page.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor()
   const update = control.getByRole('button', { name: 'Actualizar contenido', exact: true })
   await update.waitFor()
@@ -415,6 +419,9 @@ try {
   const progress = control.getByRole('progressbar', { name: 'Progreso de descarga' })
   await progress.waitFor()
   await page.waitForFunction(() => document.querySelector('.content-progress progress')?.value > 0)
+  await closeSettings(page)
+  await openSettings(page)
+  await progress.waitFor()
   assert.equal(await published(page), undefined)
   await control.getByRole('button', { name: 'Cancelar descarga', exact: true }).click()
   await control.getByText('Descarga cancelada.', { exact: true }).waitFor()
@@ -430,7 +437,9 @@ try {
   await ready.waitFor()
   const downloaded = await published(page)
   assert.ok(downloaded)
+  await closeSettings(page)
   await resultCard.getByRole('button', { name: /^Abrir tarjeta:/ }).waitFor() // Failed search recovers on publication.
+  await openSettings(page)
   await page.evaluate(async ({ cacheName, target }) => {
     await (await caches.open(cacheName)).put(new URL(target, location.href), new Response('bad', { headers: { 'Content-Type': 'application/json' } }))
     window.dispatchEvent(new Event('focus'))
@@ -439,10 +448,13 @@ try {
   await control.getByRole('button', { name: 'Reparar contenido', exact: true }).click()
   await ready.waitFor()
   assert.notEqual((await published(page)).generation, downloaded.generation)
+  await closeSettings(page)
   await page.getByRole('button', { name: 'Cambiar tema claro u oscuro' }).click()
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 844 })
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Content controls overflow at ' + width)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Header overflow at ' + width)
+    await verifySettingsLayout(page)
+    await closeSettings(page)
   }
   console.log('Content motor verified: initial visit, network/status/MIME/hash/redirect failure, cancel, two clients, crash journal, atomic publication, progress, retry, isolated caches and persistent restart, verified reads, five-language offline search, review and written practice, production download controls, cancel/retry, repair, explicit deletion and responsive layout')
 } finally {

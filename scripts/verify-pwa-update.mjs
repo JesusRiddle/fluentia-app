@@ -1,3 +1,4 @@
+import { openSettings, closeSettings, checkShell } from './settings-test-helpers.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { spawnSync } from 'node:child_process'
@@ -53,9 +54,10 @@ try {
   const context = await browser.newContext()
   const a = await context.newPage()
   await a.goto(base)
-  await a.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor({ timeout: 30000 })
+  await checkShell(a)
   const b = await context.newPage()
   await b.goto(base)
+  await openSettings(b)
   await b.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor()
   await a.getByLabel('Idioma objetivo').selectOption('fr')
   await a.getByLabel('Buscar tema').fill('saludos')
@@ -70,15 +72,19 @@ try {
   root = second
   failAssets = true
   await a.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update())
+  await openSettings(a)
   await a.getByText('No se pudo comprobar o preparar la actualización.', { exact: false }).waitFor({ timeout: 30000 })
+  await closeSettings(a)
   await a.locator('.study-timer-btn.is-running').waitFor()
   await a.getByRole('button', { name: '← Regresar', exact: true }).waitFor()
   failAssets = false
+  await openSettings(a)
   await a.getByRole('button', { name: 'Reintentar actualización' }).click()
   await a.getByText('Nueva versión disponible.', { exact: true }).waitFor({ timeout: 30000 })
   await b.getByText('Nueva versión disponible.', { exact: true }).waitFor({ timeout: 30000 })
   await a.getByRole('button', { name: 'Más tarde' }).click()
   await a.getByRole('button', { name: 'Ver cómo actualizar' }).waitFor()
+  await closeSettings(a)
   await a.locator('.study-timer-btn.is-running').waitFor()
   await a.getByRole('button', { name: '← Regresar', exact: true }).waitFor()
   // A missing old index must not be repaired with bytes from the new build.
@@ -94,9 +100,11 @@ try {
     }
     window.dispatchEvent(new Event('focus'))
   })
+  await openSettings(a)
   await a.getByText('Almacenamiento offline no verificado', { exact: true }).waitFor()
   await a.getByRole('button', { name: 'Reparar aplicación offline' }).click()
   await a.getByText('No se pudo reparar esta versión.', { exact: false }).waitFor({ timeout: 35000 })
+  await closeSettings(a)
   await a.locator('.study-timer-btn.is-running').waitFor()
   await a.close()
   assert.ok(await b.evaluate(async () => !!(await navigator.serviceWorker.getRegistration()).waiting))
@@ -112,7 +120,7 @@ try {
       return { waiting: !!reg?.waiting, installing: !!reg?.installing, active: !!reg?.active }
     })
     if (state.active && !state.waiting && !state.installing) {
-      await page.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor()
+      await checkShell(page)
       assert.equal(await page.getByLabel('Idioma objetivo').inputValue(), 'fr')
       assert.equal(await page.evaluate(() => localStorage.getItem('fluentia:review-cards:v1')), '{"test":["1"]}')
       assert.equal(await page.evaluate(async () => (await (await caches.open('other-project-test')).match('/sentinel')).text()), 'keep')

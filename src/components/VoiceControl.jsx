@@ -11,7 +11,6 @@ const errors = {
 export default function VoiceControl({ targetLang }) {
     const [, refresh] = useState(0);
     const [language, setLanguage] = useState('');
-    const speech = useSyncExternalStore(ttsEngine.subscribe, ttsEngine.getState);
     useEffect(() => ttsEngine.subscribeVoices(() => refresh(n => n + 1)), []);
     const locale = TTS_LOCALES[language || targetLang];
     const { local, other } = ttsEngine.getVoiceAvailability(locale);
@@ -23,8 +22,8 @@ export default function VoiceControl({ targetLang }) {
 
     return (
         <section className="pwa-status" aria-label="Pronunciación">
-            {ttsEngine.available && <details>
-                <summary>Voces y pronunciación</summary>
+            {ttsEngine.available && <div className="voice-settings">
+                <h3>Voces y pronunciación</h3>
                 <label>Idioma de voz{' '}
                     <select value={language || targetLang} onChange={event => setLanguage(event.target.value)}>
                         <option value="es">Español (manos libres)</option>
@@ -48,11 +47,16 @@ export default function VoiceControl({ targetLang }) {
                 <button type="button" className="pill-btn" onClick={() => refresh(n => n + 1)}>Actualizar voces</button>
                 <p role="status">{message}</p>
                 {!local.length && <p>Revisa las voces instaladas en los ajustes de síntesis de voz del dispositivo. Puedes continuar estudiando con texto.</p>}
-            </details>}
-            {!ttsEngine.available && <p role="status">{errors['api-unavailable']}</p>}
-            {speech.status === 'error' && ttsEngine.available && <p role="status">
-                {errors[speech.error] || 'No se pudo reproducir el audio. Pulsa el botón de audio para reintentar.'}
-            </p>}
+            </div>}
+            {!ttsEngine.available && <p>La síntesis de voz no está disponible.</p>}
         </section>
     );
+}
+
+export function VoiceNotice() {
+    const speech = useSyncExternalStore(ttsEngine.subscribe, ttsEngine.getState);
+    const message = !ttsEngine.available ? errors['api-unavailable'] : speech.status === 'error'
+        ? errors[speech.error] || 'No se pudo reproducir el audio. Pulsa el botón de audio para reintentar.'
+        : null;
+    return message && <p className="pwa-status" role="status">{message}</p>;
 }

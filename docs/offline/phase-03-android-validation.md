@@ -1,6 +1,6 @@
 # Fase 3 — Validación física acumulativa
 
-Pendiente. Complementa [F2 P01–P10](phase-02-android-validation.md), [F4 audio](phase-04-tts-plan.md#protocolo-android-físico-diferido) y [F5 manos libres](phase-05-hands-free-plan.md#validación-física-diferida).
+Aceptación física en curso; evidencias por SHA en el PR #56. Complementa [F2 P01–P10](phase-02-android-validation.md), [F4 audio](phase-04-tts-plan.md#protocolo-android-físico-diferido) y [F5 manos libres](phase-05-hands-free-plan.md#validación-física-diferida).
 
 ## Preparación
 
@@ -20,7 +20,9 @@ npm run preview -- --host 127.0.0.1 --port 4174 --strictPort
 
 Sustituir SHA_APROBADO por el commit exacto. En otro terminal, `adb devices`, `adb reverse tcp:4174 tcp:4174`, `adb reverse --list`. Abrir **http://localhost:4174/fluentia-app/**. Origen de prueba exclusivo; no flags ni producción. Modo avión + Wi-Fi apagado + USB físicamente desconectado para confirmar ausencia de servidor.
 
-## Casos (todos pendientes)
+## Casos
+
+En compilaciones con engranaje, abrir **Ajustes** desde temas para gestionar descargas, persistencia y limpieza. Cerrar no cancela una descarga; reabrir para consultar su estado.
 
 | ID | Acción y aceptación |
 |---|---|

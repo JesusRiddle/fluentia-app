@@ -1,3 +1,4 @@
+import { openSettings, closeSettings, verifySettingsLayout } from './settings-test-helpers.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { readFileSync } from 'node:fs'
@@ -20,6 +21,17 @@ try {
   await page.route('**/data/' + unavailable.file, route => route.fulfill({ json: fixture }))
   await page.goto(base)
   await page.locator('.brand h1').waitFor()
+  const gear = page.getByRole('button', { name: 'Ajustes', exact: true })
+  assert.equal(await page.getByRole('region', { name: 'Contenido sin conexión' }).count(), 0)
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 844 })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Header overflow')
+    await verifySettingsLayout(page)
+    await page.keyboard.press('Escape')
+    await page.getByRole('dialog', { name: 'Ajustes', exact: true }).waitFor({ state: 'hidden' })
+    assert.ok(await gear.evaluate(el => document.activeElement === el), 'Focus must return to settings trigger')
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
   const assertFixedNavigation = async expectedButtons => {
     const nav = page.getByRole('navigation', { name: 'Navegación de tarjetas' })
     await nav.waitFor()
@@ -47,6 +59,11 @@ try {
   await page.getByLabel('Idioma objetivo').selectOption('en')
   await page.locator('.flashcard-container').waitFor()
   await assertFixedNavigation(2)
+  const countBeforeSettings = await page.locator('.progress-count').textContent()
+  await openSettings(page)
+  assert.equal(await page.getByRole('region', { name: 'Contenido sin conexión' }).count(), 0)
+  await closeSettings(page)
+  assert.equal(await page.locator('.progress-count').textContent(), countBeforeSettings)
   await page.getByRole('button', { name: '← Regresar', exact: true }).click()
   await page.unroute('**/data/' + unavailable.file)
   await page.getByRole('button', { name: 'Práctica: ' + unavailable.title, exact: true }).click()

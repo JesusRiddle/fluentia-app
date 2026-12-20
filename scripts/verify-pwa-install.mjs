@@ -1,3 +1,4 @@
+import { openSettings } from './settings-test-helpers.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 const browser = await chromium.launch()
@@ -12,6 +13,7 @@ try {
     })
   })
   await page.goto(base)
+  await openSettings(page)
   const manual = page.getByRole('button', { name: 'Cómo instalar Fluentia' })
   await manual.click()
   await page.getByText('Instalar la aplicación no descarga automáticamente', { exact: false }).waitFor()
@@ -42,6 +44,7 @@ try {
   await standalone.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }))
   await standalone.goto(base)
   await standalone.locator('.brand h1').waitFor()
+  await openSettings(standalone)
   assert.equal(await standalone.getByRole('region', { name: 'Instalación de Fluentia' }).count(), 0)
   console.log('Installation UX verified: fallback, keyboard-accessible controls, dismissal, acceptance, appinstalled, standalone and narrow viewport (synthetic events)')
 } finally { await browser.close() }

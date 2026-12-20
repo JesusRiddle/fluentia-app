@@ -1,3 +1,4 @@
+import { openSettings, closeSettings } from './settings-test-helpers.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { readPrecache, verifyContentDescriptor } from './content-build.mjs'
@@ -19,6 +20,7 @@ try {
     navigator.storage.persisted = () => Promise.resolve(false)
   })
   await page.goto(base)
+  await openSettings(page)
   const control = page.getByRole('region', { name: 'Contenido sin conexión' })
   const state = text => control.getByText(text, { exact: true }).waitFor({ timeout: 60000 })
   const button = text => control.getByRole('button', { name: text, exact: true })
@@ -49,7 +51,9 @@ try {
   await shell()
   await missing()
   assert.equal(await page.evaluate(() => window.persistenceCalls), 0)
+  await closeSettings(page)
   await page.getByLabel('Idioma objetivo').selectOption('de')
+  await openSettings(page)
   await page.evaluate(async () => {
     await (await caches.open('other-project-test')).put('/sentinel', new Response('keep'))
     localStorage.setItem('fluentia:review-cards:v1', '{"fixture":["1"]}')
@@ -148,7 +152,7 @@ try {
   await focus()
   await state('Eliminación pendiente')
   await button('Reintentar eliminación').click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Eliminar descarga', exact: true }).click()
+  await page.getByRole('dialog', { name: '¿Eliminar contenido descargado?' }).getByRole('button', { name: 'Eliminar descarga', exact: true }).click()
   await missing()
   assert.equal(await pointer(), undefined)
   assert.ok(!(await cacheExists(latest.cacheName)))
@@ -161,6 +165,7 @@ try {
   await shell()
   await context.setOffline(true)
   await page.reload()
+  await openSettings(page)
   await shell()
   await missing()
   console.log('Content quota verified: real quota failures, advisory space, explicit persistence, independent eviction, corrupt pointer, deletion journal and selective recovery')

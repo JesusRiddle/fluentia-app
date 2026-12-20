@@ -1,3 +1,4 @@
+import { openSettings, closeSettings } from './settings-test-helpers.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { createServer } from 'node:http'
@@ -67,11 +68,15 @@ try {
     }
   })
   await page.goto(base)
+  await openSettings(page)
   await shell()
+  await closeSettings(page)
   await page.getByLabel('Idioma objetivo').selectOption('de')
   await page.getByRole('button', { name:'Cambiar tema claro u oscuro' }).click()
+  await openSettings(page)
   await content().getByRole('button', { name:'Descargar contenido', exact:true }).click()
   await ready()
+  await closeSettings(page)
   await openMode('Flashcards')
   await page.getByRole('button', { name:'Marcar para repasar' }).click()
   await page.locator('.flashcard-container').press('Enter')
@@ -85,6 +90,7 @@ try {
   // Actual old deployment bytes plus the proposed retirement worker.
   root = legacy
   await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update())
+  await openSettings(page)
   await page.getByText('Nueva versión disponible.', { exact:true }).waitFor({ timeout:30000 })
   await page.close()
   let retired = false
@@ -109,6 +115,7 @@ try {
   await page.close()
   page = await context.newPage()
   await page.goto(base)
+  await openSettings(page)
   await shell()
   await ready()
   assert.ok(await page.locator('script[src="' + candidateScript + '"]').count())

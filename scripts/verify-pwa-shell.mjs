@@ -1,3 +1,4 @@
+import { openSettings, closeSettings } from './settings-test-helpers.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { readPrecache, sha256, verifyContentDescriptor } from './content-build.mjs'
@@ -70,8 +71,10 @@ try {
     await page.locator('.flashcard-container').waitFor()
     await page.getByRole('button', { name: '← Regresar', exact: true }).click()
     await page.getByRole('button', { name: 'Temas', exact: true }).click()
+    await openSettings(page)
     await page.getByRole('button', { name: 'Reparar aplicación offline' }).click()
     await page.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor({ timeout: 35000 })
+    await closeSettings(page)
     assert.deepEqual(await getDescriptor(page), { path: descriptorPath, descriptor })
   }
   await context.setOffline(true)

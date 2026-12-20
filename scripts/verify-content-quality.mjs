@@ -1,3 +1,4 @@
+import { openSettings, closeSettings, verifySettingsLayout } from './settings-test-helpers.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { readPrecache, verifyContentDescriptor } from './content-build.mjs'
@@ -13,6 +14,7 @@ try {
   page.on('pageerror', error => errors.push(error.message))
   const start = performance.now()
   await page.goto(base)
+  await openSettings(page)
   const shell = page.getByText('Aplicación base disponible sin conexión', { exact: true })
   await shell.waitFor()
   const startupMs = performance.now() - start
@@ -45,7 +47,9 @@ try {
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 800 })
     for (let theme = 0; theme < 2; theme++) {
+      await closeSettings(page)
       await page.getByRole('button', { name: 'Cambiar tema claro u oscuro' }).click()
+      await verifySettingsLayout(page)
       const result = await control.evaluate(element => {
         const luma = color => {
           const [r,g,b] = color.match(/[\d.]+/g).slice(0,3).map(Number).map(v => v/255).map(v => v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4)
@@ -72,6 +76,7 @@ try {
   await page.keyboard.press('Escape')
   await dialog.waitFor({ state: 'hidden' })
   assert.ok(await remove.evaluate(element => document.activeElement === element))
+  await closeSettings(page)
   await page.getByRole('button', { name: 'Palabras y frases', exact: true }).click()
   await page.getByRole('searchbox', { name: 'Buscar palabras y frases' }).fill('hola')
   const cards = page.getByRole('button', { name: /^Abrir tarjeta:/ })

@@ -1,3 +1,4 @@
+import { openSettings, closeSettings } from './settings-test-helpers.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { readFileSync } from 'node:fs'
@@ -53,13 +54,14 @@ try {
     } })
   })
   await page.goto(base)
+  await openSettings(page)
   await page.getByText('Aplicación base disponible sin conexión', { exact: true }).waitFor()
-  await page.getByText('Voces y pronunciación', { exact: true }).click()
+  await page.getByRole('heading', { name: 'Voces y pronunciación' }).waitFor()
   await page.getByLabel('Idioma de voz').selectOption('es')
   await page.getByLabel('Voz local').selectOption('0')
   await page.getByText('Voces locales detectadas; el funcionamiento sin internet depende del dispositivo.', { exact: true }).waitFor()
   await page.getByLabel('Voz local').selectOption('')
-  await page.getByText('Voces y pronunciación', { exact: true }).click()
+  await closeSettings(page)
   await page.getByLabel('Buscar tema').fill('saludos')
   await page.getByRole('button', { name: /^Flashcards:/ }).first().click()
   const card = page.locator('.flashcard-container')

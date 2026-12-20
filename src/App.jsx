@@ -4,10 +4,8 @@ import StudyMode from './components/StudyMode';
 import PracticeMode from './components/PracticeMode';
 import HandsFreeMode from './components/HandsFreeMode';
 import StudyTimer from './components/StudyTimer';
-import InstallControl from './components/InstallControl';
-import PwaStatus from './components/PwaStatus';
-import VoiceControl from './components/VoiceControl';
-import ContentControl from './components/ContentControl';
+import SettingsControl from './components/SettingsControl';
+import { VoiceNotice } from './components/VoiceControl';
 import { readPreference, writePreference } from './utils/browserSafety';
 import { ttsEngine } from './utils/ttsEngine';
 import { loadContentJson } from './utils/contentJson';
@@ -125,13 +123,14 @@ function App() {
             <option value="de">🇩🇪 Alemán</option>
           </select>
 
-          <label className="auto-play-toggle">
+          <label className="auto-play-toggle" title="Auto-Play">
             <input
               type="checkbox"
+              aria-label="Auto-Play"
               checked={autoPlay}
               onChange={(e) => setAutoPlay(e.target.checked)}
               style={{ accentColor: 'var(--primary)' }}
-            /> Auto-Play
+            /> <span>Auto-Play</span>
           </label>
 
           <StudyTimer />
@@ -141,15 +140,13 @@ function App() {
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
+          <SettingsControl targetLang={targetLang} isHome={currentView === 'home'} />
         </div>
       </header>
-      <PwaStatus />
-      <ContentControl hidden={currentView !== 'home'} />
-      <VoiceControl targetLang={targetLang} />
+      <VoiceNotice />
 
       {currentView === 'home' && (
         <>
-          <InstallControl />
           {loadState && <section className="pwa-load" aria-label="Carga del mazo">
             {loadState.loading ? <p role="status">Cargando {loadState.module.title}…</p> : <>
               <p role="alert">{loadState.error}</p>

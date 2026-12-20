@@ -9,20 +9,21 @@ Rama: `feature/offline-learning` · [PR #56 en borrador](https://github.com/Jesu
 | Fase | Avance | Referencia |
 |---|---|---|
 | 1 — Auditoría técnica | 100% | [Arquitectura y baseline](phase-01-audit.md) |
-| 2 — PWA | 9/10 (90%); 2.10 física diferida | [Plan y aceptación](phase-02-pwa-plan.md) |
+| 2 — PWA | 9/10 (90%); 2.10 física en curso | [Plan y aceptación](phase-02-pwa-plan.md) |
 | 3 — Contenido descargable | 9/9 (100% técnico) | [Plan](phase-03-content-plan.md) · [Contrato](phase-03-content-contract.md) |
 | 4 — TTS y voces locales | 9/9 (100% técnico) | [Plan](phase-04-tts-plan.md) |
 | 5 — Manos libres | 6/6 (100% técnico) | [Plan](phase-05-hands-free-plan.md) |
 | 6 — Aprendizaje y progreso | 7/7 (100% técnico) | [Plan F6](phase-06-learning-plan.md) |
-| 7 — Auditoría integral | 6/8 aprobadas; revalidación auditoría pendiente | [Plan y aceptación F7](phase-07-acceptance-plan.md) |
+| 7 — Auditoría integral | 6/8 aprobadas; aceptación física en curso | [Plan y aceptación F7](phase-07-acceptance-plan.md) |
 
-**F6 cerrada técnicamente**, incluida auditoría ampliada `7a255f1` con CI push y PR aprobados. F7: 7.01–7.06 aprobadas en `dd6af87`; auditoría posterior con corrección de propiedad de checkpoint, CI y candidato actualizado pendientes. 7.07 diferida por decisión del usuario; 7.08 condicionada a su aceptación física. Android físico pendiente; los porcentajes de fases previas son técnicos.
+**F6 cerrada técnicamente**, incluida auditoría ampliada `7a255f1` con CI push y PR aprobados. F7: 7.01–7.06 aprobadas en `dd6af87`; auditoría posterior aprobada en `3e96210`. 7.07 reanudada: instalación, reconexión, descarga, persistencia y audio italiano offline comprobados por el usuario sobre ese candidato. Mejoras visuales posteriores requieren CI y validación física de su nueva compilación; 7.08 condicionada a aceptación integral. El PR #56 conserva evidencia y SHA por compilación. Los porcentajes de fases previas son técnicos.
 
 ## Requisito transversal: continuidad web
 
 - Una aplicación y base de código. Instalación, Service Worker, descarga, almacenamiento local, voces y manos libres son opcionales; su fallo no debe impedir el estudio web textual online.
 - Flashcards y Práctica independientes de Manos libres. Sin dependencia de servicios remotos de voz ni fallback remoto silencioso.
 - Separar shell, contenido, voz, preferencias y progreso. Reparar o eliminar recursos offline sin borrar datos de estudio ni cachés ajenas.
+- Ajustes (engranaje): conectividad, contenido, instalación, actualizaciones y voz; no cancelar descarga al cerrar el diálogo. Gestión de contenido desde temas, alertas de estudio visibles. Flashcards y Práctica comparten navegación inferior fija.
 - Mantener compatibilidad de versiones, actualizaciones naturales, errores recuperables y alternativas textuales. No prometer permanencia de almacenamiento ni audio con pantalla bloqueada.
 - KISS: cambios pequeños, reutilizar módulos, dependencias solo si son indispensables. Verificar conexión GitHub, HEAD y Actions pendientes; resolver bloqueos reales; suites acumulativas al cierre de fase o auditoría solicitada.
 - No modificar mazos, catálogo, despliegue ni main; no merge ni publicación sin autorización. No guardar secretos ni datos personales.

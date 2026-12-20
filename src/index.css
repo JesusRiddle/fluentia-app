@@ -714,6 +714,7 @@ html, body {
     .header-language {
         flex: 0 1 102px;
         width: 102px;
+        min-width: 0;
         max-width: 102px;
         padding: 6px 3px;
         font-size: 0.73rem;
@@ -725,10 +726,6 @@ html, body {
         flex: 0 0 auto;
         margin: 0;
         padding: 7px 3px;
-    }
-
-    .auto-play-toggle span {
-        display: none;
     }
 
     .auto-play-toggle input {
@@ -755,6 +752,14 @@ html, body {
     .view {
         padding: 10px 16px 32px;
     }
+}
+
+/* Mantener accesible Auto-Play sin saturar la barra compacta. */
+@media (max-width: 640px) {
+    .study-timer-btn.is-running, .study-timer-btn.is-ringing { width: auto; gap: 2px; }
+}
+@media (max-width: 350px) {
+    .auto-play-toggle span { display: none; }
 }
 
 /* Móviles especialmente estrechos */
@@ -1120,7 +1125,7 @@ html, body {
     color: var(--muted);
 }
 
-/* PWA installation: home only, outside the compact header. */
+/* PWA installation: home only, in settings. */
 .pwa-install {
     max-width: 850px;
     margin: 10px auto 0;
@@ -1216,3 +1221,45 @@ html, body {
 
 .hands-free-recovery { height: auto; min-height: 0; display: grid; gap: 8px; padding: 14px; text-align: left; }
 .hands-free-view select { max-width: 100%; min-height: 44px; }
+
+/* Ajustes: diálogo nativo, independiente de la sesión de estudio. */
+.settings-trigger { position: relative; }
+.settings-indicator {
+    position: absolute; top: 4px; right: 4px;
+    width: 8px; height: 8px; border-radius: 50%; background: var(--primary);
+}
+.settings-dialog {
+    width: min(480px, calc(100% - 24px));
+    max-height: min(85dvh, 720px);
+    padding: 0; border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+    background: var(--bg); color: var(--text); box-shadow: var(--shadow-lg);
+    font-family: var(--font); overflow: hidden;
+}
+.settings-dialog[open] { display: flex; flex-direction: column; }
+.settings-dialog::backdrop { background: #080a1599; }
+.settings-heading {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-shrink: 0; padding: 8px 16px; background: var(--card-bg);
+    border-bottom: 1px solid var(--card-border);
+}
+.settings-heading h2 { margin: 0; font-size: 1.15rem; }
+.settings-heading .icon-btn { width: 44px; height: 44px; }
+.settings-body { overflow-y: auto; min-height: 0; padding: 12px 16px 16px; overscroll-behavior: contain; }
+.settings-body .pwa-status, .settings-body .pwa-update, .settings-body .pwa-install {
+    margin: 0 0 12px; padding: 0; text-align: left; justify-content: flex-start;
+}
+.settings-body .content-control { margin: 0 0 12px; }
+.settings-body .content-info { flex-basis: 100%; }
+.settings-body .content-actions { width: 100%; }
+.settings-body .content-actions .pill-btn { max-width: 100%; white-space: normal; }
+.settings-note { font-size: .85rem; color: var(--muted); }
+.voice-settings { display: grid; gap: 8px; width: 100%; }
+.voice-settings h3 { margin: 0; font-size: 1rem; color: var(--text); }
+.voice-settings label { display: grid; gap: 4px; }
+.voice-settings select {
+    min-height: 44px; min-width: 0; width: 100%; padding: 6px 10px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--card-bg); color: var(--text); font: inherit;
+}
+.voice-settings .pill-btn { min-height: 44px; justify-self: start; }
+.voice-settings p { margin: 0; }
