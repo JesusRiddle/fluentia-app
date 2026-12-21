@@ -1,6 +1,6 @@
 # Fluentia
 
-Versión 1.1.1 · PWA actualizable.
+Versión 1.1.2 · PWA actualizable.
 
 Vocabulario y expresiones desde el español mexicano, organizados por nivel, categoría y tema.
 

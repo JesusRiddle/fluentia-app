@@ -1315,7 +1315,13 @@ html, body {
 .update-version strong { text-align: right; font-variant-numeric: tabular-nums; }
 .update-changes ul { margin: 0; padding-inline-start: 20px; }
 .update-changes li + li { margin-top: 4px; }
-.settings-update .pill-btn:disabled { opacity: .55; cursor: not-allowed; }
+.settings-update .settings-status-pill.is-update { color: var(--primary-dark); background: var(--primary-soft); }
+.settings-update .update-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.settings-update .update-actions .pill-btn { width: 100%; }
+.settings-update .update-primary { background: #5A48D8; color: #fff; border-color: #5A48D8; font-weight: 700; }
+.settings-update .update-primary:not(:disabled):hover { background: #4935BB; color: #fff; border-color: #4935BB; }
+.settings-update .update-search-waiting { width: 100%; color: var(--muted); background: var(--bg); }
+.settings-update .pill-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
 
 .settings-body .content-info p { margin: 4px 0 0; }
 .settings-body .content-info .settings-status-row { margin-top: 4px; }
