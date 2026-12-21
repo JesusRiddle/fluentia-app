@@ -1,11 +1,11 @@
 import { useState, useSyncExternalStore } from 'react'
 import { version as appVersion } from '../../package.json'
-import { getUpdateState, getWaitingVersion, subscribeUpdate, checkForUpdate, applyUpdate } from '../pwa/register.js'
+import { getUpdateState, getWaitingRelease, subscribeUpdate, checkForUpdate, applyUpdate } from '../pwa/register.js'
 
 export default function UpdateNotice({ online, studyIdle, contentIdle, onPrepareUpdate }) {
   const state = useSyncExternalStore(subscribeUpdate, getUpdateState)
-  const availableVersion = useSyncExternalStore(subscribeUpdate, getWaitingVersion)
-  const [dismissed, setDismissed] = useState(false)
+  const available = useSyncExternalStore(subscribeUpdate, getWaitingRelease)
+  const [showChanges, setShowChanges] = useState(false)
   const [message, setMessage] = useState('')
   const [search, setSearch] = useState(null)
   const busy = search === 'checking' || state === 'installing' || state === 'applying'
@@ -23,7 +23,7 @@ export default function UpdateNotice({ online, studyIdle, contentIdle, onPrepare
   return <section className="settings-update" aria-label="Actualización de Fluentia">
     <h3 className="settings-update-title">Actualizaciones</h3>
     <p>Versión actual: <strong>{appVersion}</strong></p>
-    {(state === 'waiting' || state === 'applying') && <p>Versión disponible: <strong>{availableVersion || 'No identificada'}</strong></p>}
+    {(state === 'waiting' || state === 'applying') && <p>Versión disponible: <strong>{available?.version || (available?.status === 'loading' ? 'Consultando…' : 'No identificada')}</strong></p>}
     {state === 'installing' && <p role="status">Preparando nueva versión…</p>}
     {state === 'applying' && <div role="status">
       <p className="settings-update-title">Actualizando Fluentia…</p>
@@ -32,14 +32,17 @@ export default function UpdateNotice({ online, studyIdle, contentIdle, onPrepare
     {state === 'failed' && <p role="status">No se pudo actualizar. Puedes seguir usando Fluentia.</p>}
     {state === 'waiting' && <>
       <p className="settings-update-title" role="status">Nueva versión disponible.</p>
-      {!dismissed ? <>
-        <p>{!studyIdle ? 'Termina tu sesión y el temporizador antes de actualizar.' : !contentIdle ? 'Espera a que termine la operación de contenido.' : 'Tu actualización está lista.'}</p>
-        {message && <p role="status">{message}</p>}
-        <div className="content-actions">
-          <button type="button" className="pill-btn content-primary" disabled={!studyIdle || !contentIdle} onClick={updateNow}>Actualizar ahora</button>
-          <button type="button" className="pill-btn" onClick={() => setDismissed(true)}>Más tarde</button>
-        </div>
-      </> : <button type="button" className="pill-btn" onClick={() => setDismissed(false)}>Ver cómo actualizar</button>}
+      <p>{!studyIdle ? 'Termina tu sesión y el temporizador antes de actualizar.' : !contentIdle ? 'Espera a que termine la operación de contenido.' : 'Tu actualización está lista.'}</p>
+      {message && <p role="status">{message}</p>}
+      <div className="content-actions">
+        <button type="button" className="pill-btn content-primary" disabled={!studyIdle || !contentIdle} onClick={updateNow}>Actualizar ahora</button>
+        <button type="button" className="pill-btn" aria-expanded={showChanges} aria-controls="update-changes" onClick={() => setShowChanges(value => !value)}>{showChanges ? 'Ocultar cambios' : 'Ver cambios'}</button>
+      </div>
+      <div id="update-changes" className="update-changes" aria-label="Novedades de la versión" hidden={!showChanges}>
+        {available?.status === 'loading' ? <p role="status">Consultando novedades…</p> : available?.changes?.length ?
+          <ul>{available.changes.map((change, index) => <li key={index}>{change}</li>)}</ul> :
+          <p>Las novedades de esta versión no están disponibles.</p>}
+      </div>
     </>}
     {state !== 'applying' && <>
       {!online && <p role="status">Conéctate a internet para buscar actualizaciones.</p>}

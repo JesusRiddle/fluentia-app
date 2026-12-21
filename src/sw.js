@@ -1,4 +1,5 @@
 import { version as appVersion } from '../package.json'
+import releaseNotes from './pwa/release-notes.json'
 import { BUNDLE_HEADER, VERSION_HEADER, ERROR_HEADER } from './pwa/contentProtocol.js'
 import { contentReadError, readContent } from './pwa/contentRead.js'
 import { startContentDownload, cancelContentDownload, contentStatus, deleteContent } from './pwa/contentDownload.js'
@@ -142,7 +143,7 @@ self.addEventListener('message', event => {
   const type = event.data?.type
   if (!event.ports[0]) return
   if (type === 'FLUENTIA_GET_APP_VERSION') {
-    if (scopedClient(event.source?.url)) event.ports[0].postMessage({ version: appVersion })
+    if (scopedClient(event.source?.url)) event.ports[0].postMessage({ version: appVersion, changes: releaseNotes[appVersion] ?? [] })
     return
   }
   if (type === 'FLUENTIA_APPLY_UPDATE') {

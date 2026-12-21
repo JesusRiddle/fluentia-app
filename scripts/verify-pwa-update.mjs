@@ -12,6 +12,9 @@ const source = 'package.json'
 const original = readFileSync(source, 'utf8')
 const currentVersion = JSON.parse(original).version
 const nextVersion = '99.0.0'
+const notesPath = 'src/pwa/release-notes.json'
+const originalNotes = readFileSync(notesPath, 'utf8')
+const nextChanges = ['Primera mejora de prueba.', 'Segunda mejora de prueba.']
 const first = join(temp, 'first')
 const second = join(temp, 'second')
 const prefix = '/fluentia-app/'
@@ -21,11 +24,13 @@ try {
   // Generate a real second build with distinct content hashes.
   try {
     writeFileSync(source, original.replace(`"version": "${currentVersion}"`, `"version": "${nextVersion}"`))
+    writeFileSync(notesPath, JSON.stringify({ ...JSON.parse(originalNotes), [nextVersion]: nextChanges }, null, 2) + '\n')
     const build = spawnSync('npm', ['run', 'build'], { stdio: 'inherit' })
     assert.equal(build.status, 0)
     cpSync('dist', second, { recursive: true })
   } finally {
     writeFileSync(source, original)
+    writeFileSync(notesPath, originalNotes)
     rmSync('dist', { recursive: true, force: true })
     cpSync(first, 'dist', { recursive: true })
   }
@@ -97,8 +102,12 @@ try {
   await a.getByText('Versión disponible: ' + nextVersion, { exact: true }).waitFor()
   await b.getByText('Versión disponible: ' + nextVersion, { exact: true }).waitFor()
   assert.equal(await a.getByRole('button', { name: 'Actualizar ahora' }).isDisabled(), true, 'Active study and timer must block activation')
-  await a.getByRole('button', { name: 'Más tarde' }).click()
-  await a.getByRole('button', { name: 'Ver cómo actualizar' }).waitFor()
+  await a.getByRole('button', { name: 'Ver cambios' }).click()
+  for (const change of nextChanges) await a.getByText(change, { exact: true }).waitFor()
+  assert.equal(await a.getByRole('button', { name: 'Actualizar ahora' }).isDisabled(), true)
+  await a.getByRole('button', { name: 'Ocultar cambios' }).click()
+  await a.getByText(nextChanges[0], { exact: true }).waitFor({ state: 'hidden' })
+  await a.getByRole('button', { name: 'Ver cambios' }).waitFor()
   await closeSettings(a)
   await a.locator('.study-timer-btn.is-running').waitFor()
   await a.getByRole('button', { name: '← Regresar', exact: true }).waitFor()
@@ -199,7 +208,7 @@ try {
   assert.equal(await client.getByLabel('Idioma objetivo').inputValue(), 'it')
   assert.equal(await client.evaluate(() => localStorage.getItem('fluentia:review-cards:v1')), '{"explicit":["2"]}')
   await explicitContext.close()
-  console.log('Update verified: two real builds, failed install, waiting, postponement, active study/timer, two clients, natural and explicit guarded activation, preferences and cache isolation')
+  console.log('Update verified: two real builds, failed install, waiting, release notes, active study/timer, two clients, natural and explicit guarded activation, preferences and cache isolation')
 } finally {
   await browser?.close()
   server?.close()

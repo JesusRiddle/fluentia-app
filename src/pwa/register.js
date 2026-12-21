@@ -5,13 +5,13 @@ let updateState = 'idle'
 let registration = null
 let checking = null
 let versionWorker = null
-let waitingVersion = null
+let waitingRelease = null
 let requestedWorker = null
 const listeners = new Set()
 const updateListeners = new Set()
 export const getRegistrationState = () => registrationState
 export const getUpdateState = () => updateState
-export const getWaitingVersion = () => waitingVersion
+export const getWaitingRelease = () => waitingRelease
 function subscribe(set, listener) {
   set.add(listener)
   return () => set.delete(listener)
@@ -27,10 +27,10 @@ function publishUpdate(state) {
   updateState = state
   updateListeners.forEach(listener => listener())
 }
-function inspectWaitingVersion(worker) {
+function inspectWaitingRelease(worker) {
   if (worker === versionWorker) return
   versionWorker = worker
-  waitingVersion = worker ? 'Consultando…' : null
+  waitingRelease = worker ? { status: 'loading' } : null
   updateListeners.forEach(listener => listener())
   if (!worker) return
   const channel = new MessageChannel()
@@ -38,11 +38,14 @@ function inspectWaitingVersion(worker) {
     clearTimeout(timer)
     channel.port1.close()
     if (versionWorker !== worker) return
-    waitingVersion = typeof value === 'string' && /^\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(value) ? value : 'No identificada'
+    const version = value?.version
+    const valid = typeof version === 'string' && /^\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(version)
+    const changes = valid && Array.isArray(value.changes) ? value.changes.filter(change => typeof change === 'string' && change.trim()) : []
+    waitingRelease = { status: 'ready', version: valid ? version : null, changes }
     updateListeners.forEach(listener => listener())
   }
   const timer = setTimeout(() => finish(null), 4000)
-  channel.port1.onmessage = event => finish(event.data?.version)
+  channel.port1.onmessage = event => finish(event.data)
   try { worker.postMessage({ type: 'FLUENTIA_GET_APP_VERSION' }, [channel.port2]) }
   catch { finish(null) }
 }
@@ -50,7 +53,7 @@ function observeRegistration(reg, container) {
   const observed = new WeakSet()
   const refresh = () => {
     if (requestedWorker) return
-    inspectWaitingVersion(container.controller ? reg.waiting : null)
+    inspectWaitingRelease(container.controller ? reg.waiting : null)
     if (reg.waiting && container.controller) publishUpdate('waiting')
     else if (reg.installing && container.controller) publishUpdate('installing')
     else if (updateState !== 'failed') publishUpdate('idle')

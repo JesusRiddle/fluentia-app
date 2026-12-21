@@ -2,6 +2,13 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { integrity, readPrecache, verifyContentDescriptor } from './content-build.mjs'
 
+const release = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version
+const releaseNotes = JSON.parse(readFileSync(new URL('../src/pwa/release-notes.json', import.meta.url), 'utf8'))
+assert.ok(Object.hasOwn(releaseNotes, release), 'Missing notes for the current release: ' + release)
+for (const [version, changes] of Object.entries(releaseNotes)) {
+  assert.match(version, /^\d+\.\d+\.\d+$/)
+  assert.ok(Array.isArray(changes) && changes.length > 0 && changes.every(change => typeof change === 'string' && change.trim()), 'Invalid release notes: ' + version)
+}
 const read = path => readFileSync(new URL('../dist/' + path, import.meta.url))
 const html = read('index.html').toString()
 const manifest = JSON.parse(read('manifest.webmanifest'))
