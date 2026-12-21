@@ -1275,7 +1275,7 @@ html, body {
 .settings-body > section { padding: 10px 0; margin: 0; border-bottom: 1px solid var(--border); }
 .settings-body > .content-control {
     display: grid; gap: 6px; border: 0; border-bottom: 1px solid var(--border);
-    border-radius: 0; background: transparent;
+    border-radius: 0; background: var(--card-bg);
 }
 .settings-body > section:last-child { border-bottom: 0; }
 .settings-body .content-actions:empty { display: none; }
@@ -1343,7 +1343,7 @@ html, body {
 .pill-btn.content-danger { background: #B42336; border-color: #B42336; color: #fff; font-weight: 700; }
 .pill-btn.content-danger:hover { background: #941C2C; border-color: #941C2C; }
 .settings-body .content-control > .content-actions .content-danger {
-    background: transparent; border-color: var(--settings-danger); color: var(--settings-danger);
+    background: var(--card-bg); border-color: var(--settings-danger); color: var(--settings-danger);
 }
 .settings-body .content-control > .content-actions .content-danger:hover {
     background: color-mix(in srgb, var(--settings-danger) 8%, var(--card-bg));
