@@ -22,8 +22,8 @@ export default function UpdateNotice({ online, studyIdle, contentIdle, onPrepare
   }
   return <section className="settings-update" aria-label="Actualización de Fluentia">
     <h3 className="settings-update-title">Actualizaciones</h3>
-    <p>Versión actual: <strong>{appVersion}</strong></p>
-    {(state === 'waiting' || state === 'applying') && <p>Versión disponible: <strong>{available?.version || (available?.status === 'loading' ? 'Consultando…' : 'No identificada')}</strong></p>}
+    <p className="update-version"><span>Versión actual: </span><strong>{appVersion}</strong></p>
+    {(state === 'waiting' || state === 'applying') && <p className="update-version"><span>Versión disponible: </span><strong>{available?.version || (available?.status === 'loading' ? 'Consultando…' : 'No identificada')}</strong></p>}
     {state === 'installing' && <p role="status">Preparando nueva versión…</p>}
     {state === 'applying' && <div role="status">
       <p className="settings-update-title">Actualizando Fluentia…</p>
@@ -44,14 +44,11 @@ export default function UpdateNotice({ online, studyIdle, contentIdle, onPrepare
           <p>Las novedades de esta versión no están disponibles.</p>}
       </div>
     </>}
-    {state !== 'applying' && <>
-      {!online && <p role="status">Conéctate a internet para buscar actualizaciones.</p>}
-      {online && state === 'idle' && search === 'current' && <p role="status">Fluentia está al día.</p>}
-      {online && state === 'idle' && search === 'unavailable' && <p role="status">La búsqueda no está disponible todavía.</p>}
-      {online && state === 'idle' && search === 'failed' && <p role="status">No se pudo comprobar si hay actualizaciones.</p>}
-      <button type="button" className="pill-btn" disabled={!online || busy || state === 'waiting'} onClick={check}>
-        {search === 'checking' ? 'Buscando actualizaciones…' : 'Buscar actualizaciones'}
-      </button>
-    </>}
+    {!online && state !== 'applying' && <p role="status">Conéctate a internet para buscar actualizaciones.</p>}
+    {search === 'checking' && state === 'idle' && <p role="status">Buscando actualizaciones…</p>}
+    {online && state === 'idle' && search === 'current' && <p role="status">Fluentia está al día.</p>}
+    {online && state === 'idle' && search === 'unavailable' && <p role="status">La búsqueda no está disponible todavía.</p>}
+    {online && state === 'idle' && search === 'failed' && <p role="status">No se pudo comprobar si hay actualizaciones.</p>}
+    <button type="button" className="pill-btn" disabled={!online || busy || state === 'waiting'} onClick={check}>Buscar actualizaciones</button>
   </section>
 }

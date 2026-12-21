@@ -1324,6 +1324,8 @@ html, body {
 }
 .settings-update h3, .settings-update p { margin: 0 0 8px; }
 .settings-update-title { font-size: 1rem; font-weight: 750; color: var(--primary-dark); }
+.update-version { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.update-version strong { text-align: right; font-variant-numeric: tabular-nums; }
 .settings-update .pill-btn { min-height: 44px; }
 .settings-voice { font-size: .85rem; color: var(--muted); }
 .settings-voice .voice-settings select { font-size: .9rem; }
