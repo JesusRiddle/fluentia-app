@@ -1,21 +1,18 @@
 import { useState, useSyncExternalStore } from 'react'
-import { getUpdateState, subscribeUpdate, checkForUpdate, applyUpdate } from '../pwa/register.js'
+import { version as appVersion } from '../../package.json'
+import { getUpdateState, getWaitingRelease, subscribeUpdate, checkForUpdate, applyUpdate } from '../pwa/register.js'
 
 export default function UpdateNotice({ online, studyIdle, contentIdle, onPrepareUpdate }) {
   const state = useSyncExternalStore(subscribeUpdate, getUpdateState)
-  const [dismissed, setDismissed] = useState(false)
+  const available = useSyncExternalStore(subscribeUpdate, getWaitingRelease)
+  const [showChanges, setShowChanges] = useState(false)
   const [message, setMessage] = useState('')
-  if (state === 'idle') return null
-  if (state === 'installing') return <p className="settings-update" role="status">Preparando nueva versión…</p>
-  if (state === 'applying') return <section className="settings-update" role="status">
-    <p className="settings-update-title">Actualizando Fluentia…</p>
-    <p>La app se recargará sola. Si tarda demasiado, cierra Fluentia y vuelve a abrirla.</p>
-  </section>
-  if (state === 'failed') return <section className="settings-update" aria-label="Actualización de Fluentia">
-    <p role="status">No se pudo actualizar. Puedes seguir usando Fluentia.</p>
-    {!online && <p>Conéctate a internet para reintentar.</p>}
-    <button type="button" className="pill-btn" disabled={!online} onClick={checkForUpdate}>Reintentar actualización</button>
-  </section>
+  const [search, setSearch] = useState(null)
+  const busy = search === 'checking' || state === 'installing' || state === 'applying'
+  const check = async () => {
+    setSearch('checking')
+    setSearch(await checkForUpdate())
+  }
   const updateNow = async () => {
     setMessage('')
     onPrepareUpdate?.()
@@ -24,14 +21,34 @@ export default function UpdateNotice({ online, studyIdle, contentIdle, onPrepare
     else if (result !== 'accepted') setMessage('No se pudo aplicar la actualización. Cierra Fluentia y vuelve a abrirla.')
   }
   return <section className="settings-update" aria-label="Actualización de Fluentia">
-    <p className="settings-update-title" role="status">Nueva versión disponible.</p>
-    {!dismissed ? <>
+    <h3 className="settings-update-title">Actualizaciones</h3>
+    <p className="update-version"><span>Versión actual: </span><strong>{appVersion}</strong></p>
+    {(state === 'waiting' || state === 'applying') && <p className="update-version"><span>Versión disponible: </span><strong>{available?.version || (available?.status === 'loading' ? 'Consultando…' : 'No identificada')}</strong></p>}
+    {state === 'installing' && <p role="status">Preparando nueva versión…</p>}
+    {state === 'applying' && <div role="status">
+      <p className="settings-update-title">Actualizando Fluentia…</p>
+      <p>La app se recargará sola. Si tarda demasiado, cierra Fluentia y vuelve a abrirla.</p>
+    </div>}
+    {state === 'failed' && <p role="status">No se pudo actualizar. Puedes seguir usando Fluentia.</p>}
+    {state === 'waiting' && <>
+      <p className="settings-update-title" role="status">Nueva versión disponible.</p>
       <p>{!studyIdle ? 'Termina tu sesión y el temporizador antes de actualizar.' : !contentIdle ? 'Espera a que termine la operación de contenido.' : 'Tu actualización está lista.'}</p>
       {message && <p role="status">{message}</p>}
       <div className="content-actions">
         <button type="button" className="pill-btn content-primary" disabled={!studyIdle || !contentIdle} onClick={updateNow}>Actualizar ahora</button>
-        <button type="button" className="pill-btn" onClick={() => setDismissed(true)}>Más tarde</button>
+        <button type="button" className="pill-btn" aria-expanded={showChanges} aria-controls="update-changes" onClick={() => setShowChanges(value => !value)}>{showChanges ? 'Ocultar cambios' : 'Ver cambios'}</button>
       </div>
-    </> : <button type="button" className="pill-btn" onClick={() => setDismissed(false)}>Ver cómo actualizar</button>}
+      <div id="update-changes" className="update-changes" aria-label="Novedades de la versión" hidden={!showChanges}>
+        {available?.status === 'loading' ? <p role="status">Consultando novedades…</p> : available?.changes?.length ?
+          <ul>{available.changes.map((change, index) => <li key={index}>{change}</li>)}</ul> :
+          <p>Las novedades de esta versión no están disponibles.</p>}
+      </div>
+    </>}
+    {!online && state !== 'applying' && <p role="status">Conéctate a internet para buscar actualizaciones.</p>}
+    {search === 'checking' && state === 'idle' && <p role="status">Buscando actualizaciones…</p>}
+    {online && state === 'idle' && search === 'current' && <p role="status">Fluentia está al día.</p>}
+    {online && state === 'idle' && search === 'unavailable' && <p role="status">La búsqueda no está disponible todavía.</p>}
+    {online && state === 'idle' && search === 'failed' && <p role="status">No se pudo comprobar si hay actualizaciones.</p>}
+    <button type="button" className="pill-btn" disabled={!online || busy || state === 'waiting'} onClick={check}>Buscar actualizaciones</button>
   </section>
 }

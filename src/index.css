@@ -1322,8 +1322,10 @@ html, body {
     border: 1px solid var(--card-border); border-radius: var(--radius);
     font-size: .85rem; line-height: 1.4; color: var(--text); overflow-wrap: anywhere;
 }
-.settings-update p { margin: 0 0 8px; }
+.settings-update h3, .settings-update p { margin: 0 0 8px; }
 .settings-update-title { font-size: 1rem; font-weight: 750; color: var(--primary-dark); }
+.update-version { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.update-version strong { text-align: right; font-variant-numeric: tabular-nums; }
 .settings-update .pill-btn { min-height: 44px; }
 .settings-voice { font-size: .85rem; color: var(--muted); }
 .settings-voice .voice-settings select { font-size: .9rem; }
@@ -1332,4 +1334,7 @@ html, body {
 .pill-btn.content-danger { background: #B42336; border-color: #B42336; color: #fff; font-weight: 700; }
 .pill-btn.content-danger:hover { background: #941C2C; border-color: #941C2C; }
 .settings-update .content-actions { margin-top: 8px; }
+.update-changes { margin: 8px 0; }
+.update-changes ul { margin: 0; padding-inline-start: 20px; }
+.update-changes li + li { margin-top: 4px; }
 .settings-update .pill-btn:disabled { opacity: .55; cursor: not-allowed; }
