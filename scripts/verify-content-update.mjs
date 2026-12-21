@@ -102,8 +102,10 @@ try {
   await a.getByRole('button', { name: 'Buscar actualizaciones' }).click()
   await a.getByText('Nueva versión disponible.', { exact: true }).waitFor({ timeout: 30000 })
   await b.getByText('Nueva versión disponible.', { exact: true }).waitFor()
-  await a.getByRole('button', { name: 'Más tarde' }).click()
-  await a.getByRole('button', { name: 'Ver cómo actualizar' }).waitFor()
+  await a.getByRole('button', { name: 'Ver cambios' }).click()
+  await a.getByRole('button', { name: 'Ocultar cambios' }).waitFor()
+  await a.getByRole('button', { name: 'Ocultar cambios' }).click()
+  assert.ok(await a.evaluate(async () => !!(await navigator.serviceWorker.getRegistration()).waiting), 'Viewing changes must not activate the new worker')
   await context.setOffline(true)
   assert.deepEqual(await read(b, deck.path, old.bundlePath), { status: 200, version: old.contentId, body: original })
   for (const entry of old.resources.filter(entry => entry.type === 'index')) {
