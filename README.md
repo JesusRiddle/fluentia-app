@@ -1,6 +1,6 @@
 # Fluentia
 
-Versión 1.0.0 · PWA actualizable.
+Versión 1.1.0 · PWA actualizable.
 
 Vocabulario y expresiones desde el español mexicano, organizados por nivel, categoría y tema.
 
@@ -18,7 +18,7 @@ Elige inglés, francés, italiano, portugués o alemán; busca por tema, palabra
 
 La web y la app instalable son la misma PWA. Con internet, abre **Ajustes** desde temas: instala si lo deseas, verifica «App lista para abrir sin internet», descarga el contenido y prepara las voces locales de español e idioma objetivo en el dispositivo. La instalación no descarga mazos ni voces. Antes de salir de la red, comprueba audio y acceso a un mazo no visitado. Si falla la voz, puedes estudiar texto; si falla la capacidad offline, sigue usando la web con conexión.
 
-Si aparece una nueva versión en Ajustes, posponla o elige «Actualizar ahora» desde temas, sin sesión, temporizador, operaciones de contenido ni otras ventanas de Fluentia. Si cambió el paquete, descarga la versión correspondiente antes de volver a estudiar sin red. No borres datos del sitio: allí viven tus preferencias, marcas y progreso.
+En Ajustes consulta la versión actual y pulsa «Buscar actualizaciones» cuando tengas conexión. Si aparece una nueva versión (con su número cuando el worker lo comunica), posponla o elige «Actualizar ahora» desde temas, sin sesión, temporizador, operaciones de contenido ni otras ventanas de Fluentia. Si cambió el paquete, descarga la versión correspondiente antes de volver a estudiar sin red. No borres datos del sitio: allí viven tus preferencias, marcas y progreso.
 
 La PWA está publicada; **la sesión física de 60 minutos sin red ni cable sigue pendiente**. No se garantiza reproducción con pantalla bloqueada ni almacenamiento permanente.
 

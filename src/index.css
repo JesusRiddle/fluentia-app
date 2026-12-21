@@ -1322,7 +1322,7 @@ html, body {
     border: 1px solid var(--card-border); border-radius: var(--radius);
     font-size: .85rem; line-height: 1.4; color: var(--text); overflow-wrap: anywhere;
 }
-.settings-update p { margin: 0 0 8px; }
+.settings-update h3, .settings-update p { margin: 0 0 8px; }
 .settings-update-title { font-size: 1rem; font-weight: 750; color: var(--primary-dark); }
 .settings-update .pill-btn { min-height: 44px; }
 .settings-voice { font-size: .85rem; color: var(--muted); }

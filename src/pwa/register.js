@@ -3,12 +3,15 @@ import { getServiceWorker } from '../utils/browserSafety.js'
 let registrationState = 'pending'
 let updateState = 'idle'
 let registration = null
-let checking = false
+let checking = null
+let versionWorker = null
+let waitingVersion = null
 let requestedWorker = null
 const listeners = new Set()
 const updateListeners = new Set()
 export const getRegistrationState = () => registrationState
 export const getUpdateState = () => updateState
+export const getWaitingVersion = () => waitingVersion
 function subscribe(set, listener) {
   set.add(listener)
   return () => set.delete(listener)
@@ -24,10 +27,30 @@ function publishUpdate(state) {
   updateState = state
   updateListeners.forEach(listener => listener())
 }
+function inspectWaitingVersion(worker) {
+  if (worker === versionWorker) return
+  versionWorker = worker
+  waitingVersion = worker ? 'Consultando…' : null
+  updateListeners.forEach(listener => listener())
+  if (!worker) return
+  const channel = new MessageChannel()
+  const finish = value => {
+    clearTimeout(timer)
+    channel.port1.close()
+    if (versionWorker !== worker) return
+    waitingVersion = typeof value === 'string' && /^\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(value) ? value : 'No identificada'
+    updateListeners.forEach(listener => listener())
+  }
+  const timer = setTimeout(() => finish(null), 4000)
+  channel.port1.onmessage = event => finish(event.data?.version)
+  try { worker.postMessage({ type: 'FLUENTIA_GET_APP_VERSION' }, [channel.port2]) }
+  catch { finish(null) }
+}
 function observeRegistration(reg, container) {
   const observed = new WeakSet()
   const refresh = () => {
     if (requestedWorker) return
+    inspectWaitingVersion(container.controller ? reg.waiting : null)
     if (reg.waiting && container.controller) publishUpdate('waiting')
     else if (reg.installing && container.controller) publishUpdate('installing')
     else if (updateState !== 'failed') publishUpdate('idle')
@@ -81,14 +104,24 @@ export function applyUpdate() {
   })
 }
 export async function checkForUpdate() {
-  if (!registration || checking || !navigator.onLine || registration.installing || registration.waiting) return
-  checking = true
-  try {
-    await registration.update()
-    if (updateState === 'failed' && !registration.installing) publishUpdate('idle')
-  } catch {
-    if (registration.active && !registration.waiting) publishUpdate('failed')
-  } finally { checking = false }
+  if (!navigator.onLine) return 'offline'
+  if (!registration?.active || !getServiceWorker()?.controller) return 'unavailable'
+  if (registration.waiting) return 'waiting'
+  if (registration.installing || requestedWorker) return 'installing'
+  if (checking) return checking
+  if (updateState === 'failed') publishUpdate('idle')
+  checking = (async () => {
+    try {
+      await registration.update()
+      if (registration.waiting) return 'waiting'
+      if (registration.installing) return 'installing'
+      return updateState === 'failed' ? 'failed' : 'current'
+    } catch {
+      if (registration.active && !registration.waiting) publishUpdate('failed')
+      return 'failed'
+    } finally { checking = null }
+  })()
+  return checking
 }
 export async function registerShell() {
   const worker = getServiceWorker()

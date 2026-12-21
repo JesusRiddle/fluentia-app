@@ -8,8 +8,10 @@ import { tmpdir } from 'node:os'
 import { join, resolve, extname } from 'node:path'
 
 const temp = mkdtempSync(join(tmpdir(), 'fluentia-update-'))
-const source = 'src/components/UpdateNotice.jsx'
+const source = 'package.json'
 const original = readFileSync(source, 'utf8')
+const currentVersion = JSON.parse(original).version
+const nextVersion = '99.0.0'
 const first = join(temp, 'first')
 const second = join(temp, 'second')
 const prefix = '/fluentia-app/'
@@ -18,7 +20,7 @@ try {
   cpSync('dist', first, { recursive: true })
   // Generate a real second build with distinct content hashes.
   try {
-    writeFileSync(source, original.replace('Nueva versión disponible.', 'Nueva versión disponible (segunda compilación).'))
+    writeFileSync(source, original.replace(`"version": "${currentVersion}"`, `"version": "${nextVersion}"`))
     const build = spawnSync('npm', ['run', 'build'], { stdio: 'inherit' })
     assert.equal(build.status, 0)
     cpSync('dist', second, { recursive: true })
@@ -55,6 +57,15 @@ try {
   const a = await context.newPage()
   await a.goto(base)
   await checkShell(a)
+  await openSettings(a)
+  await a.getByText('Versión actual: ' + currentVersion, { exact: true }).waitFor()
+  await a.getByRole('button', { name: 'Buscar actualizaciones', exact: true }).click()
+  await a.getByText('Fluentia está al día.', { exact: true }).waitFor()
+  await context.setOffline(true)
+  await a.getByText('Conéctate a internet para buscar actualizaciones.', { exact: true }).waitFor()
+  assert.equal(await a.getByRole('button', { name: 'Buscar actualizaciones', exact: true }).isDisabled(), true)
+  await context.setOffline(false)
+  await closeSettings(a)
   const b = await context.newPage()
   await b.goto(base)
   await openSettings(b)
@@ -79,9 +90,12 @@ try {
   await a.getByRole('button', { name: '← Regresar', exact: true }).waitFor()
   failAssets = false
   await openSettings(a)
-  await a.getByRole('button', { name: 'Reintentar actualización' }).click()
+  await a.getByRole('button', { name: 'Buscar actualizaciones' }).click()
   await a.getByText('Nueva versión disponible.', { exact: true }).waitFor({ timeout: 30000 })
   await b.getByText('Nueva versión disponible.', { exact: true }).waitFor({ timeout: 30000 })
+  await a.getByText('Versión actual: ' + currentVersion, { exact: true }).waitFor()
+  await a.getByText('Versión disponible: ' + nextVersion, { exact: true }).waitFor()
+  await b.getByText('Versión disponible: ' + nextVersion, { exact: true }).waitFor()
   assert.equal(await a.getByRole('button', { name: 'Actualizar ahora' }).isDisabled(), true, 'Active study and timer must block activation')
   await a.getByRole('button', { name: 'Más tarde' }).click()
   await a.getByRole('button', { name: 'Ver cómo actualizar' }).waitFor()
@@ -180,6 +194,7 @@ try {
   await Promise.all([client.waitForEvent('framenavigated', { predicate: frame => frame === client.mainFrame() }), updateButton.click()])
   await client.locator('script[src="' + secondScript + '"]').waitFor({ state: 'attached' })
   await openSettings(client)
+  await client.getByText('Versión actual: ' + nextVersion, { exact: true }).waitFor()
   await control.getByText('Contenido descargado', { exact: true }).waitFor()
   assert.equal(await client.getByLabel('Idioma objetivo').inputValue(), 'it')
   assert.equal(await client.evaluate(() => localStorage.getItem('fluentia:review-cards:v1')), '{"explicit":["2"]}')
