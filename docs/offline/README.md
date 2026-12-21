@@ -23,7 +23,7 @@ Se conservan los nombres de archivo históricos para mantener enlaces, no como p
 
 - Flashcards y Práctica son independientes de Manos libres. Ningún requisito de instalación, SW, IDB o voz puede bloquear el estudio textual online. No depender de servicios remotos de voz ni usar fallback remoto silencioso.
 - Separar shell, contenido, voz, preferencias y progreso; reparar/eliminar únicamente recursos propios exactos. Identidades estables y actualizaciones no destructivas.
-- Ajustes: conexión, shell, contenido, instalación, actualizaciones y voces; gestión de contenido desde temas y consulta durante estudio. Ajustes presenta secciones compactas, con controles táctiles de al menos 44 px y desplazamiento interno si la pantalla o los estados ampliados lo requieren. Cerrar Ajustes no cancela una descarga. No confundir shell listo, contenido listo y voz local detectada.
+- Ajustes: conexión, shell, contenido, instalación, actualizaciones y voces; gestión de contenido desde temas y consulta durante estudio. Ajustes presenta secciones compactas, con controles táctiles de al menos 44 px y desplazamiento interno si la pantalla o los estados ampliados lo requieren. Cerrar Ajustes (botón, Escape o toque exterior) no cancela una descarga; durante la activación de actualización no se puede cerrar. No confundir shell listo, contenido listo y voz local detectada.
 - Mensajes breves y accionables; errores recuperables, confirmación destructiva roja con foco en «Conservar», navegación inferior fija de Flashcards y Práctica. Mantener accesibilidad y alternativa textual.
 - KISS: cambios pequeños, sin duplicar lógica ni añadir dependencias innecesarias. No modificar mazos, catálogo ni despliegue en un lote ajeno a ellos. No guardar secretos ni datos personales.
 

@@ -1,4 +1,4 @@
-import { openSettings, closeSettings, checkShell } from './settings-test-helpers.mjs'
+import { openSettings, closeSettings, checkShell, verifySettingsLayout } from './settings-test-helpers.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { spawnSync } from 'node:child_process'
@@ -195,6 +195,28 @@ try {
   await client.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update())
   await openSettings(client)
   const updateButton = client.getByRole('button', { name: 'Actualizar ahora', exact: true })
+  await updateButton.waitFor()
+  await client.getByText('Versión disponible: ' + nextVersion, { exact: true }).waitFor()
+  assert.ok(await client.getByRole('button', { name: 'Buscar actualizaciones', exact: true }).isDisabled())
+  const originalViewport = client.viewportSize()
+  // Test the actual waiting worker with content downloaded, including short and tall mobile viewports.
+  for (const viewport of [{ width: 390, height: 780 }, { width: 320, height: 568 }]) {
+    await client.setViewportSize(viewport)
+    await verifySettingsLayout(client, { fit: viewport.width === 390 })
+    const separated = await client.locator('.settings-update button').evaluateAll(nodes => {
+      const rects = nodes.map(node => node.getBoundingClientRect())
+      return rects.length === 3 && rects.every(rect => rect.height >= 44) &&
+        rects.every((a, i) => rects.slice(i + 1).every(b =>
+          a.right + 5 <= b.left || b.right + 5 <= a.left ||
+          a.bottom + 5 <= b.top || b.bottom + 5 <= a.top))
+    })
+    assert.ok(separated, 'Waiting update buttons must not overlap and must have adequate touch targets')
+    await client.getByRole('button', { name: 'Ver cambios', exact: true }).click()
+    for (const change of nextChanges) await client.getByText(change, { exact: true }).waitFor()
+    await verifySettingsLayout(client)
+    await client.getByRole('button', { name: 'Ocultar cambios', exact: true }).click()
+  }
+  await client.setViewportSize(originalViewport)
   await updateButton.click()
   await client.getByText('Cierra las otras ventanas de Fluentia e inténtalo de nuevo.', { exact: true }).waitFor()
   assert.ok(await client.evaluate(async () => !!(await navigator.serviceWorker.getRegistration()).waiting))
