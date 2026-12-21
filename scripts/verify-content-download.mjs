@@ -449,11 +449,14 @@ try {
   await ready.waitFor()
   assert.notEqual((await published(page)).generation, downloaded.generation)
   await closeSettings(page)
+  await page.setViewportSize({ width: 390, height: 780 })
+  await verifySettingsLayout(page, { fit: true })
+  await closeSettings(page)
   await page.getByRole('button', { name: 'Cambiar tema claro u oscuro' }).click()
   for (const width of [320, 390, 1280]) {
-    await page.setViewportSize({ width, height: 844 })
+    await page.setViewportSize({ width, height: width === 320 ? 568 : width === 390 ? 780 : 844 })
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Header overflow at ' + width)
-    await verifySettingsLayout(page)
+    await verifySettingsLayout(page, { fit: width === 390 })
     await closeSettings(page)
   }
   console.log('Content motor verified: initial visit, network/status/MIME/hash/redirect failure, cancel, two clients, crash journal, atomic publication, progress, retry, isolated caches and persistent restart, verified reads, five-language offline search, review and written practice, production download controls, cancel/retry, repair, explicit deletion and responsive layout')

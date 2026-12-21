@@ -33,28 +33,32 @@ export default function VoiceControl({ targetLang }) {
         <section className="settings-voice" aria-label="Pronunciación">
             {ttsEngine.available && <div className="voice-settings">
                 <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>Voces y pronunciación</h3>
-                <label>Idioma{' '}
-                    <select aria-label="Idioma" value={language || targetLang} onChange={event => setLanguage(event.target.value)}>
-                        <option value="es">Español (manos libres)</option>
-                        <option value="en">Inglés</option>
-                        <option value="fr">Francés</option>
-                        <option value="it">Italiano</option>
-                        <option value="pt">Portugués</option>
-                        <option value="de">Alemán</option>
-                    </select>
-                </label>{' '}
-                <label>Voz{' '}
-                    <select aria-label="Voz" value={selected < 0 ? '' : String(selected)} disabled={!ttsEngine.available}
-                        onChange={event => {
-                            ttsEngine.setPreferredVoice(locale, event.target.value === '' ? null : local[Number(event.target.value)]);
-                            refresh(n => n + 1);
-                        }}>
-                        <option value="">Automática</option>
-                        {local.map((voice, index) => <option key={index} value={String(index)}>{voiceLabel(voice, local)}</option>)}
-                    </select>
-                </label>{' '}
-                <p className={local.length ? 'settings-success settings-detail' : 'settings-detail'} role="status">{message}</p>
-                <button type="button" className="pill-btn content-primary" onClick={() => refresh(n => n + 1)}>Detectar voces</button>
+                <div className="voice-fields">
+                    <label>Idioma{' '}
+                        <select aria-label="Idioma" value={language || targetLang} onChange={event => setLanguage(event.target.value)}>
+                            <option value="es">Español (manos libres)</option>
+                            <option value="en">Inglés</option>
+                            <option value="fr">Francés</option>
+                            <option value="it">Italiano</option>
+                            <option value="pt">Portugués</option>
+                            <option value="de">Alemán</option>
+                        </select>
+                    </label>
+                    <label>Voz{' '}
+                        <select aria-label="Voz" value={selected < 0 ? '' : String(selected)} disabled={!ttsEngine.available}
+                            onChange={event => {
+                                ttsEngine.setPreferredVoice(locale, event.target.value === '' ? null : local[Number(event.target.value)]);
+                                refresh(n => n + 1);
+                            }}>
+                            <option value="">Automática</option>
+                            {local.map((voice, index) => <option key={index} value={String(index)}>{voiceLabel(voice, local)}</option>)}
+                        </select>
+                    </label>
+                </div>
+                <div className="voice-footer">
+                    <p className={local.length ? 'settings-success settings-detail' : 'settings-detail'} role="status">{message}</p>
+                    <button type="button" className="pill-btn content-primary" onClick={() => refresh(n => n + 1)}>Detectar voces</button>
+                </div>
             </div>}
             {!ttsEngine.available && <p className="settings-detail">Este navegador no permite la pronunciación.</p>}
         </section>

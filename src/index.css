@@ -1253,88 +1253,98 @@ html, body {
     width: 8px; height: 8px; border-radius: 50%; background: var(--primary);
 }
 .settings-dialog {
+    --settings-success: #14673F;
+    --settings-danger: #B42336;
     width: min(480px, calc(100% - 24px));
-    max-height: min(85dvh, 720px);
+    max-height: min(calc(100dvh - 24px), 760px);
     padding: 0; border: 1px solid var(--card-border); border-radius: var(--radius-lg);
-    background: var(--bg); color: var(--text); box-shadow: var(--shadow-lg);
+    background: var(--card-bg); color: var(--text); box-shadow: var(--shadow-lg);
     font-family: var(--font); overflow: hidden;
 }
+[data-theme="dark"] .settings-dialog { --settings-success: #85DDA9; --settings-danger: #FF9AA6; }
 .settings-dialog[open] { display: flex; flex-direction: column; }
 .settings-dialog::backdrop { background: #080a1599; }
 .settings-heading {
     display: flex; justify-content: space-between; align-items: center;
-    flex-shrink: 0; padding: 8px 16px; background: var(--card-bg);
+    flex-shrink: 0; padding: 4px 12px 4px 16px;
     border-bottom: 1px solid var(--card-border);
 }
 .settings-heading h2 { margin: 0; font-size: 1.15rem; }
 .settings-heading .icon-btn { width: 44px; height: 44px; }
-.settings-body { overflow-y: auto; min-height: 0; padding: 12px 16px 16px; overscroll-behavior: contain; }
-.settings-body .pwa-status, .settings-body .pwa-update, .settings-body .pwa-install {
-    margin: 0 0 12px; padding: 0; text-align: left; justify-content: flex-start;
+.settings-body { overflow-y: auto; min-height: 0; padding: 0 14px; overscroll-behavior: contain; }
+.settings-body > section { padding: 10px 0; margin: 0; border-bottom: 1px solid var(--border); }
+.settings-body > .content-control {
+    display: grid; gap: 6px; border: 0; border-bottom: 1px solid var(--border);
+    border-radius: 0; background: transparent;
 }
-.settings-body .content-control { margin: 0 0 12px; gap: 8px; }
-.settings-body .content-control .content-actions:empty { display: none; }
-.settings-body .content-info { flex-basis: 100%; position: relative; }
-.settings-body .content-actions { width: 100%; }
-.settings-body .content-actions .pill-btn { max-width: 100%; white-space: normal; }
-.voice-settings { display: grid; gap: 8px; width: 100%; }
-.voice-settings h3 { margin: 0; font-size: 1rem; color: var(--text); }
-.voice-settings label { display: grid; gap: 4px; }
-.voice-settings select {
-    min-height: 44px; min-width: 0; width: 100%; padding: 6px 10px;
-    border: 1px solid var(--border); border-radius: var(--radius-sm);
-    background: var(--card-bg); color: var(--text); font: inherit;
-}
-.voice-settings .pill-btn { min-height: 44px; justify-self: start; }
-.voice-settings p { margin: 0; }
+.settings-body > section:last-child { border-bottom: 0; }
+.settings-body .content-actions:empty { display: none; }
+.settings-body .content-info { min-width: 0; }
+.settings-body .content-actions { width: 100%; gap: 6px; }
+.settings-body .pill-btn { max-width: 100%; min-height: 44px; white-space: normal; padding-inline: 12px; }
+.settings-body .pill-btn:focus-visible, .settings-body select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
-/* Short, contextual feedback inside settings. */
-.settings-dialog { --settings-success: #14673F; }
-[data-theme="dark"] .settings-dialog { --settings-success: #85DDA9; }
-.settings-connectivity, .settings-voice { margin: 0 0 12px; }
-.settings-connectivity { padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-.settings-status-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.settings-status-row { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
 .settings-status-row h3, .settings-body .content-info h2, .voice-settings h3 {
-    display: flex; align-items: center; gap: 8px;
-    margin: 0 0 6px; font-size: 1rem; color: var(--text);
+    display: flex; align-items: center; gap: 6px;
+    margin: 0; font-size: 1rem; color: var(--text);
 }
-.settings-status-row h3 { margin: 0; }
 .settings-status-row svg, .settings-body .content-info h2 svg, .voice-settings h3 svg {
     width: 19px; height: 19px; flex-shrink: 0; color: var(--primary-dark);
 }
 .settings-status-pill {
-    border-radius: 999px; padding: 5px 10px; background: var(--card-bg);
-    border: 1px solid var(--card-border); color: var(--muted); font-size: .8rem; font-weight: 700;
+    border-radius: 999px; padding: 3px 8px;
+    background: var(--bg); color: var(--muted); font-size: .75rem; font-weight: 700;
 }
 .settings-status-pill.is-online {
     color: var(--settings-success);
     background: color-mix(in srgb, var(--settings-success) 8%, var(--card-bg));
 }
 .settings-detail, .settings-repair p {
-    margin: 6px 0 0; font-size: .82rem; line-height: 1.4; color: var(--muted);
+    margin: 4px 0 0; font-size: .82rem; line-height: 1.4; color: var(--muted);
 }
 .settings-success { color: var(--settings-success); font-weight: 650; }
-.settings-success::before { content: "✓"; margin-right: 6px; }
-.settings-repair { margin-top: 8px; }
-.settings-repair .pill-btn { min-height: 44px; }
-.settings-update {
-    margin: 0 0 12px; padding: 12px 14px; background: var(--primary-soft);
-    border: 1px solid var(--card-border); border-radius: var(--radius);
-    font-size: .85rem; line-height: 1.4; color: var(--text); overflow-wrap: anywhere;
-}
-.settings-update h3, .settings-update p { margin: 0 0 8px; }
+.settings-success::before { content: "✓"; margin-right: 4px; }
+.settings-repair { margin-top: 6px; }
+
+.settings-update { display: grid; justify-items: start; gap: 6px; font-size: .85rem; line-height: 1.4; overflow-wrap: anywhere; }
+.settings-update > .settings-status-row, .update-version { width: 100%; }
+.settings-update p { margin: 0; }
 .settings-update-title { font-size: 1rem; font-weight: 750; color: var(--primary-dark); }
 .update-version { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .update-version strong { text-align: right; font-variant-numeric: tabular-nums; }
-.settings-update .pill-btn { min-height: 44px; }
-.settings-voice { font-size: .85rem; color: var(--muted); }
-.settings-voice .voice-settings select { font-size: .9rem; }
-
-/* Destructive actions are unmistakable in both themes. */
-.pill-btn.content-danger { background: #B42336; border-color: #B42336; color: #fff; font-weight: 700; }
-.pill-btn.content-danger:hover { background: #941C2C; border-color: #941C2C; }
-.settings-update .content-actions { margin-top: 8px; }
-.update-changes { margin: 8px 0; }
 .update-changes ul { margin: 0; padding-inline-start: 20px; }
 .update-changes li + li { margin-top: 4px; }
 .settings-update .pill-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+.settings-body .content-info p { margin: 4px 0 0; }
+.settings-body .content-info .settings-status-row { margin-top: 4px; }
+.settings-body .content-info .settings-status-row p { margin: 0; }
+.settings-body .content-info .settings-status-row .content-meta { white-space: nowrap; }
+.settings-body .content-info .content-meta { font-size: .8rem; }
+
+.settings-voice { font-size: .85rem; color: var(--muted); }
+.voice-settings { display: grid; gap: 6px; width: 100%; }
+.voice-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.voice-fields label { display: grid; gap: 3px; min-width: 0; }
+.voice-fields select {
+    min-height: 44px; min-width: 0; width: 100%; padding: 6px 8px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--bg); color: var(--text); font: inherit; font-size: .9rem;
+    text-overflow: ellipsis;
+}
+.voice-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.voice-settings p { margin: 0; }
+@media (max-width: 350px) { .voice-fields { grid-template-columns: minmax(0, 1fr); } }
+.settings-body > .pwa-install { max-width: none; text-align: left; }
+.settings-body .pwa-install-help, .settings-body .pwa-install-message { margin: 6px 0 0; }
+
+/* The initial delete action is secondary; confirmation remains solid red. */
+.pill-btn.content-danger { background: #B42336; border-color: #B42336; color: #fff; font-weight: 700; }
+.pill-btn.content-danger:hover { background: #941C2C; border-color: #941C2C; }
+.settings-body .content-control > .content-actions .content-danger {
+    background: transparent; border-color: var(--settings-danger); color: var(--settings-danger);
+}
+.settings-body .content-control > .content-actions .content-danger:hover {
+    background: color-mix(in srgb, var(--settings-danger) 8%, var(--card-bg));
+}

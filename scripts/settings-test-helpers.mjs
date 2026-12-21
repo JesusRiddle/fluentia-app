@@ -19,7 +19,7 @@ export async function checkShell(page, timeout = 30000) {
   await closeSettings(page)
 }
 
-export async function verifySettingsLayout(page) {
+export async function verifySettingsLayout(page, { fit = false } = {}) {
   const dialog = await openSettings(page)
   assert.ok(await dialog.evaluate(el => {
     const rect = el.getBoundingClientRect()
@@ -27,4 +27,7 @@ export async function verifySettingsLayout(page) {
     return rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight &&
       body.scrollWidth <= body.clientWidth
   }), 'Settings dialog overflows the viewport')
+  if (fit) assert.ok(await dialog.locator('.settings-body').evaluate(body =>
+    body.scrollHeight <= body.clientHeight + 1
+  ), 'Ordinary settings require vertical scrolling on a tall mobile viewport')
 }

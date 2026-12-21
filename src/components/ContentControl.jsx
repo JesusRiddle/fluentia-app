@@ -39,8 +39,11 @@ export default function ContentControl({ readOnly, control }) {
   return <section className="content-control" aria-label="Contenido sin conexión">
     <div className="content-info">
       <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 16H6a4 4 0 0 1 0-8 6 6 0 0 1 11.5-1A4.5 4.5 0 0 1 19 16h-2M12 11v10m-4-4 4 4 4-4"/></svg>Contenido sin conexión</h2>
-      <p className={state === 'ready' ? 'settings-success' : undefined} role="status">{labels[state] || labels.error}</p>
-      {descriptor && <p className="content-meta">{descriptor.catalog.decks} mazos · {descriptor.catalog.cards.toLocaleString('es-MX')} tarjetas · 5 idiomas · {size(descriptor.payloadBytes)}</p>}
+      <div className="settings-status-row">
+        <p className={state === 'ready' ? 'settings-success' : undefined} role="status">{labels[state] || labels.error}</p>
+        {descriptor && <span className="content-meta">{size(descriptor.payloadBytes)}</span>}
+      </div>
+      {descriptor && <p className="content-meta">{descriptor.catalog.decks} mazos · {descriptor.catalog.cards.toLocaleString('es-MX')} tarjetas · 5 idiomas</p>}
       {descriptor && state === 'not-downloaded' && view.previousVersion && <p className="content-meta">Descarga el contenido de esta versión.</p>}
       {canDownload && free !== null && free < descriptor.payloadBytes && <p className="content-meta">Puede faltar espacio. Libera espacio o intenta la descarga.</p>}
       {state === 'ready' && persistence === 'granted' && <p className="sr-only" role="status">Protección adicional activada.</p>}
