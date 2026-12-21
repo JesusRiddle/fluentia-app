@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { buildHandsFreeSequence } from '../utils/handsFreeSequence.js';
+import { buildHandsFreeSequence, DEFAULT_RECALL_SECONDS } from '../utils/handsFreeSequence.js';
 import { createHandsFreeSession } from '../utils/handsFreeSession.js';
 import { buildLearningPlan, orderLearningCards } from '../utils/learningSelection.js';
 import { useLearningProgress } from '../utils/useLearningProgress.js';
@@ -10,13 +10,13 @@ import { createCheckpointWriter } from '../utils/handsFreeCheckpoint.js';
 import { filterCardsByNumberRange, isNumbersModule } from '../utils/numberRanges.js';
 import NumberRangeFilter from './NumberRangeFilter';
 
-const defaults = { minutes: 10, recallSeconds: 5, betweenSeconds: 2, includeExamples: false, range: 'all' };
+const defaults = { minutes: 10, recallSeconds: DEFAULT_RECALL_SECONDS, betweenSeconds: 2, includeExamples: false, range: 'all' };
 const bound = (value, min, max, fallback) => Number.isFinite(value)
     ? Math.max(min, Math.min(max, Math.round(value))) : fallback;
 function normalizeSettings(settings) {
     return { ...settings,
         minutes: bound(settings.minutes, 1, 60, 10),
-        recallSeconds: bound(settings.recallSeconds, 0, 60, 5),
+        recallSeconds: bound(settings.recallSeconds, 0, 60, DEFAULT_RECALL_SECONDS),
         betweenSeconds: bound(settings.betweenSeconds, 0, 60, 2)
     };
 }
@@ -109,6 +109,9 @@ export default function HandsFreeMode({ moduleData, targetLang, onBack, onStudy 
 
     const active = ['playing', 'paused'].includes(state.status);
     const timed = active || Boolean(recovery);
+    const durationMs = settings.minutes * 60000;
+    const remainingMs = active ? Math.max(0, Math.min(durationMs, state.deadline - clock)) : 0;
+    const elapsedMs = active ? durationMs - remainingMs : 0;
     useEffect(() => {
         if (!timed) return;
         const timer = window.setInterval(() => setClock(Date.now()), 1000);
@@ -241,8 +244,10 @@ export default function HandsFreeMode({ moduleData, targetLang, onBack, onStudy 
                 <button type="button" className="pill-btn" onClick={onBack}>Volver</button>
                 <button type="button" className="pill-btn" onClick={onStudy}>Ir a Flashcards</button>
             </div>
-            <h2>Manos libres</h2>
-            <p>Escucha y recuerda durante las pausas. Las tarjetas se repiten por rondas hasta el plazo elegido. Al ocultar la app se pausa y requiere continuar explícitamente.</p>
+            <div className="hands-free-intro">
+                <h2>Manos libres</h2>
+                {!active && <p>Escucha, recuerda y repite por rondas. Al ocultar la app, la sesión se pausa hasta que pulses Continuar.</p>}
+            </div>
             {recovery && !active && (
                 <section className="card hands-free-recovery" aria-label="Recuperar sesión">
                     <p>Hay una sesión anterior. Su plazo original no se reinicia.</p>
@@ -256,7 +261,7 @@ export default function HandsFreeMode({ moduleData, targetLang, onBack, onStudy 
                     </div>
                 </section>
             )}
-            <fieldset disabled={active || recovering || recovery?.prepared === true}>
+            {!active && <fieldset disabled={recovering || recovery?.prepared === true}>
                 <legend>Configurar sesión</legend>
                 <label>Tipo de sesión
                     <select className="pill-btn" value={kind} onChange={e => setKind(e.target.value)}>
@@ -277,30 +282,43 @@ export default function HandsFreeMode({ moduleData, targetLang, onBack, onStudy 
                     <input type="number" min="0" max="60" value={Number.isFinite(settings.betweenSeconds) ? settings.betweenSeconds : ''}
                         onChange={e => updateSetting('betweenSeconds', e.target.valueAsNumber)} />
                 </label>
-                <label><input type="checkbox" checked={settings.includeExamples}
+                <label className="hands-free-examples"><input type="checkbox" checked={settings.includeExamples}
                     onChange={e => updateSetting('includeExamples', e.target.checked)} /> Incluir ejemplos</label>
-            </fieldset>
+            </fieldset>}
             {!active && <p className="hint">Tarjetas disponibles: {plan.entries.length} · {learning.snapshot.status === 'ok'
                 ? `${counts.unassessed} sin evaluar · ${counts.due} pendientes · ${counts.marked} marcadas` : 'Historial no disponible o en consulta'}{learning.snapshot.status === 'ok' && counts.unavailable > 0 ? ` · ${counts.unavailable} sin historial` : ''}</p>}
             {notice && <p className="hint" role="status">{notice}</p>}
             {plan.clockSkew && <p className="hint" role="status">Hay resultados con fecha futura. Comprueba la hora del dispositivo.</p>}
             {!['empty', 'saving', 'saved', 'finished'].includes(checkpointStatus) &&
                 <p className="hint" role="status">No se pudo conservar o recuperar el checkpoint. El estudio puede continuar sin guardarlo.</p>}
-            <div role="status">
-                {{ ready: 'Lista para iniciar', playing: 'Reproduciendo', paused: 'En pausa',
-                    finished: 'Sesión terminada', error: 'No se pudo continuar el audio' }[state.status]}
-                {active && <p>Tiempo restante: {timeLabel(state.deadline - clock)} · Ronda {state.round}</p>}
-                {state.status === 'playing' && <p>{screenLock ? 'Pantalla encendida mientras el dispositivo lo permita.' : 'Mantén la pantalla encendida si el dispositivo no lo permite automáticamente.'}</p>}
-                {state.total > 0 && <p>Segmentos de la ronda: {state.index} de {state.total}</p>}
-                {state.status === 'error' && <p>Comprueba las voces locales o vuelve al estudio textual. Puedes recuperar un checkpoint guardado al volver a abrir el modo.</p>}
-            </div>
-            <div className="hands-free-actions">
-                {!active && <button type="button" className="pill-btn" disabled={recovering || recovery?.prepared === true}
-                    onClick={start}>Iniciar</button>}
-                {state.status === 'playing' && <button type="button" className="pill-btn" onClick={() => session.current?.pause()}>Pausar</button>}
-                {state.status === 'paused' && <button type="button" className="pill-btn" onClick={() => session.current?.resume()}>Continuar</button>}
-                {active && <button type="button" className="pill-btn" onClick={() => session.current?.stop()}>Detener</button>}
-            </div>
+            <section className="hands-free-session" aria-label="Estado de sesión">
+                <p className={`hands-free-status ${state.status}`} role="status">
+                    {{ ready: 'Lista para iniciar', playing: 'Reproduciendo', paused: 'En pausa',
+                        finished: 'Sesión terminada', error: 'No se pudo continuar el audio' }[state.status]}
+                </p>
+                {active && <>
+                    <div className="hands-free-metrics">
+                        <div><span>Tiempo restante</span><strong>{timeLabel(remainingMs)}</strong></div>
+                        <div><span>Ronda</span><strong>{state.round}</strong></div>
+                    </div>
+                    <div className="hands-free-progress">
+                        <p>Avance del tiempo <strong>{Math.floor(elapsedMs / durationMs * 100)}%</strong></p>
+                        <progress aria-label="Avance del tiempo de sesión" value={elapsedMs} max={durationMs} />
+                        <p>Segmentos de la ronda <strong>{state.index} de {state.total}</strong></p>
+                        <progress aria-label="Avance de la ronda" value={state.index} max={Math.max(1, state.total)} />
+                    </div>
+                    <p className="hands-free-summary">{kind === 'review' ? 'Repaso prioritario' : 'Vocabulario'} · {settings.minutes} min · {settings.recallSeconds} s para recordar · {settings.betweenSeconds} s entre tarjetas{settings.includeExamples ? ' · Con ejemplos' : ''}</p>
+                </>}
+                {state.status === 'playing' && <p className="hands-free-summary">{screenLock ? 'Pantalla encendida mientras el dispositivo lo permita.' : 'Mantén la pantalla encendida si el dispositivo no lo permite automáticamente.'}</p>}
+                {state.status === 'error' && <p className="hands-free-summary">Comprueba las voces locales o vuelve al estudio textual. Puedes recuperar un checkpoint guardado al volver a abrir el modo.</p>}
+                <div className="hands-free-session-actions">
+                    {!active && <button type="button" className="pill-btn hands-free-primary" disabled={recovering || recovery?.prepared === true}
+                        onClick={start}>Iniciar</button>}
+                    {state.status === 'playing' && <button type="button" className="pill-btn hands-free-primary" onClick={() => session.current?.pause()}>Pausar</button>}
+                    {state.status === 'paused' && <button type="button" className="pill-btn hands-free-primary" onClick={() => session.current?.resume()}>Continuar</button>}
+                    {active && <button type="button" className="pill-btn hands-free-stop" onClick={() => session.current?.stop()}>Detener</button>}
+                </div>
+            </section>
         </main>
     );
 }

@@ -10,9 +10,9 @@ Vocabulario y expresiones desde el español mexicano, organizados por nivel, cat
 
 Elige inglés, francés, italiano, portugués o alemán; busca por tema, palabra o frase.
 
-- **Flashcards:** intenta recordar antes de voltear; consulta traducción, notas, ejemplos y pronunciación. Marca para repasar o autoevalúa tu recuerdo.
+- **Flashcards:** intenta recordar antes de voltear; consulta traducción, notas, ejemplos y pronunciación. Auto-Play reproduce palabra y ejemplo disponible con un segundo de separación. Marca para repasar o autoevalúa tu recuerdo.
 - **Práctica:** escucha o lee la expresión y elige su equivalente en español. Orden aleatorio, vocabulario o repaso prioritario; la primera respuesta (o pista) determina la evidencia de reconocimiento.
-- **Manos libres:** escucha español, haz una pausa para recordar y escucha la traducción; ejemplos opcionales, rondas y plazo de 1–60 minutos. No registra aciertos por escuchar.
+- **Manos libres:** escucha español, haz una pausa para recordar (3 segundos por defecto) y escucha la traducción; ejemplos opcionales, rondas, barras de avance y plazo de 1–60 minutos. No registra aciertos por escuchar.
 
 ## Usar sin conexión
 

@@ -8,11 +8,17 @@ import { getUpdateState, subscribeUpdate } from '../pwa/register'
 
 export default function SettingsControl({ targetLang, isHome, studyIdle, onPrepareUpdate }) {
   const dialog = useRef(null)
+  const backdropPress = useRef(false)
   const update = useSyncExternalStore(subscribeUpdate, getUpdateState)
   const control = useContentControl()
   const applying = update === 'applying'
   const contentIdle = !contentBusy(control.view.state) && !['checking', 'error', 'unavailable'].includes(control.view.state)
   const attention = update === 'waiting' || update === 'failed' || applying
+  const outside = event => {
+    if (event.target !== event.currentTarget) return false
+    const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect()
+    return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom
+  }
   return <>
     <button type="button" className="icon-btn settings-trigger"
       aria-label="Ajustes" aria-haspopup="dialog" aria-controls="app-settings"
@@ -24,7 +30,14 @@ export default function SettingsControl({ targetLang, isHome, studyIdle, onPrepa
       </svg>
       {attention && <span className="settings-indicator" aria-hidden="true" />}
     </button>
-    <dialog id="app-settings" className="settings-dialog" ref={dialog} aria-labelledby="settings-title" onCancel={event => { if (applying) event.preventDefault() }}>
+    <dialog id="app-settings" className="settings-dialog" ref={dialog} aria-labelledby="settings-title" onCancel={event => { if (applying) event.preventDefault() }}
+      onPointerDown={event => { backdropPress.current = outside(event) }}
+      onPointerCancel={() => { backdropPress.current = false }}
+      onClick={event => {
+        const close = backdropPress.current && outside(event)
+        backdropPress.current = false
+        if (close && !applying) dialog.current?.close()
+      }}>
       <div className="settings-heading">
         <h2 id="settings-title">Ajustes</h2>
         <button type="button" className="icon-btn" aria-label="Cerrar ajustes"

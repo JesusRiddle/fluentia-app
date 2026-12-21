@@ -98,7 +98,7 @@ MCER: A1 elemental, A2 cotidiano, B1 autónomo, B2 complejo y matizado, C1 avanz
 - **EJE-06 (O).** Ortografía, puntuación, apóstrofos, artículos, género y registro naturales; sin mayúsculas artificiales ni barras de flexión.
 - **EJE-08 (O).** Flashcards: solo ejemplo objetivo en reverso debajo de traducción/notas; objetivo destacado y español entre paréntesis en cursiva con menor énfasis. JSON sin formato/paréntesis añadidos.
 - **EJE-09 (O).** No mostrar ejemplo en anverso ni antes de responder en Práctica. Búsqueda puede mostrar par; Manos libres lo reproduce solo si está habilitado. Cambios en Práctica se deciden aparte.
-- **EJE-10 (O).** Control de voz independiente para ejemplo objetivo en Flashcards, no autoaudio español. Manos libres: español→pausa→objetivo si ejemplos habilitados.
+- **EJE-10 (O).** Control de voz independiente para ejemplo objetivo en Flashcards; Auto-Play reproduce palabra objetivo y, si existe, ejemplo objetivo un segundo después del fin natural. No autoaudio español. Manos libres: español→pausa→objetivo si ejemplos habilitados.
 - **EJE-11 (O).** Sin ejemplo, estudio/práctica siguen operativos; no usar notas como sustituto de examples.
 
 Ejemplo de fragmento (no sustituye traducción ni notas):

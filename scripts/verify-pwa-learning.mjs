@@ -50,7 +50,7 @@ try {
     Object.defineProperty(window, 'speechSynthesis', { value: {
       getVoices() { return !window.localVoicesAvailable ? [] : ['es-MX','en-US','fr-FR','it-IT','pt-BR','de-DE'].map(lang => ({ lang, name: lang, voiceURI: lang, localService: true })) },
       cancel() {}, pause() {}, resume() {},
-      speak(utterance) { window.spoken.push({ text: utterance.text, lang: utterance.lang }); utterance.onstart?.(); utterance.onend?.() }
+      speak(utterance) { window.spoken.push({ text: utterance.text, lang: utterance.lang, at: performance.now() }); utterance.onstart?.(); utterance.onend?.() }
     } })
   })
   await page.goto(base)
@@ -61,7 +61,11 @@ try {
   await page.getByLabel('Voz', { exact: true }).selectOption('0')
   await page.getByText('Voz local detectada', { exact: true }).waitFor()
   await page.getByLabel('Voz', { exact: true }).selectOption('')
-  await closeSettings(page)
+  // Touching inside does not dismiss; the actual backdrop does.
+  await page.getByRole('heading', { name: 'Ajustes', exact: true }).click()
+  assert.ok(await page.getByRole('dialog', { name: 'Ajustes', exact: true }).isVisible())
+  await page.mouse.click(1, 1)
+  await page.getByRole('dialog', { name: 'Ajustes', exact: true }).waitFor({ state: 'hidden' })
   await page.getByLabel('Buscar tema').fill('saludos')
   await page.getByRole('button', { name: /^Flashcards:/ }).first().click()
   const card = page.locator('.flashcard-container')
@@ -80,6 +84,35 @@ try {
     await card.press('Space')
     await page.locator('.flashcard-inner.is-flipped').waitFor({ state: 'detached' })
   }
+  // With Auto-Play on, the example follows natural completion of the word after one second.
+  const autoCount = await page.evaluate(() => window.spoken.length)
+  await card.press('Enter')
+  await page.waitForFunction(count => window.spoken.length >= count + 2, autoCount)
+  const pair = await page.evaluate(count => window.spoken.slice(count, count + 2), autoCount)
+  assert.deepEqual(pair.map(item => item.text), [
+    prepareSpeechText(deck.cards[0].translations.de), prepareSpeechText(deck.cards[0].examples.de.text)
+  ])
+  assert.ok(pair[1].at - pair[0].at >= 990, 'Example must wait one second after word completion')
+  await card.press('Space')
+  // Navigating away, switching Auto-Play off, and manual audio must not queue stale examples.
+  let count = await page.evaluate(() => window.spoken.length)
+  await card.press('Enter')
+  await page.waitForFunction(n => window.spoken.length === n + 1, count)
+  await page.getByRole('button', { name: /Siguiente/ }).click()
+  await page.waitForTimeout(1100)
+  assert.equal(await page.evaluate(() => window.spoken.length), count + 1)
+  await page.getByRole('button', { name: /Anterior/ }).click()
+  count = await page.evaluate(() => window.spoken.length)
+  await card.press('Enter')
+  await page.waitForFunction(n => window.spoken.length === n + 1, count)
+  await page.getByRole('checkbox', { name: 'Auto-Play' }).uncheck()
+  await page.waitForTimeout(1100)
+  assert.equal(await page.evaluate(() => window.spoken.length), count + 1)
+  await page.getByRole('button', { name: 'Escuchar pronunciación' }).click()
+  await page.waitForTimeout(1100)
+  assert.equal(await page.evaluate(() => window.spoken.length), count + 2)
+  await card.press('Space')
+  await page.getByRole('checkbox', { name: 'Auto-Play' }).check()
   // Both tabs start from the same review snapshot; subsequent marks must merge.
   const another = await context.newPage()
   await another.goto(base)
@@ -132,6 +165,7 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Hands-free horizontal overflow at ' + width)
   }
   await page.setViewportSize({ width: 390, height: 844 })
+  assert.equal(await page.getByLabel('Pausa para recordar (segundos)').inputValue(), '3')
   await page.getByLabel('Pausa para recordar (segundos)').fill('0')
   await page.getByLabel('Pausa entre tarjetas (segundos)').fill('0')
   assert.equal(await page.getByLabel('Pausa para recordar (segundos)').inputValue(), '0')
@@ -143,12 +177,22 @@ try {
   // F6: even with both pauses set to zero, the same deck repeats until the deadline.
   await page.getByRole('status').filter({ hasText: 'Reproduciendo' }).waitFor()
   await page.waitForFunction(() => window.screenLocks === 1)
-  // Match the round paragraph itself; the status also contains the segment count.
+  const elapsed = page.getByRole('progressbar', { name: 'Avance del tiempo de sesión' })
+  const roundProgress = page.getByRole('progressbar', { name: 'Avance de la ronda' })
+  await elapsed.waitFor()
+  await roundProgress.waitFor()
+  assert.equal(await elapsed.getAttribute('max'), '600000')
+  assert.equal(await page.getByLabel('Pausa para recordar (segundos)').count(), 0, 'Playback should show a compact summary instead of disabled inputs')
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 844 })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Active hands-free horizontal overflow at ' + width)
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  // The round counter should advance and the time bar should reflect elapsed wall time.
   try {
-    await page.waitForFunction(() => [...document.querySelectorAll('.hands-free-view [role="status"] p')].some(p => {
-      const match = p.textContent.match(/Ronda (\d+)$/)
-      return match && Number(match[1]) >= 2
-    }))
+    await page.waitForFunction(() => Number(document.querySelector('.hands-free-metrics > div:last-child strong')?.textContent) >= 2)
+    assert.ok(Number(await elapsed.getAttribute('value')) > 0)
+    assert.ok(await roundProgress.evaluate(el => el.value >= 0 && el.value <= el.max))
   } catch (error) {
     console.error('Hands-free diagnostic:', await page.locator('.hands-free-view').innerText(),
       await page.evaluate(() => ({ hidden: document.hidden, spoken: window.spoken.length, last: window.spoken.at(-1) })), errors)

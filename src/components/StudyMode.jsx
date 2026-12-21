@@ -1,6 +1,6 @@
 import optionalMissingImages from '../data/optionalMissingImages.json';
 import { ttsEngine, TTS_LOCALES as ttsVoices } from '../utils/ttsEngine';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import NumberRangeFilter from './NumberRangeFilter';
 import { useLearningProgress } from '../utils/useLearningProgress.js';
 import { isId } from '../utils/learningProgress.js';
@@ -26,7 +26,7 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
     const [reviews, setReviews] = useState(() => readReviews() ?? {});
     const localReviewsOnly = useRef(false);
     const originalIndexRef = useRef(initialIndex);
-    const audioTimeoutRef = useRef(null);
+    const audioQueue = useRef({ timer: null, unsubscribe: null, automatic: false });
     const [owner] = useState(() => Symbol('study'));
     const speech = useSyncExternalStore(ttsEngine.subscribe, ttsEngine.getState);
     const isSpeaking = speech.owner === owner && ['starting', 'speaking', 'paused'].includes(speech.status);
@@ -38,10 +38,33 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
     const ignoreFlipUntilRef = useRef(0);
 
 
-    useEffect(() => () => {
-        window.clearTimeout(audioTimeoutRef.current);
+    const clearAudioWait = useCallback(() => {
+        const queue = audioQueue.current;
+        window.clearTimeout(queue.timer);
+        queue.unsubscribe?.();
+        queue.timer = null;
+        queue.unsubscribe = null;
+    }, []);
+    const cancelAudio = useCallback(() => {
+        clearAudioWait();
+        audioQueue.current.automatic = false;
         ttsEngine.cancel(owner);
-    }, [owner]);
+    }, [clearAudioWait, owner]);
+
+    useEffect(() => {
+        const stopAutomatic = () => { if (audioQueue.current.automatic) cancelAudio(); };
+        const onVisibility = () => { if (document.hidden) stopAutomatic(); };
+        document.addEventListener('visibilitychange', onVisibility);
+        window.addEventListener('pagehide', stopAutomatic);
+        return () => {
+            document.removeEventListener('visibilitychange', onVisibility);
+            window.removeEventListener('pagehide', stopAutomatic);
+            cancelAudio();
+        };
+    }, [cancelAudio]);
+    useEffect(() => {
+        if (!autoPlay && audioQueue.current.automatic) cancelAudio();
+    }, [autoPlay, cancelAudio]);
 
     if (!moduleData || !moduleData.cards) return null;
 
@@ -75,10 +98,22 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
     const markedInRange = allCards.filter(card => markedSet.has(String(card.id))).length;
 
 
-    const cancelAudio = () => {
-        window.clearTimeout(audioTimeoutRef.current);
-        ttsEngine.cancel(owner);
-        setAudioSource(null);
+    const scheduleAutomatic = (callback, delay) => {
+        clearAudioWait();
+        const queue = audioQueue.current;
+        // Do not interrupt another utterance that starts during the gap.
+        queue.unsubscribe = ttsEngine.subscribe(() => {
+            if (ttsEngine.getState().owner !== null) {
+                clearAudioWait();
+                queue.automatic = false;
+            }
+        });
+        queue.timer = window.setTimeout(() => {
+            clearAudioWait();
+            if (queue.automatic && !document.hidden &&
+                !['starting', 'speaking', 'paused'].includes(ttsEngine.getState().status)) callback();
+            else queue.automatic = false;
+        }, delay);
     };
 
 
@@ -153,14 +188,20 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
         }
     };
 
-    const playAudio = (source = 'word') => {
+    const playAudio = (source = 'word', automatic = false) => {
         const text = source === 'example'
             ? (hasExample ? example.text : null)
             : currentCard?.translations?.[targetLang];
         if (!text) return;
-        cancelAudio();
+        if (!automatic) cancelAudio();
         setAudioSource(source);
-        ttsEngine.speak({ owner, text, locale: ttsVoices[targetLang], rate: speechRate });
+        ttsEngine.speak({ owner, text, locale: ttsVoices[targetLang], rate: speechRate,
+            onComplete: automatic ? () => {
+                if (!audioQueue.current.automatic) return;
+                if (source === 'word' && hasExample) scheduleAutomatic(() => playAudio('example', true), 1000);
+                else audioQueue.current.automatic = false;
+            } : undefined
+        });
     };
 
     const toggleAudio = (source = 'word') => {
@@ -177,7 +218,8 @@ export default function StudyMode({ moduleData, targetLang, onBack, autoPlay, in
         cancelAudio();
         setIsFlipped(next);
         if (next && autoPlay) {
-            audioTimeoutRef.current = window.setTimeout(() => playAudio('word'), 150);
+            audioQueue.current.automatic = true;
+            scheduleAutomatic(() => playAudio('word', true), 150);
         }
     };
     const changeCard = newIndex => {

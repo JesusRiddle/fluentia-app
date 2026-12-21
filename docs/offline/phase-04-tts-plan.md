@@ -6,7 +6,7 @@
 - Inventario dinámico (voiceschanged y actualización manual). Solo voces localService === true del idioma compatible, coincidencia exacta preferida; fallback únicamente a otra voz local del mismo idioma. localService no acredita audio offline.
 - Preferencia independiente `fluentia_tts_voices_v1` por idioma (URI/locale/nombre); automática/restablecimiento, voz desaparecida, storage corrupto/denegado recuperables. No cambiar claves previas.
 - Estados idle, starting, speaking, paused, error; propietario y generación por solicitud, reemplazo/cancelación invalidan callbacks tardíos. Cleanup solo propio; no nueva síntesis si falla cancelar. API speak/cancel/pause/resume/consulta y suscripción. Timeout inicio 10 s, reproducción 15–300 s por texto/velocidad, suspendido en pausa voluntaria. `onComplete` solo fin natural, nunca error/interrupción.
-- StudyMode y PracticeMode comparten motor sin alterar marcas/puntuación/temporizador. VoiceControl separa diagnóstico de shell/contenido, errores de API, voz ausente, gesto requerido, timeout y fallo genérico; recuperación por gesto y alternativa textual.
+- StudyMode y PracticeMode comparten motor sin alterar marcas/puntuación/temporizador. Auto-Play de Flashcards: al voltear, palabra objetivo y ejemplo objetivo disponible tras un segundo desde fin natural; controles manuales independientes. Cancelar la secuencia al navegar, voltear, desactivar Auto-Play, ocultar la app, desmontar o iniciar otro audio. VoiceControl separa diagnóstico de shell/contenido, errores de API, voz ausente, gesto requerido, timeout y fallo genérico; recuperación por gesto y alternativa textual.
 - La configuración de español se usa en Manos libres. No prometer reproducción física con pantalla apagada.
 
 ## Regresiones

@@ -1,7 +1,9 @@
 import { TTS_LOCALES } from './ttsEngine.js';
 
+export const DEFAULT_RECALL_SECONDS = 3;
+
 export function buildHandsFreeSequence(cards, targetLang, {
-    recallSeconds = 5, betweenSeconds = 2, includeExamples = false
+    recallSeconds = DEFAULT_RECALL_SECONDS, betweenSeconds = 2, includeExamples = false
 } = {}) {
     const locale = TTS_LOCALES[targetLang];
     if (!locale || targetLang === 'es' || !Array.isArray(cards)) return [];
@@ -15,11 +17,11 @@ export function buildHandsFreeSequence(cards, targetLang, {
         const translation = card?.translations?.[targetLang];
         if (!validText(card?.es) || !validText(translation)) continue;
         sequence.push({ ...speech(card.es, TTS_LOCALES.es), cardId: card.id, cardStart: true },
-            wait(pause(recallSeconds, 5)), speech(translation, locale));
+            wait(pause(recallSeconds, DEFAULT_RECALL_SECONDS)), speech(translation, locale));
         const example = card.examples?.[targetLang];
         if (includeExamples && validText(example?.text) && validText(example?.es)) {
             sequence.push(speech(example.es, TTS_LOCALES.es),
-                wait(pause(recallSeconds, 5)), speech(example.text, locale));
+                wait(pause(recallSeconds, DEFAULT_RECALL_SECONDS)), speech(example.text, locale));
         }
         Object.assign(sequence.at(-1), { cardId: card.id, cardEnd: true });
         sequence.push(wait(pause(betweenSeconds, 2)));

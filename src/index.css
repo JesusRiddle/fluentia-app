@@ -1211,23 +1211,49 @@ html, body {
 
 @media (prefers-reduced-motion: reduce) { .content-actions .pill-btn { transition: none; } }
 
-/* Hands-free controls reuse the application palette and touch targets. */
+/* Hands-free: setup and playback have distinct, accessible layouts. */
 .hands-free-view { display: grid; gap: 14px; }
 .hands-free-view h2, .hands-free-view p { margin: 0; }
+.hands-free-intro { display: grid; gap: 6px; }
+.hands-free-intro h2 { font-size: clamp(1.5rem, 4vw, 2rem); }
+.hands-free-intro p, .hands-free-summary { color: var(--muted); font-size: .85rem; line-height: 1.5; }
 .hands-free-view fieldset {
-    display: grid; gap: 12px; min-width: 0; padding: 16px;
+    display: grid; gap: 10px; min-width: 0; margin: 0; padding: 12px;
     border: 1px solid var(--card-border); border-radius: var(--radius);
     background: var(--card-bg);
 }
-.hands-free-view label, .hands-free-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.hands-free-view label { justify-content: space-between; }
+.hands-free-view legend { padding-inline: 6px; font-weight: 700; }
+.hands-free-view label, .hands-free-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.hands-free-view label { justify-content: space-between; font-size: .9rem; }
+.hands-free-view label.hands-free-examples { justify-content: flex-start; min-height: 44px; cursor: pointer; }
+.hands-free-examples input { width: 22px; height: 22px; margin: 0; accent-color: var(--primary); }
 .hands-free-view input[type="number"] {
-    width: 5rem; min-height: 44px; padding: 6px;
+    width: 5rem; min-height: 44px; padding: 6px 10px;
     border: 1px solid var(--card-border); border-radius: var(--radius-sm);
     background: var(--bg); color: var(--text); font: inherit;
 }
 .hands-free-view .pill-btn { min-height: 44px; }
-.hands-free-view :is(input, button):focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.hands-free-view :is(input, button, select):focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.hands-free-session {
+    display: grid; gap: 12px; padding: 16px;
+    border: 1px solid var(--card-border); border-radius: var(--radius);
+    background: var(--card-bg);
+}
+.hands-free-status { justify-self: start; font-weight: 700; font-size: .85rem; color: var(--muted); }
+.hands-free-status.playing, .hands-free-status.paused { color: var(--primary-dark); background: var(--primary-soft); padding: 5px 10px; border-radius: 999px; }
+.hands-free-metrics { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 10px; }
+.hands-free-metrics > div { display: grid; gap: 3px; min-width: 0; }
+.hands-free-metrics span { font-size: .85rem; color: var(--muted); }
+.hands-free-metrics strong { font-size: clamp(1.8rem, 7vw, 2.6rem); line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--text); }
+.hands-free-progress { display: grid; gap: 6px; }
+.hands-free-progress p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; font-size: .85rem; color: var(--muted); }
+.hands-free-progress progress { width: 100%; height: 10px; margin-bottom: 4px; accent-color: var(--primary); }
+.hands-free-session-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.hands-free-session-actions .pill-btn { flex: 1 1 110px; min-height: 52px; font-size: .95rem; }
+.hands-free-view .hands-free-primary { color: #fff; background: #5A48D8; border-color: #5A48D8; font-weight: 700; }
+.hands-free-view .hands-free-primary:not(:disabled):hover { color: #fff; background: #4935BB; }
+.hands-free-view .hands-free-stop { color: var(--text); font-weight: 700; }
+.hands-free-view .pill-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
 
 /* Self-assessment is optional and separate from card navigation. */
 .recall-assessment { text-align: center; margin-top: 12px; }

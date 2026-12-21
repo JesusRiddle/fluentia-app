@@ -12,6 +12,8 @@ const cards = [
 const steps = buildHandsFreeSequence(cards, 'en', { recallSeconds: 1, betweenSeconds: 2, includeExamples: true })
 assert.deepEqual(steps.map(s => s.text ?? s.ms), ['hola', 1000, 'hello', 'hola a todos', 1000, 'hello everyone', 2000, 'adiós', 1000, 'goodbye'])
 assert.deepEqual(buildHandsFreeSequence(cards, 'xx'), [])
+assert.equal(buildHandsFreeSequence(cards, 'en')[1].ms, 3000)
+assert.equal(buildHandsFreeSequence(cards, 'en', { recallSeconds: NaN })[1].ms, 3000)
 
 let voices = ['es-MX', 'en-US'].map(lang => ({ lang, localService: true }))
 let callbacks, state
